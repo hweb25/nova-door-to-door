@@ -108,18 +108,43 @@
     --sidebar-ring: 160 84% 39%;
   }
 
-  /* Light mode override - subtle adjustments */
+  /* Light mode - full premium light theme */
   .light {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
+    --background: 210 40% 98%; /* #F8FAFC */
+    --foreground: 222 47% 11%; /* #0F172A */
+    --card: 0 0% 100%; /* white */
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 239 84% 67%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 161 93% 30%;
+    --accent-foreground: 0 0% 100%;
     --muted: 210 40% 96%;
-    --muted-foreground: 215 20% 65%;
+    --muted-foreground: 215 20% 45%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 160 84% 39%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
+    --ring: 160 84% 39%;
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 160 84% 39%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 161 93% 30%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 217 33% 17%;
+    --sidebar-ring: 160 84% 39%;
+    --nova-glass-bg: rgba(255, 255, 255, 0.85);
+    --nova-glass-border: rgba(0, 0, 0, 0.08);
+    --nova-gradient-start: #F8FAFC;
+    --nova-gradient-end: #EFF6FF;
   }
 }
 
@@ -858,7 +883,7 @@
   .nova-backdrop {
     position: fixed;
     inset: 0;
-    background: linear-gradient(135deg, #0B0F1A 0%, #111827 40%, #0B0F1A 100%);
+    background: linear-gradient(135deg, var(--nova-gradient-start) 0%, var(--nova-gradient-end) 40%, var(--nova-gradient-start) 100%);
     overflow: hidden;
   }
 

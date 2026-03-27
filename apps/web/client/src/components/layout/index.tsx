@@ -53,7 +53,7 @@ const Layout: React.FC<LayoutProps> = ({ children, disableSidebar = false }) => 
   };
 
   return (
-    <div className="min-h-screen w-full" style={{ background: 'linear-gradient(135deg, #0B0F1A 0%, #111827 100%)' }}>
+    <div className="min-h-screen w-full bg-background">
       {/* Mobile Header */}
       <div className="md:hidden">
         <Header

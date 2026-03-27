@@ -8,8 +8,8 @@ import { ThemeProvider } from "@/hooks/use-theme";
 
 function ErrorFallback({error, resetErrorBoundary}: {error: Error, resetErrorBoundary: () => void}) {
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #0B0F1A 0%, #111827 100%)' }}>
-      <div className="max-w-md w-full rounded-2xl p-6" style={{ background: 'rgba(26, 31, 46, 0.8)', border: '1px solid rgba(255,255,255,0.06)', backdropFilter: 'blur(20px)', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="max-w-md w-full rounded-2xl p-6 bg-card border border-border shadow-xl backdrop-blur-xl">
         <div className="text-center">
           <h2 className="text-xl font-semibold text-white mb-4">Une erreur est survenue</h2>
           <p className="text-slate-400 mb-4">

@@ -1,18 +1,7 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap, Polygon } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import { GoogleMap, useJsApiLoader, Marker, InfoWindow, Polygon } from '@react-google-maps/api';
 
-// Fix default marker icon issue with Leaflet + bundlers
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-});
-
-// World map center coordinates
-const DEFAULT_CENTER: [number, number] = [20.0, 0.0];
+const DEFAULT_CENTER = { lat: 45.5017, lng: -73.5673 }; // Montreal
 
 export type LocationMarker = {
   id: number;
@@ -60,20 +49,8 @@ interface GoogleMapsProps {
   }>;
 }
 
-// Helper to recenter map when center/zoom changes
-function MapUpdater({ center, zoom }: { center: [number, number]; zoom: number }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, zoom);
-  }, [center[0], center[1], zoom]);
-  return null;
-}
-
 const getStatusColor = (status: string) => {
-  let normalizedStatus = status;
-  if (status === 'not visited') normalizedStatus = 'non visité';
-
-  switch (normalizedStatus) {
+  switch (status) {
     case 'visité et accepté':
     case 'collected':
     case 'active':
@@ -93,101 +70,144 @@ const getStatusColor = (status: string) => {
 };
 
 const getStatusLabel = (status: string) => {
-  let normalizedStatus = status;
-  if (status === 'not visited') normalizedStatus = 'non visité';
-
-  switch (normalizedStatus) {
-    case 'visité et accepté':
-      return 'Visité et accepté';
-    case 'visité et refusé':
-      return 'Visité et refusé';
-    case 'absent':
-      return 'Absent';
+  switch (status) {
+    case 'visité et accepté': return 'Visité et accepté';
+    case 'visité et refusé': return 'Visité et refusé';
+    case 'absent': return 'Absent';
     case 'active':
-    case 'online':
-      return 'En ligne';
-    case 'collected':
-      return 'Collecté';
-    case 'refused':
-      return 'Refusé';
-    case 'offline':
-      return 'Hors ligne';
+    case 'online': return 'En ligne';
+    case 'collected': return 'Collecté';
+    case 'refused': return 'Refusé';
+    case 'offline': return 'Hors ligne';
     case 'non visité':
-    default:
-      return 'Non visité';
+    default: return 'Non visité';
   }
 };
 
-const createMarkerIcon = (status: string) => {
-  const color = getStatusColor(status);
-  const svg = `
-    <svg width="28" height="38" viewBox="0 0 28 38" xmlns="http://www.w3.org/2000/svg">
-      <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 24 14 24s14-13.5 14-24C28 6.268 21.732 0 14 0z" fill="${color}" stroke="white" stroke-width="2"/>
-      <circle cx="14" cy="14" r="6" fill="white"/>
-    </svg>
-  `;
+// Dark mode map styles
+const darkMapStyles = [
+  { elementType: 'geometry', stylers: [{ color: '#1a1a2e' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#1a1a2e' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#8892b0' }] },
+  { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#2a2a4a' }] },
+  { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#1e1e3a' }] },
+  { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#6b7280' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#1a2e1a' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#2a2a4a' }] },
+  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#1a1a2e' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#3a3a5a' }] },
+  { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#2a2a4a' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0e1a2e' }] },
+  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#4a6fa5' }] },
+];
 
-  return L.divIcon({
-    html: svg,
-    className: 'custom-marker-icon',
-    iconSize: [28, 38],
-    iconAnchor: [14, 38],
-    popupAnchor: [0, -38],
-  });
+const lightMapStyles: google.maps.MapTypeStyle[] = [];
+
+const createMarkerSvg = (color: string) => {
+  const svg = `<svg width="32" height="42" viewBox="0 0 32 42" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.3)"/>
+      </filter>
+    </defs>
+    <path d="M16 0C7.163 0 0 7.163 0 16c0 12 16 26 16 26s16-14 16-26C32 7.163 24.837 0 16 0z" fill="${color}" stroke="white" stroke-width="2" filter="url(#shadow)"/>
+    <circle cx="16" cy="16" r="6" fill="white"/>
+  </svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 };
 
 const GoogleMapsComponent: React.FC<GoogleMapsProps> = ({
   markers = [],
-  center = { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] },
-  zoom = 2,
+  center = DEFAULT_CENTER,
+  zoom = 12,
   className = '',
   onClick,
   onMarkerClick: externalMarkerClick,
   polygons = [],
 }) => {
   const [selectedMarker, setSelectedMarker] = useState<LocationMarker | null>(null);
+  const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
+
+  // Watch for theme changes
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  const apiKey = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY || '';
+
+  const { isLoaded, loadError } = useJsApiLoader({
+    googleMapsApiKey: apiKey,
+    id: 'nova-google-maps',
+  });
+
+  const mapOptions = useMemo(() => ({
+    styles: isDark ? darkMapStyles : lightMapStyles,
+    disableDefaultUI: false,
+    zoomControl: true,
+    mapTypeControl: false,
+    streetViewControl: false,
+    fullscreenControl: true,
+    gestureHandling: 'greedy' as const,
+  }), [isDark]);
 
   const handleMarkerClick = useCallback((marker: LocationMarker) => {
     setSelectedMarker(marker);
-    if (externalMarkerClick) {
-      externalMarkerClick(marker);
-    }
+    if (externalMarkerClick) externalMarkerClick(marker);
   }, [externalMarkerClick]);
 
-  const mapCenter: [number, number] = [center.lat, center.lng];
+  // Fallback if no API key - use a styled placeholder with Leaflet
+  if (!apiKey || loadError) {
+    return (
+      <div className={`${className} relative overflow-hidden rounded-xl`} style={{ width: '100%', height: '100%' }}>
+        <FallbackMap
+          markers={markers}
+          center={center}
+          zoom={zoom}
+          onMarkerClick={handleMarkerClick}
+          selectedMarker={selectedMarker}
+          setSelectedMarker={setSelectedMarker}
+          polygons={polygons}
+        />
+      </div>
+    );
+  }
+
+  if (!isLoaded) {
+    return (
+      <div className={`${className} flex items-center justify-center bg-card rounded-xl border border-border`} style={{ width: '100%', height: '100%' }}>
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          <span className="text-sm text-muted-foreground">Chargement de la carte...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={className} style={{ width: '100%', height: '100%' }}>
-      <style>{`
-        .custom-marker-icon { background: transparent !important; border: none !important; }
-        .leaflet-container { width: 100%; height: 100%; border-radius: 0.5rem; z-index: 1; }
-      `}</style>
-      <MapContainer
-        center={mapCenter}
+      <GoogleMap
+        mapContainerStyle={{ width: '100%', height: '100%', borderRadius: '0.75rem' }}
+        center={center}
         zoom={zoom}
-        style={{ width: '100%', height: '100%', borderRadius: '0.5rem' }}
-        scrollWheelZoom={true}
-        zoomControl={true}
+        options={mapOptions}
+        onClick={onClick}
       >
-        <MapUpdater center={mapCenter} zoom={zoom} />
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-
-        {/* Render polygons if provided */}
         {polygons.map((poly, idx) => (
           <Polygon
             key={idx}
-            positions={poly.paths.map(p => [p.lat, p.lng] as [number, number])}
-            pathOptions={{
+            paths={poly.paths}
+            options={{
               fillColor: poly.options?.fillColor || '#3b82f6',
-              color: poly.options?.strokeColor || '#2563eb',
+              strokeColor: poly.options?.strokeColor || '#2563eb',
               fillOpacity: poly.options?.fillOpacity ?? 0.3,
-              opacity: poly.options?.strokeOpacity ?? 0.8,
-              weight: poly.options?.strokeWeight ?? 2,
+              strokeOpacity: poly.options?.strokeOpacity ?? 0.8,
+              strokeWeight: poly.options?.strokeWeight ?? 2,
             }}
-            eventHandlers={poly.onClick ? { click: poly.onClick } : {}}
+            onClick={poly.onClick}
           />
         ))}
 
@@ -199,68 +219,139 @@ const GoogleMapsComponent: React.FC<GoogleMapsProps> = ({
           return (
             <Marker
               key={marker.id}
-              position={[lat, lng]}
-              icon={createMarkerIcon(marker.status)}
-              eventHandlers={{
-                click: () => handleMarkerClick(marker),
+              position={{ lat, lng }}
+              icon={{
+                url: createMarkerSvg(getStatusColor(marker.status)),
+                scaledSize: new google.maps.Size(32, 42),
+                anchor: new google.maps.Point(16, 42),
               }}
-            >
-              <Popup maxWidth={300}>
-                <div className="p-2 max-w-sm">
-                  {marker.content ? (
-                    marker.content
-                  ) : (
-                    <div>
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: getStatusColor(marker.status) }}></div>
-                        <span className="text-sm font-medium capitalize">{getStatusLabel(marker.status)}</span>
-                      </div>
+              onClick={() => handleMarkerClick(marker)}
+            />
+          );
+        })}
 
-                      <div className="space-y-1.5">
-                        {(marker.address || marker.title || marker.collectorName) && (
-                          <div>
-                            <h4 className="font-semibold text-sm">
-                              {marker.type === 'collector' ? '👤 ' : '📍 '}
-                              {marker.title || marker.collectorName || marker.address}
-                            </h4>
-                            {marker.address && marker.title && (
-                              <p className="text-xs text-gray-600">{marker.address}</p>
-                            )}
-                          </div>
-                        )}
-
-                        {marker.ville && <p className="text-xs text-gray-600">{marker.ville}</p>}
-                        {marker.code_postal && <p className="text-xs text-gray-600">{marker.code_postal}</p>}
-
-                        {marker.collector_name && (
-                          <div>
-                            <span className="text-xs font-medium">👤 Collecteur: </span>
-                            <span className="text-xs">{marker.collector_name}</span>
-                          </div>
-                        )}
-
-                        {marker.phone && (
-                          <div>
-                            <span className="text-xs font-medium">📞 </span>
-                            <span className="text-xs">{marker.phone}</span>
-                          </div>
-                        )}
-
-                        {marker.updated_at && (
-                          <div className="text-xs text-gray-500">
-                            🕒 {new Date(marker.updated_at).toLocaleString('fr-FR')}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+        {selectedMarker && (
+          <InfoWindow
+            position={{ lat: Number(selectedMarker.latitude), lng: Number(selectedMarker.longitude) }}
+            onCloseClick={() => setSelectedMarker(null)}
+          >
+            <div className="p-2 max-w-xs text-gray-900">
+              {selectedMarker.content ? (
+                selectedMarker.content
+              ) : (
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: getStatusColor(selectedMarker.status) }} />
+                    <span className="text-sm font-semibold">{getStatusLabel(selectedMarker.status)}</span>
+                  </div>
+                  {(selectedMarker.address || selectedMarker.title || selectedMarker.collectorName) && (
+                    <h4 className="font-semibold text-sm mb-1">
+                      {selectedMarker.type === 'collector' ? '👤 ' : '📍 '}
+                      {selectedMarker.title || selectedMarker.collectorName || selectedMarker.address}
+                    </h4>
+                  )}
+                  {selectedMarker.ville && <p className="text-xs text-gray-600">{selectedMarker.ville}</p>}
+                  {selectedMarker.collector_name && (
+                    <p className="text-xs"><strong>Agent:</strong> {selectedMarker.collector_name}</p>
+                  )}
+                  {selectedMarker.phone && <p className="text-xs">📞 {selectedMarker.phone}</p>}
+                  {selectedMarker.updated_at && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      🕒 {new Date(selectedMarker.updated_at).toLocaleString('fr-FR')}
+                    </p>
                   )}
                 </div>
+              )}
+            </div>
+          </InfoWindow>
+        )}
+      </GoogleMap>
+    </div>
+  );
+};
+
+// Fallback map using Leaflet when no Google Maps API key
+const FallbackMap: React.FC<{
+  markers: LocationMarker[];
+  center: { lat: number; lng: number };
+  zoom: number;
+  onMarkerClick: (m: LocationMarker) => void;
+  selectedMarker: LocationMarker | null;
+  setSelectedMarker: (m: LocationMarker | null) => void;
+  polygons: GoogleMapsProps['polygons'];
+}> = ({ markers, center, zoom, onMarkerClick, selectedMarker, setSelectedMarker, polygons }) => {
+  // Dynamic import for Leaflet fallback
+  const [LeafletComponents, setLeafletComponents] = useState<any>(null);
+
+  useEffect(() => {
+    Promise.all([
+      import('react-leaflet'),
+      import('leaflet'),
+      import('leaflet/dist/leaflet.css'),
+    ]).then(([rl, L]) => {
+      delete (L.default.Icon.Default.prototype as any)._getIconUrl;
+      L.default.Icon.Default.mergeOptions({
+        iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+        iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+      });
+      setLeafletComponents({ ...rl, L: L.default });
+    });
+  }, []);
+
+  if (!LeafletComponents) {
+    return (
+      <div className="flex items-center justify-center h-full bg-card rounded-xl">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  const { MapContainer, TileLayer, Marker: LMarker, Popup, Polygon: LPolygon, useMap } = LeafletComponents;
+  const L = LeafletComponents.L;
+
+  const createIcon = (status: string) => {
+    const color = getStatusColor(status);
+    const svg = `<svg width="28" height="38" viewBox="0 0 28 38" xmlns="http://www.w3.org/2000/svg"><path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 24 14 24s14-13.5 14-24C28 6.268 21.732 0 14 0z" fill="${color}" stroke="white" stroke-width="2"/><circle cx="14" cy="14" r="6" fill="white"/></svg>`;
+    return L.divIcon({ html: svg, className: 'custom-marker-icon', iconSize: [28, 38], iconAnchor: [14, 38], popupAnchor: [0, -38] });
+  };
+
+  // Use CartoDB dark tiles for better look
+  const isDark = document.documentElement.classList.contains('dark');
+  const tileUrl = isDark
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+
+  return (
+    <>
+      <style>{`.custom-marker-icon { background: transparent !important; border: none !important; } .leaflet-container { width: 100%; height: 100%; border-radius: 0.75rem; z-index: 1; }`}</style>
+      <MapContainer center={[center.lat, center.lng]} zoom={zoom} style={{ width: '100%', height: '100%', borderRadius: '0.75rem' }} scrollWheelZoom={true}>
+        <TileLayer attribution='&copy; <a href="https://carto.com">CARTO</a>' url={tileUrl} />
+        {(polygons || []).map((poly: any, idx: number) => (
+          <LPolygon key={idx} positions={poly.paths.map((p: any) => [p.lat, p.lng])} pathOptions={{ fillColor: poly.options?.fillColor || '#3b82f6', color: poly.options?.strokeColor || '#2563eb', fillOpacity: poly.options?.fillOpacity ?? 0.3, opacity: poly.options?.strokeOpacity ?? 0.8, weight: poly.options?.strokeWeight ?? 2 }} />
+        ))}
+        {markers.map(marker => {
+          const lat = Number(marker.latitude);
+          const lng = Number(marker.longitude);
+          if (isNaN(lat) || isNaN(lng)) return null;
+          return (
+            <LMarker key={marker.id} position={[lat, lng]} icon={createIcon(marker.status)} eventHandlers={{ click: () => onMarkerClick(marker) }}>
+              <Popup maxWidth={300}>
+                <div className="p-2">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: getStatusColor(marker.status) }} />
+                    <span className="text-sm font-medium">{getStatusLabel(marker.status)}</span>
+                  </div>
+                  {marker.title && <h4 className="font-semibold text-sm">{marker.title}</h4>}
+                  {marker.address && <p className="text-xs text-gray-600">{marker.address}</p>}
+                  {marker.collector_name && <p className="text-xs"><strong>Agent:</strong> {marker.collector_name}</p>}
+                </div>
               </Popup>
-            </Marker>
+            </LMarker>
           );
         })}
       </MapContainer>
-    </div>
+    </>
   );
 };
 
