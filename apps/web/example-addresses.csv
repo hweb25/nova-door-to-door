@@ -1,0 +1,5 @@
+full_name,address,city,postal_code,province,phone_number,email,location_lat,location_lng,status
+"Jean Dupont","456 Rue Principale","Québec","G1A 1A1","QC","418-555-0123","jean.dupont@email.com",46.8139,-71.2080,"non visité"
+"Marie Tremblay","789 Avenue des Érables","Montréal","H2X 3Y4","QC","514-555-0456","marie.tremblay@email.com",45.5152,-73.5795,"visité et accepté"
+"Pierre Gagnon","321 Boulevard Saint-Laurent","Laval","H7G 2E9","QC","450-555-0789","pierre.gagnon@email.com",45.6066,-73.7124,"absent"
+"Sophie Martin","654 Chemin des Pins","Gatineau","J8Y 6T5","QC","819-555-0321","sophie.martin@email.com",45.4765,-75.7013,"non visité"

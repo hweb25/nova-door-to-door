@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download AZIRM Addresses CSV</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .download-btn {
+            background-color: #7B1B51;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        .download-btn:hover {
+            background-color: #5a1439;
+        }
+        .info {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        h1 {
+            color: #7B1B51;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📍 Télécharger les Adresses AZIRM</h1>
+        
+        <div class="info">
+            <h3>Contenu du fichier CSV:</h3>
+            <ul>
+                <li><strong>78 adresses réelles</strong> du Québec</li>
+                <li><strong>21 adresses</strong> - Av Gabrielle-Roy, Anjou</li>
+                <li><strong>10 adresses</strong> - Rue Laverdure, Montréal</li>
+                <li><strong>47 adresses</strong> - Rue Dugal, Boischatel</li>
+                <li>Coordonnées GPS pour chaque adresse</li>
+                <li>Attribution équilibrée aux collecteurs 1-7</li>
+            </ul>
+        </div>
+
+        <button class="download-btn" onclick="downloadCSV()">
+            ⬇️ Télécharger donor_addresses_for_supabase.csv
+        </button>
+
+        <div class="info">
+            <h3>Instructions d'importation dans Supabase:</h3>
+            <ol>
+                <li>Cliquez sur le bouton de téléchargement ci-dessus</li>
+                <li>Allez dans votre Table Editor Supabase</li>
+                <li>Sélectionnez la table "donor_addresses"</li>
+                <li>Cliquez sur "Import data from CSV"</li>
+                <li>Téléversez le fichier téléchargé</li>
+                <li>Vérifiez la correspondance des colonnes</li>
+                <li>Cliquez sur "Import"</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function downloadCSV() {
+            const csvContent = `full_name,address,city,postal_code,province,location_lat,location_lng,status,assigned_collector_id,is_regular_donor
+Résident 9200 Av Gabrielle-Roy,9200 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6066,-73.5547,active,1,false
+Résident 9202 Av Gabrielle-Roy,9202 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6067,-73.5548,active,2,false
+Résident 9204 Av Gabrielle-Roy,9204 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6068,-73.5549,active,3,false
+Résident 9206 Av Gabrielle-Roy,9206 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6069,-73.5550,active,4,false
+Résident 9208 Av Gabrielle-Roy,9208 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6070,-73.5551,active,5,false
+Résident 9210 Av Gabrielle-Roy,9210 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6071,-73.5552,active,6,false
+Résident 9212 Av Gabrielle-Roy,9212 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6072,-73.5553,active,7,false
+Résident 9214 Av Gabrielle-Roy,9214 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6073,-73.5554,active,1,false
+Résident 9216 Av Gabrielle-Roy,9216 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6074,-73.5555,active,2,false
+Résident 9218 Av Gabrielle-Roy,9218 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6075,-73.5556,active,3,false
+Résident 9220 Av Gabrielle-Roy,9220 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6076,-73.5557,active,4,false
+Résident 9222 Av Gabrielle-Roy,9222 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6077,-73.5558,active,5,false
+Résident 9224 Av Gabrielle-Roy,9224 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6078,-73.5559,active,6,false
+Résident 9226 Av Gabrielle-Roy,9226 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6079,-73.5560,active,7,false
+Résident 9228 Av Gabrielle-Roy,9228 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6080,-73.5561,active,1,false
+Résident 9230 Av Gabrielle-Roy,9230 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6081,-73.5562,active,2,false
+Résident 9232 Av Gabrielle-Roy,9232 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6082,-73.5563,active,3,false
+Résident 9234 Av Gabrielle-Roy,9234 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6083,-73.5564,active,4,false
+Résident 9236 Av Gabrielle-Roy,9236 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6084,-73.5565,active,5,false
+Résident 9238 Av Gabrielle-Roy,9238 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6085,-73.5566,active,6,false
+Résident 9240 Av Gabrielle-Roy,9240 Av Gabrielle-Roy,Anjou,H1K 4X2,Quebec,45.6086,-73.5567,active,7,false
+Résident 9945 Laverdure,9945 Laverdure St,Montréal,H3L 2L2,Quebec,45.5020,-73.5670,active,1,false
+Résident 9945A Laverdure,9945A Laverdure St,Montréal,H3L 2L2,Quebec,45.5025,-73.5675,active,2,false
+Résident 9947 Laverdure,9947 Laverdure St,Montréal,H3L 2L2,Quebec,45.5030,-73.5680,active,3,false
+Résident 9949 Laverdure,9949 Laverdure St,Montréal,H3L 2L2,Quebec,45.5035,-73.5685,active,4,false
+Résident 9951 Laverdure,9951 Laverdure St,Montréal,H3L 2L2,Quebec,45.5040,-73.5690,active,5,false
+Résident 9953 Laverdure,9953 Laverdure St,Montréal,H3L 2L2,Quebec,45.5045,-73.5695,active,6,false
+Résident 9955 Laverdure,9955 Laverdure St,Montréal,H3L 2L2,Quebec,45.5050,-73.5700,active,7,false
+Résident 9957 Laverdure,9957 Laverdure St,Montréal,H3L 2L2,Quebec,45.5055,-73.5705,active,1,false
+Résident 9959 Laverdure,9959 Laverdure St,Montréal,H3L 2L2,Quebec,45.5060,-73.5710,active,2,false
+Résident 9961 Laverdure,9961 Laverdure St,Montréal,H3L 2L2,Quebec,45.5065,-73.5715,active,3,false
+Résident 5285 Rue Dugal,5285 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8894,-71.3578,active,1,false
+Résident 5291 Rue Dugal,5291 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8899,-71.3583,active,2,false
+Résident 5297 Rue Dugal,5297 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8904,-71.3588,active,3,false
+Résident 5301 Rue Dugal,5301 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8909,-71.3593,active,4,false
+Résident 5303 Rue Dugal,5303 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8914,-71.3598,active,5,false
+Résident 5329 Rue Dugal,5329 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8919,-71.3603,active,6,false
+Résident 5331 Rue Dugal,5331 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8924,-71.3608,active,7,false
+Résident 5357 Rue Dugal,5357 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8929,-71.3613,active,1,false
+Résident 5365 Rue Dugal,5365 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8934,-71.3618,active,2,false
+Résident 5395 Rue Dugal,5395 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8939,-71.3623,active,3,false
+Résident 5405 Rue Dugal,5405 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8944,-71.3628,active,4,false
+Résident 5411 Rue Dugal,5411 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8949,-71.3633,active,5,false
+Résident 5427 Rue Dugal,5427 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8954,-71.3638,active,6,false
+Résident 5431 Rue Dugal,5431 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8959,-71.3643,active,7,false
+Résident 5435 Rue Dugal,5435 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8964,-71.3648,active,1,false
+Résident 5443 Rue Dugal,5443 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8969,-71.3653,active,2,false
+Résident 5445 Rue Dugal,5445 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8974,-71.3658,active,3,false
+Résident 5451 Rue Dugal,5451 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8979,-71.3663,active,4,false
+Résident 5467 Rue Dugal,5467 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8984,-71.3668,active,5,false
+Résident 5475 Rue Dugal,5475 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8989,-71.3673,active,6,false
+Résident 5483 Rue Dugal,5483 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8994,-71.3678,active,7,false
+Résident 5491 Rue Dugal,5491 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.8999,-71.3683,active,1,false
+Résident 5499 Rue Dugal,5499 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9004,-71.3688,active,2,false
+Résident 5507 Rue Dugal,5507 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9009,-71.3693,active,3,false
+Résident 5515 Rue Dugal,5515 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9014,-71.3698,active,4,false
+Résident 5523 Rue Dugal,5523 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9019,-71.3703,active,5,false
+Résident 5529 Rue Dugal,5529 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9024,-71.3708,active,6,false
+Résident 5537 Rue Dugal,5537 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9029,-71.3713,active,7,false
+Résident 5545 Rue Dugal,5545 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9034,-71.3718,active,1,false
+Résident 5553 Rue Dugal,5553 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9039,-71.3723,active,2,false
+Résident 5561 Rue Dugal,5561 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9044,-71.3728,active,3,false
+Résident 5569 Rue Dugal,5569 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9049,-71.3733,active,4,false
+Résident 5577 Rue Dugal,5577 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9054,-71.3738,active,5,false
+Résident 5585 Rue Dugal,5585 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9059,-71.3743,active,6,false
+Résident 5593 Rue Dugal,5593 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9064,-71.3748,active,7,false
+Résident 5601 Rue Dugal,5601 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9069,-71.3753,active,1,false
+Résident 5609 Rue Dugal,5609 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9074,-71.3758,active,2,false
+Résident 5615 Rue Dugal,5615 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9079,-71.3763,active,3,false
+Résident 5617 Rue Dugal,5617 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9084,-71.3768,active,4,false
+Résident 5621 Rue Dugal,5621 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9089,-71.3773,active,5,false
+Résident 5625 Rue Dugal,5625 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9094,-71.3778,active,6,false
+Résident 5633 Rue Dugal,5633 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9099,-71.3783,active,7,false
+Résident 5637 Rue Dugal,5637 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9104,-71.3788,active,1,false
+Résident 5641 Rue Dugal,5641 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9109,-71.3793,active,2,false
+Résident 5645 Rue Dugal,5645 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9114,-71.3798,active,3,false
+Résident 5663 Rue Dugal,5663 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9119,-71.3803,active,4,false
+Résident 5667 Rue Dugal,5667 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9124,-71.3808,active,5,false
+Résident 5671 Rue Dugal,5671 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9129,-71.3813,active,6,false
+Résident 5675 Rue Dugal,5675 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9134,-71.3818,active,7,false
+Résident 5719 Rue Dugal,5719 Rue Dugal,Boischatel,G0A 1H0,Quebec,46.9139,-71.3823,active,1,false`;
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'donor_addresses_for_supabase.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            // Show success message
+            const btn = document.querySelector('.download-btn');
+            const originalText = btn.textContent;
+            btn.textContent = '✅ Fichier téléchargé avec succès!';
+            btn.style.backgroundColor = '#28a745';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.backgroundColor = '#7B1B51';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

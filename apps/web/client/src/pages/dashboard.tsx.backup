@@ -1,0 +1,398 @@
+import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { format } from "date-fns";
+import { frCA } from "date-fns/locale";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import {
+  FileText,
+  Download,
+  RefreshCw,
+  ChevronRight,
+  PieChart,
+  Users,
+  DollarSign,
+  Calculator,
+  BarChart3,
+  Clock
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { LineChart, Line, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RechartsPieChart, Pie } from "recharts";
+
+// Types pour les données du tableau de bord
+interface KPI {
+  label: string;
+  value: string | number;
+  icon: React.ReactNode;
+  color: string;
+  info?: string;
+}
+
+interface DashboardData {
+  roiEstimated: number;
+  incomeEstimated: number;
+  profitEstimated: number;
+  investmentAds: number;
+  totalConversions: number;
+  costPerConversion: number;
+  lastUpdated: string;
+}
+
+// Animations
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: { 
+    opacity: 1,
+    transition: { staggerChildren: 0.1 }
+  }
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: { 
+    y: 0, 
+    opacity: 1,
+    transition: { type: 'spring', stiffness: 300, damping: 24 }
+  }
+};
+
+// Couleurs pour les graphiques
+const CHART_COLORS = {
+  primary: '#7B1B51', // AZIRM Purple
+  secondary: '#4F46E5',
+  accent: '#DC2626',
+  success: '#10B981',
+  warning: '#F59E0B',
+  info: '#3B82F6',
+  purple: '#8B5CF6',
+  pink: '#EC4899',
+  indigo: '#6366F1'
+};
+
+// Données pour les graphiques
+const campaignPerformanceData = [
+  { name: 'Jan', facebook: 4000, instagram: 2400, google: 1800 },
+  { name: 'Fév', facebook: 3000, instagram: 1398, google: 2200 },
+  { name: 'Mar', facebook: 2000, instagram: 3800, google: 2800 },
+  { name: 'Avr', facebook: 2780, instagram: 3908, google: 1908 },
+  { name: 'Mai', facebook: 4890, instagram: 4800, google: 2300 },
+  { name: 'Jun', facebook: 3390, instagram: 3800, google: 3100 },
+];
+
+const Dashboard: React.FC = () => {
+  const { t } = useTranslation();
+  const [isLoading, setIsLoading] = useState(true);
+  const [dashboardData, setDashboardData] = useState<DashboardData>({
+    roiEstimated: 224.5,
+    incomeEstimated: 72168.80,
+    profitEstimated: 49928.80,
+    investmentAds: 22240.00,
+    totalConversions: 5872,
+    costPerConversion: 3.84,
+    lastUpdated: new Date().toISOString()
+  });
+
+  useEffect(() => {
+    // Simuler le chargement des données
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, []);
+  
+  // Fonction pour formater la monnaie
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(value);
+  };
+
+  // KPIs financiers
+  const financialKPIs: KPI[] = [
+    {
+      label: "ROI Estimé",
+      value: `${dashboardData.roiEstimated}%`,
+      icon: <PieChart className="h-4 w-4" />,
+      color: "text-blue-500",
+      info: "Retorno sobre inversión publicitaria"
+    },
+    {
+      label: "Revenus Estimés",
+      value: formatCurrency(dashboardData.incomeEstimated),
+      icon: <DollarSign className="h-4 w-4" />,
+      color: "text-green-500",
+      info: "Generados a partir de anuncios"
+    },
+    {
+      label: "Bénéfice Estimé",
+      value: formatCurrency(dashboardData.profitEstimated),
+      icon: <Calculator className="h-4 w-4" />,
+      color: "text-purple-500",
+      info: "Neto después de costos publicitarios"
+    }
+  ];
+  
+  // KPIs de campagne
+  const campaignKPIs: KPI[] = [
+    {
+      label: "Investissement en Annonces",
+      value: formatCurrency(dashboardData.investmentAds),
+      icon: <BarChart3 className="h-4 w-4" />,
+      color: "text-blue-500",
+      info: "Presupuesto total ejecutado"
+    },
+    {
+      label: "Conversions Totales",
+      value: dashboardData.totalConversions,
+      icon: <Users className="h-4 w-4" />,
+      color: "text-green-500",
+      info: "Ventas o leads generados"
+    },
+    {
+      label: "Coût par Conversion",
+      value: formatCurrency(dashboardData.costPerConversion),
+      icon: <Calculator className="h-4 w-4" />,
+      color: "text-purple-500",
+      info: "Coste medio de adquisición"
+    }
+  ];
+  
+  const formattedDate = format(
+    new Date(dashboardData.lastUpdated),
+    "d 'de' MMMM, yyyy, HH:mm",
+    { locale: frCA }
+  );
+
+  return (
+    <motion.div 
+      className="p-4 md:p-6 max-w-[1400px] mx-auto"
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+    >
+      {/* En-tête du tableau de bord */}
+      <motion.div variants={itemVariants} className="mb-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Tableau de Contrôle</h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Dernière actualisation: {formattedDate}
+            </p>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="flex items-center gap-1.5 h-9">
+              <FileText className="h-4 w-4" />
+              <span>Exporter Excel</span>
+            </Button>
+            <Button variant="outline" size="sm" className="flex items-center gap-1.5 h-9">
+              <Download className="h-4 w-4" />
+              <span>Exporter PDF</span>
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 flex items-center gap-1.5 h-9">
+              <RefreshCw className="h-4 w-4" />
+              <span>Actualiser Données</span>
+            </Button>
+          </div>
+        </div>
+      </motion.div>
+      
+      {/* Section Executive Summary */}
+      <motion.div variants={itemVariants} className="mb-8">
+        <Card className="overflow-hidden border-none shadow-sm">
+          <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-b py-3 px-4">
+            <div className="flex items-center gap-2">
+              <div className="bg-blue-500/10 p-1.5 rounded">
+                <PieChart className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              </div>
+              <CardTitle className="text-lg font-medium text-blue-700 dark:text-blue-300">
+                Panel Ejecutivo Ads Manager
+              </CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">
+              Vue générale du rendement sur toutes les plateformes publicitaires
+            </p>
+            <Badge className="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200">
+              <Clock className="h-3 w-3 mr-1" />
+              mayo de 2025
+            </Badge>
+          </CardContent>
+        </Card>
+      </motion.div>
+      
+      {/* KPIs Financiers */}
+      <motion.div variants={itemVariants} className="mb-6">
+        <h2 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+          KPIs de Rendement Financier
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {financialKPIs.map((kpi, index) => (
+            <KPICard key={index} kpi={kpi} isLoading={isLoading} />
+          ))}
+        </div>
+      </motion.div>
+      
+      {/* KPIs de Campagne */}
+      <motion.div variants={itemVariants} className="mb-8">
+        <h2 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+          KPIs de Rendement de Campagnes
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {campaignKPIs.map((kpi, index) => (
+            <KPICard key={index} kpi={kpi} isLoading={isLoading} />
+          ))}
+        </div>
+      </motion.div>
+      
+      {/* Graphiques */}
+      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        {/* Graphique Performance des Campagnes */}
+        <Card className="border-none shadow-sm overflow-hidden">
+          <CardHeader className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border-b py-3 px-4">
+            <CardTitle className="text-base font-medium text-purple-700 dark:text-purple-300">
+              Performance des Campagnes
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4">
+            <div className="h-80">
+              {isLoading ? (
+                <div className="flex items-center justify-center h-full">
+                  <Skeleton className="h-64 w-full" />
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={campaignPerformanceData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                    <YAxis tick={{ fontSize: 12 }} />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: 'white', 
+                        border: '1px solid #e5e7eb',
+                        borderRadius: '0.5rem',
+                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                      }} 
+                      formatter={(value) => [`$${value}`, 'Revenu']}
+                    />
+                    <Bar dataKey="facebook" name="Facebook" stackId="a" fill={CHART_COLORS.primary} />
+                    <Bar dataKey="instagram" name="Instagram" stackId="a" fill={CHART_COLORS.secondary} />
+                    <Bar dataKey="google" name="Google" stackId="a" fill={CHART_COLORS.success} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+        
+        {/* Graphique Tendance des Revenus */}
+        <Card className="border-none shadow-sm overflow-hidden">
+          <CardHeader className="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-b py-3 px-4">
+            <CardTitle className="text-base font-medium text-green-700 dark:text-green-300">
+              Tendance des Conversions
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4">
+            <div className="h-80">
+              {isLoading ? (
+                <div className="flex items-center justify-center h-full">
+                  <Skeleton className="h-64 w-full" />
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={campaignPerformanceData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                    <YAxis tick={{ fontSize: 12 }} />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: 'white', 
+                        border: '1px solid #e5e7eb',
+                        borderRadius: '0.5rem',
+                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                      }} 
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="facebook" 
+                      name="Facebook" 
+                      stroke={CHART_COLORS.primary} 
+                      strokeWidth={2} 
+                      dot={{ r: 4 }}
+                      activeDot={{ r: 6 }}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="instagram" 
+                      name="Instagram" 
+                      stroke={CHART_COLORS.purple} 
+                      strokeWidth={2} 
+                      dot={{ r: 4 }}
+                      activeDot={{ r: 6 }}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="google" 
+                      name="Google" 
+                      stroke={CHART_COLORS.info} 
+                      strokeWidth={2} 
+                      dot={{ r: 4 }}
+                      activeDot={{ r: 6 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+      
+      {/* Footer / Navigation */}
+      <motion.div variants={itemVariants} className="mt-6 flex justify-end">
+        <Button 
+          variant="outline" 
+          className="text-sm text-gray-600 flex items-center gap-1.5 hover:bg-gray-100 dark:hover:bg-gray-800"
+        >
+          <span>Ver todos los reportes</span>
+          <ChevronRight className="h-4 w-4" />
+        </Button>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+// Composant de carte KPI
+const KPICard: React.FC<{ kpi: KPI, isLoading: boolean }> = ({ kpi, isLoading }) => {
+  return (
+    <Card className="border-none shadow-sm overflow-hidden">
+      <CardContent className="p-4">
+        {isLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-9 w-40" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-1.5 mb-1">
+              <div className={`${kpi.color} mr-1 opacity-80`}>
+                {kpi.icon}
+              </div>
+              <span className="text-sm text-gray-500 dark:text-gray-400">{kpi.label}</span>
+            </div>
+            <div className="text-3xl font-bold text-gray-800 dark:text-white mb-1.5">
+              {kpi.value}
+            </div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              {kpi.info}
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+export default Dashboard;

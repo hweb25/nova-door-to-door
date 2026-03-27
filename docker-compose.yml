@@ -1,0 +1,33 @@
+# Nova - Docker Compose (Local Development)
+# Usage: docker-compose up
+#
+# This is optional for local development.
+# The web portal can also be run directly with npm run dev.
+
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=development
+      - PORT=5000
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - SESSION_SECRET=${SESSION_SECRET:-dev-secret-change-me}
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY:-}
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY:-}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+    command: npm run dev
+    restart: unless-stopped
+
+# Note: The mobile app runs via Expo CLI on the host machine,
+# not in Docker. Use: cd apps/mobile && npx expo start

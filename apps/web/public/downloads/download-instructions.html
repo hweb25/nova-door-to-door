@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AZIRM Mobile App Installation Guide</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #3B82F6;
+        }
+        .container {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+        }
+        .steps {
+            margin-left: 20px;
+        }
+        .steps li {
+            margin-bottom: 15px;
+        }
+        .note {
+            background-color: #f0f4ff;
+            border-left: 4px solid #3B82F6;
+            padding: 10px 15px;
+            margin: 20px 0;
+        }
+        .warning {
+            background-color: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 10px 15px;
+            margin: 20px 0;
+        }
+        code {
+            background-color: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .button {
+            display: inline-block;
+            background-color: #3B82F6;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .button:hover {
+            background-color: #2563EB;
+        }
+        .tab {
+            overflow: hidden;
+            border: 1px solid #ccc;
+            background-color: #f1f1f1;
+            border-radius: 5px 5px 0 0;
+        }
+        .tab button {
+            background-color: inherit;
+            float: left;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 16px;
+            transition: 0.3s;
+            font-size: 16px;
+        }
+        .tab button:hover {
+            background-color: #ddd;
+        }
+        .tab button.active {
+            background-color: #3B82F6;
+            color: white;
+        }
+        .tabcontent {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            animation: fadeEffect 1s;
+        }
+        @keyframes fadeEffect {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+    </style>
+</head>
+<body>
+    <h1>AZIRM Mobile App - Installation Guide</h1>
+    
+    <div class="container">
+        <h2>Installing on Your Android Phone</h2>
+        
+        <div class="tab">
+            <button class="tablinks active" onclick="openTab(event, 'DirectInstall')">Quick Install (Recommended)</button>
+            <button class="tablinks" onclick="openTab(event, 'SourceBuild')">Build from Source (Advanced)</button>
+        </div>
+        
+        <div id="DirectInstall" class="tabcontent" style="display: block;">
+            <h3>Option 1: Direct Installation</h3>
+            <p>Follow these steps to install the AZIRM Collector app directly on your Android device:</p>
+            
+            <ol class="steps">
+                <li>Download the source code ZIP file first:
+                    <br>
+                    <a href="/downloads/azirm_collector.zip" class="button">Download Source Code</a>
+                </li>
+                <li>Extract the ZIP file on your computer</li>
+                <li>If you have a Flutter development environment:
+                    <ul>
+                        <li>Open a terminal in the extracted folder</li>
+                        <li>Run <code>flutter build apk --release</code></li>
+                        <li>The APK will be generated at <code>build/app/outputs/flutter-apk/app-release.apk</code></li>
+                    </ul>
+                </li>
+                <li>Transfer the APK file to your Android phone via:
+                    <ul>
+                        <li>USB cable</li>
+                        <li>Email attachment</li>
+                        <li>Cloud storage (Google Drive, Dropbox, etc.)</li>
+                    </ul>
+                </li>
+                <li>On your Android phone:
+                    <ul>
+                        <li>Find the APK file using a file manager</li>
+                        <li>Tap on it to start installation</li>
+                        <li>If prompted, allow installation from unknown sources in your security settings</li>
+                    </ul>
+                </li>
+                <li>Once installed, open the app and log in with the provided credentials</li>
+            </ol>
+            
+            <div class="warning">
+                <strong>Note:</strong> If you don't have Flutter installed, you'll need to set up a Flutter development environment first as described in the "Build from Source" tab, or ask your developer to build the APK for you.
+            </div>
+        </div>
+        
+        <div id="SourceBuild" class="tabcontent">
+            <h3>Option 2: Build from Source Code</h3>
+            <p>For developers who want to customize the app or build it themselves:</p>
+            
+            <ol class="steps">
+                <li>Download the source code zip file:
+                    <br>
+                    <a href="/downloads/azirm_collector.zip" class="button">Download Source Code</a>
+                </li>
+                <li>Extract the ZIP file on your computer</li>
+                <li>Install Flutter SDK on your machine:
+                    <ul>
+                        <li>Follow the installation guide at <a href="https://flutter.dev/docs/get-started/install" target="_blank">https://flutter.dev/docs/get-started/install</a></li>
+                        <li>Make sure to install the Android SDK as well</li>
+                        <li>Run <code>flutter doctor</code> to verify your setup is complete</li>
+                    </ul>
+                </li>
+                <li>Open a terminal/command prompt and navigate to the extracted folder</li>
+                <li>Run <code>flutter pub get</code> to install dependencies</li>
+                <li>Connect your Android device with USB debugging enabled or use an emulator</li>
+                <li>For development mode: Run <code>flutter run</code></li>
+                <li>For release build: Run <code>flutter build apk --release</code></li>
+                <li>Install the built APK on your device using <code>flutter install</code> or manually install it from <code>build/app/outputs/flutter-apk/app-release.apk</code></li>
+            </ol>
+            
+            <div class="note">
+                <strong>Tip:</strong> For advanced customization, you can modify the code before building. The main application code is in the <code>lib</code> folder.
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>Using the AZIRM Collector App</h2>
+        <h3>Login Credentials</h3>
+        <ul>
+            <li><strong>Username:</strong> collector</li>
+            <li><strong>Password:</strong> password123</li>
+        </ul>
+        
+        <h3>Key Features</h3>
+        <ol class="steps">
+            <li><strong>Location tracking</strong> - The app tracks your location for real-time monitoring</li>
+            <li><strong>Offline donation collection</strong> - Collect donations even without internet connection</li>
+            <li><strong>Audio recording</strong> - Record donor conversations for quality assurance</li>
+            <li><strong>Multiple payment methods</strong> - Support for cash, NFC, bank transfers, and other methods</li>
+            <li><strong>Donor information management</strong> - Easily record and track donor details</li>
+            <li><strong>Data synchronization</strong> - Automatically syncs with server when connection is available</li>
+            <li><strong>Multilingual support</strong> - Available in English and French Canadian</li>
+        </ol>
+    </div>
+    
+    <div class="note">
+        <strong>Configuration:</strong> Upon first launch, you may need to configure the app to connect to your AZIRM server. Enter the server URL in the settings page.
+    </div>
+    
+    <div class="warning">
+        <strong>Android Permissions:</strong> The app requires location, storage, and microphone permissions to function properly. You'll be prompted to grant these permissions when you first use the related features.
+    </div>
+    
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablinks");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+    </script>
+</body>
+</html>

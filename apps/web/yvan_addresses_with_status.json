@@ -1,0 +1,650 @@
+[
+  {
+    "address": "1802 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1804 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1806 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1808 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1810 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1812 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1814 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1816 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1818 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1820 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "1822 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1824 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1826 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1828 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1830 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1832 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1834 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1836 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1838 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1840 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "absent"
+  },
+  {
+    "address": "1842 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "1844 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1846 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B2",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1870 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1872 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1874 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1876 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1878 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "1880 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1882 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1884 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "1886 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1888 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1890 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1894 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1896 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1898 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1900 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "1904 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "1906 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1908 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1910 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1912 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "absent"
+  },
+  {
+    "address": "1914 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B4",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1950 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1952 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1954 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1956 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1958 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1962 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1964 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1966 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1972 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1974 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1976 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1978 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1980 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1982 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "1984 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1988 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "1990 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1992 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1994 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "absent"
+  },
+  {
+    "address": "1996 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B6",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2000 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2002 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "absent"
+  },
+  {
+    "address": "2006 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2008 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2010 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2012 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2016 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "absent"
+  },
+  {
+    "address": "2018 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "absent"
+  },
+  {
+    "address": "2020 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "absent"
+  },
+  {
+    "address": "2022 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2024 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "2026 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2028 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2030 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "absent"
+  },
+  {
+    "address": "2032 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "absent"
+  },
+  {
+    "address": "2034 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "absent"
+  },
+  {
+    "address": "2040 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2050 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1B7",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2107 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2109 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2111 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2113 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2115 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2117 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2119 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2121 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2123 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "assigné à collecteur 47"
+  },
+  {
+    "address": "2125 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2127 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2127A Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "visité et accepté"
+  },
+  {
+    "address": "2127B Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2129 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2131 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2133 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2133A Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2135 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2137 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2139 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2139A Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2141 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2143 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2143A Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "visité et refusé"
+  },
+  {
+    "address": "2145 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "absent"
+  },
+  {
+    "address": "2149 Av Laurier E",
+    "city": "Montréal",
+    "postal": "H2H 1C1",
+    "status": "visité et refusé"
+  }
+]
