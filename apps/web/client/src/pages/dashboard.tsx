@@ -17,7 +17,15 @@ import {
   Percent,
   BarChart2,
   DollarSign,
-  MapPin
+  MapPin,
+  Activity,
+  Zap,
+  ArrowUpRight,
+  Plus,
+  FileText,
+  UserPlus,
+  Download,
+  Sparkles
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
@@ -39,11 +47,11 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { y: 12, opacity: 0 },
+  hidden: { y: 16, opacity: 0 },
   visible: {
     y: 0,
     opacity: 1,
-    transition: { type: "spring", stiffness: 300, damping: 24 }
+    transition: { type: "spring", stiffness: 280, damping: 22 }
   }
 };
 
@@ -72,25 +80,60 @@ const Dashboard: React.FC = () => {
   return (
     <Layout>
       <motion.div
-        className="p-3 sm:p-4 lg:p-5 space-y-3 sm:space-y-4 w-full"
+        className="p-3 sm:p-4 lg:p-5 space-y-4 sm:space-y-5 w-full relative"
         initial="hidden"
         animate={isPageLoaded ? "visible" : "hidden"}
         variants={containerVariants}
       >
-        {/* Page Header */}
-        <motion.div variants={itemVariants}>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white dark:bg-gray-800 px-4 py-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                <BarChart2 className="h-4.5 w-4.5 text-primary" />
+        {/* Floating background orbs */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+          <div className="nova-orb nova-orb-emerald" style={{ width: '400px', height: '400px', top: '10%', right: '10%' }} />
+          <div className="nova-orb nova-orb-violet" style={{ width: '300px', height: '300px', bottom: '20%', left: '5%' }} />
+        </div>
+
+        {/* Welcome Header */}
+        <motion.div variants={itemVariants} className="relative z-10">
+          <div className="glass-card-gradient p-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-2xl flex items-center justify-center"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%)',
+                    border: '1px solid rgba(16, 185, 129, 0.15)',
+                  }}
+                >
+                  <Sparkles className="h-5 w-5 text-emerald-400" />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold text-white">
+                    Bienvenue sur <span className="nova-gradient-text">Nova</span>
+                  </h1>
+                  <p className="text-slate-400 text-sm flex items-center gap-2">
+                    <Activity className="h-3 w-3 text-emerald-400" />
+                    {formattedDate}
+                    <span className="inline-flex items-center gap-1 ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold text-emerald-400"
+                      style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.15)' }}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-status-pulse" style={{ boxShadow: '0 0 4px rgba(16,185,129,0.6)' }} />
+                      En direct
+                    </span>
+                  </p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-lg font-bold text-gray-800 dark:text-gray-100">
-                  Tableau de Contrôle
-                </h1>
-                <p className="text-gray-400 dark:text-gray-500 text-xs">
-                  Dernière actualisation: {formattedDate}
-                </p>
+              {/* Quick actions */}
+              <div className="flex items-center gap-2">
+                <button className="nova-quick-action text-emerald-400 hover:text-emerald-300">
+                  <Plus className="h-4 w-4" />
+                  <span className="hidden sm:inline text-xs">Nouvel agent</span>
+                </button>
+                <button className="nova-quick-action text-violet-400 hover:text-violet-300">
+                  <FileText className="h-4 w-4" />
+                  <span className="hidden sm:inline text-xs">Rapport</span>
+                </button>
+                <button className="nova-quick-action text-cyan-400 hover:text-cyan-300">
+                  <Download className="h-4 w-4" />
+                  <span className="hidden sm:inline text-xs">Exporter</span>
+                </button>
               </div>
             </div>
           </div>
@@ -98,7 +141,7 @@ const Dashboard: React.FC = () => {
 
         {/* Summary Cards */}
         <motion.div
-          className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 relative z-10"
           variants={itemVariants}
         >
           {isSummaryLoading ? (
@@ -154,8 +197,8 @@ const Dashboard: React.FC = () => {
           )}
         </motion.div>
 
-        {/* Map - DonorAddressesMap has its own card wrapper */}
-        <motion.div variants={itemVariants}>
+        {/* Map */}
+        <motion.div variants={itemVariants} className="relative z-10">
           <FadeIn show={isPageLoaded} delay={300}>
             <DonorAddressesMap />
           </FadeIn>
@@ -164,7 +207,7 @@ const Dashboard: React.FC = () => {
         {/* Collectors + Performers Grid */}
         <motion.div
           variants={itemVariants}
-          className="grid grid-cols-1 lg:grid-cols-3 gap-3"
+          className="grid grid-cols-1 lg:grid-cols-3 gap-4 relative z-10"
         >
           <motion.div variants={itemVariants}>
             <FadeIn show={isPageLoaded} delay={500}>
@@ -173,45 +216,59 @@ const Dashboard: React.FC = () => {
           </motion.div>
 
           <motion.div variants={itemVariants} className="lg:col-span-2">
-            <Card className="overflow-hidden border border-gray-100 dark:border-gray-700 shadow-sm">
-              <CardHeader className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 py-3 px-4">
-                <div className="flex items-center gap-2">
-                  <div className="bg-primary/10 p-1.5 rounded-lg">
-                    <Users className="h-4 w-4 text-primary" />
-                  </div>
-                  <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                    Agents Performants
-                  </CardTitle>
+            <div className="glass-card overflow-hidden">
+              <div className="px-5 py-4 flex items-center gap-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                <div className="h-9 w-9 rounded-xl flex items-center justify-center"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%)',
+                  }}
+                >
+                  <Users className="h-4 w-4 text-emerald-400" />
                 </div>
-              </CardHeader>
-              <CardContent className="p-0">
+                <h3 className="text-sm font-semibold text-slate-100">
+                  Agents Performants
+                </h3>
+                <span className="ml-auto text-[10px] font-medium px-2 py-1 rounded-full text-emerald-400"
+                  style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.15)' }}
+                >
+                  Temps r\u00e9el
+                </span>
+              </div>
+              <div className="p-0">
                 <FadeIn show={isPageLoaded} delay={600}>
                   <RealTimePerformers />
                 </FadeIn>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </motion.div>
         </motion.div>
 
         {/* Recent Transactions */}
-        <motion.div variants={itemVariants}>
-          <Card className="overflow-hidden border border-gray-100 dark:border-gray-700 shadow-sm">
-            <CardHeader className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 py-3 px-4">
-              <div className="flex items-center gap-2">
-                <div className="bg-primary/10 p-1.5 rounded-lg">
-                  <DollarSign className="h-4 w-4 text-primary" />
-                </div>
-                <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                  Transactions Récentes
-                </CardTitle>
+        <motion.div variants={itemVariants} className="relative z-10">
+          <div className="glass-card overflow-hidden">
+            <div className="px-5 py-4 flex items-center gap-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+              <div className="h-9 w-9 rounded-xl flex items-center justify-center"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%)',
+                }}
+              >
+                <DollarSign className="h-4 w-4 text-violet-400" />
               </div>
-            </CardHeader>
-            <CardContent className="p-0">
+              <h3 className="text-sm font-semibold text-slate-100">
+                Transactions R\u00e9centes
+              </h3>
+              <span className="ml-auto text-[10px] font-medium px-2 py-1 rounded-full text-violet-400"
+                style={{ background: 'rgba(99, 102, 241, 0.1)', border: '1px solid rgba(99, 102, 241, 0.15)' }}
+              >
+                Aujourd'hui
+              </span>
+            </div>
+            <div className="p-0">
               <FadeIn show={isPageLoaded} delay={700}>
                 <TransactionsTableSimple />
               </FadeIn>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </motion.div>
       </motion.div>
     </Layout>

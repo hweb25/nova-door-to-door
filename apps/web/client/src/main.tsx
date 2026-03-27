@@ -4,7 +4,7 @@ import "./index.css";
 import "leaflet/dist/leaflet.css";
 import "./i18n"; // Import i18n configuration
 
-document.title = "AZIRM - Plateforme de Gestion des Dons";
+document.title = "Nova - Door to Door Solution";
 
 createRoot(document.getElementById("root")!).render(<App />);
 // Cache bust: 1753470804

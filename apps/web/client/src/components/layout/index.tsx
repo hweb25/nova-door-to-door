@@ -53,7 +53,7 @@ const Layout: React.FC<LayoutProps> = ({ children, disableSidebar = false }) => 
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 w-full">
+    <div className="min-h-screen w-full" style={{ background: 'linear-gradient(135deg, #0B0F1A 0%, #111827 100%)' }}>
       {/* Mobile Header */}
       <div className="md:hidden">
         <Header
@@ -93,7 +93,7 @@ const Layout: React.FC<LayoutProps> = ({ children, disableSidebar = false }) => 
       {/* Mobile overlay */}
       {!disableSidebar && isMobile && sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-30 backdrop-blur-sm"
+          className="fixed inset-0 bg-black/50 z-30 backdrop-blur-md"
           onClick={() => setSidebarOpen(false)}
         />
       )}

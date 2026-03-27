@@ -8,18 +8,19 @@ import { ThemeProvider } from "@/hooks/use-theme";
 
 function ErrorFallback({error, resetErrorBoundary}: {error: Error, resetErrorBoundary: () => void}) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-6">
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #0B0F1A 0%, #111827 100%)' }}>
+      <div className="max-w-md w-full rounded-2xl p-6" style={{ background: 'rgba(26, 31, 46, 0.8)', border: '1px solid rgba(255,255,255,0.06)', backdropFilter: 'blur(20px)', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Une erreur est survenue</h2>
-          <p className="text-gray-600 mb-4">
+          <h2 className="text-xl font-semibold text-white mb-4">Une erreur est survenue</h2>
+          <p className="text-slate-400 mb-4">
             Une erreur s'est produite lors du chargement de l'application. Veuillez rafraîchir la page.
           </p>
           <button
             onClick={resetErrorBoundary}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md"
+            className="text-white px-5 py-2.5 rounded-xl font-semibold transition-all duration-300"
+            style={{ background: 'linear-gradient(135deg, #10B981, #059669)', boxShadow: '0 4px 15px rgba(16,185,129,0.3)' }}
           >
-            Réessayer
+            R\u00e9essayer
           </button>
         </div>
       </div>
@@ -70,6 +71,13 @@ import Mobile from "@/pages/mobile";
 import Map from "@/pages/map";
 import Companies from "@/pages/companies";
 
+// HR System Pages
+import HRDashboard from "@/pages/hr/index";
+import Recruitment from "@/pages/hr/recruitment";
+import AgentProfile from "@/pages/hr/agent-profile";
+import RoleManagement from "@/pages/hr/role-management";
+import Organigram from "@/pages/organigram";
+
 function AppContent() {
   return (
     <div className="w-full max-w-none">
@@ -113,6 +121,13 @@ function AppContent() {
       <SimpleProtectedRoute path="/finance/gestion-portefeuilles" component={() => <GestionPortefeuilles />} />
       <SimpleProtectedRoute path="/companies" component={() => <Companies />} />
 
+      {/* HR System Routes */}
+      <SimpleProtectedRoute path="/hr" component={() => <HRDashboard />} />
+      <SimpleProtectedRoute path="/hr/recruitment" component={() => <Recruitment />} />
+      <SimpleProtectedRoute path="/hr/agent/:id" component={() => <AgentProfile />} />
+      <SimpleProtectedRoute path="/hr/roles" component={() => <RoleManagement />} />
+      <SimpleProtectedRoute path="/organigram" component={() => <Organigram />} />
+
       <Route component={NotFound} />
     </Switch>
     </div>
@@ -131,7 +146,7 @@ function App() {
         }}
       >
         <QueryClientProvider client={queryClient}>
-          <ThemeProvider defaultTheme="system" storageKey="azirm-ui-theme">
+          <ThemeProvider defaultTheme="dark" storageKey="nova-ui-theme">
             <SimpleAuthProvider>
               <AppContent />
               <AnimatedToaster />
