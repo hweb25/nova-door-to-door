@@ -164,7 +164,7 @@ export default function AgentProfilePage() {
         </Link>
 
         {/* Profile Header */}
-        <Card className="border-[#1E293B] bg-[#0F172A]/50">
+        <Card className="border-border bg-card/50">
           <CardContent className="p-6">
             <div className="flex flex-col md:flex-row items-start gap-6">
               {/* Avatar */}
@@ -217,7 +217,7 @@ export default function AgentProfilePage() {
           {/* Profil Tab */}
           <TabsContent value="profil" className="mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="border-[#1E293B] bg-[#0F172A]/50">
+              <Card className="border-border bg-card/50">
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2"><User className="h-4 w-4" /> Informations personnelles</CardTitle>
                 </CardHeader>
@@ -230,7 +230,7 @@ export default function AgentProfilePage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-[#1E293B] bg-[#0F172A]/50">
+              <Card className="border-border bg-card/50">
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2"><Briefcase className="h-4 w-4" /> Informations emploi</CardTitle>
                 </CardHeader>
@@ -254,14 +254,14 @@ export default function AgentProfilePage() {
               <StatCard label="\u00c9valuation" value={`${agent.rating || 0} / 5`} icon={<Star className="h-5 w-5" />} color="text-amber-400" bg="bg-amber-500/10" />
             </div>
 
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-border bg-card/50">
               <CardHeader>
                 <CardTitle className="text-base">Activit\u00e9 r\u00e9cente</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {(agent.recentActivity || []).map((activity: any, i: number) => (
-                    <div key={i} className="flex items-start gap-3 pb-3 border-b border-[#1E293B] last:border-0">
+                    <div key={i} className="flex items-start gap-3 pb-3 border-b border-border last:border-0">
                       <div className="w-2 h-2 mt-2 rounded-full bg-emerald-500 shrink-0" />
                       <div>
                         <p className="text-sm font-medium">{activity.action}</p>
@@ -277,14 +277,14 @@ export default function AgentProfilePage() {
 
           {/* Formation Tab */}
           <TabsContent value="formation" className="mt-6">
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-border bg-card/50">
               <CardHeader>
                 <CardTitle className="text-base">Inscriptions aux formations</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {(agent.trainings || []).map((training: any) => (
-                    <div key={training.id} className="p-4 rounded-lg border border-[#1E293B] bg-[#0F172A]/30 space-y-3">
+                    <div key={training.id} className="p-4 rounded-lg border border-border bg-card/30 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <GraduationCap className="h-4 w-4 text-indigo-400" />
@@ -313,14 +313,14 @@ export default function AgentProfilePage() {
 
           {/* Affectations Tab */}
           <TabsContent value="affectations" className="mt-6">
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-border bg-card/50">
               <CardHeader>
                 <CardTitle className="text-base">Historique des affectations</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-[#1E293B]">
+                    <TableRow className="border-border">
                       <TableHead>Entreprise</TableHead>
                       <TableHead>Date d\u00e9but</TableHead>
                       <TableHead>Date fin</TableHead>
@@ -329,7 +329,7 @@ export default function AgentProfilePage() {
                   </TableHeader>
                   <TableBody>
                     {(agent.assignments || []).map((a: any) => (
-                      <TableRow key={a.id} className="border-[#1E293B]">
+                      <TableRow key={a.id} className="border-border">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <Building2 className="h-4 w-4 text-muted-foreground" />
@@ -418,7 +418,7 @@ function InfoRow({ label, value, icon }: { label: string; value: string; icon: R
 
 function StatCard({ label, value, icon, color, bg }: { label: string; value: string; icon: React.ReactNode; color: string; bg: string }) {
   return (
-    <Card className="border-[#1E293B] bg-[#0F172A]/50">
+    <Card className="border-border bg-card/50">
       <CardContent className="p-5">
         <div className="flex items-center justify-between">
           <div>

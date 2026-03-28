@@ -20,9 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, ChevronLeft, ChevronRight, Users, RefreshCw } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Users, RefreshCw, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getBureauColors } from "@/lib/bureau-colors";
+import { useLocation } from "wouter";
 
 interface CollectorsTableProps {
   onSelectCollector?: (collector: any) => void;
@@ -36,6 +37,7 @@ export default function CollectorsTable({ onSelectCollector }: CollectorsTablePr
   const [lastUpdateTime, setLastUpdateTime] = useState<Date>(new Date());
   const perPage = 10;
   const { toast } = useToast();
+  const [, navigate] = useLocation();
 
   // Fetch bureaux for bureau name lookup
   const { data: bureaux = [] } = useQuery<any[]>({
@@ -110,6 +112,11 @@ export default function CollectorsTable({ onSelectCollector }: CollectorsTablePr
   const handleRowClick = (collector: any) => {
     if (onSelectCollector) {
       onSelectCollector(collector);
+    }
+    // Navigate to agent profile
+    const agentId = collector.id || collector.user_id;
+    if (agentId) {
+      navigate(`/agents/${agentId}`);
     }
   };
 
@@ -271,12 +278,13 @@ export default function CollectorsTable({ onSelectCollector }: CollectorsTablePr
                   <TableHead>Rating</TableHead>
                   <TableHead>Bureau</TableHead>
                   <TableHead>Formation</TableHead>
+                  <TableHead className="text-right">Profil</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {paginatedCollectors.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-12">
+                    <TableCell colSpan={6} className="text-center py-12">
                       <div className="flex flex-col items-center space-y-3">
                         <Users className="h-12 w-12 text-muted-foreground opacity-20" />
                         <div>
@@ -319,6 +327,21 @@ export default function CollectorsTable({ onSelectCollector }: CollectorsTablePr
                         <div className="text-sm">
                           {collector.onboarding_status} ({collector.training_progress}%)
                         </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs gap-1 hover:text-emerald-400"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const agentId = collector.id || collector.user_id;
+                            if (agentId) navigate(`/agents/${agentId}`);
+                          }}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Voir
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))

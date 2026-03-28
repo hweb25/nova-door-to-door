@@ -282,7 +282,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
                     )}
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={8} className="bg-[#1A1F2E] border-white/10 text-slate-200">
+                <TooltipContent side="right" sideOffset={8} className="bg-popover border-border text-popover-foreground">
                   <p className="text-xs font-medium">{item.label}</p>
                 </TooltipContent>
               </Tooltip>

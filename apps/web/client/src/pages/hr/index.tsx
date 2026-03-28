@@ -74,7 +74,7 @@ export default function HRDashboard() {
   const pipeline = hrData?.pipeline || DEMO_PIPELINE;
 
   const statCards = [
-    { label: 'Total Agents', value: stats.totalAgents, icon: Users, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+    { label: 'Total agents', value: stats.totalAgents, icon: Users, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
     { label: 'Candidats actifs', value: stats.activeCandidates, icon: UserPlus, color: 'text-blue-400', bg: 'bg-blue-500/10' },
     { label: 'Formation en cours', value: stats.trainingInProgress, icon: GraduationCap, color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
     { label: 'Postes ouverts', value: stats.openPositions, icon: Briefcase, color: 'text-amber-400', bg: 'bg-amber-500/10' },
@@ -104,7 +104,7 @@ export default function HRDashboard() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {statCards.map((stat) => (
-            <Card key={stat.label} className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card key={stat.label} className="border-border bg-card/50">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -123,7 +123,7 @@ export default function HRDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Recent Hires */}
           <div className="lg:col-span-2">
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-border bg-card/50">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-lg">Embauches r\u00e9centes</CardTitle>
@@ -138,7 +138,7 @@ export default function HRDashboard() {
               <CardContent>
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-[#1E293B]">
+                    <TableRow className="border-border">
                       <TableHead>Nom</TableHead>
                       <TableHead>Poste</TableHead>
                       <TableHead>D\u00e9partement</TableHead>
@@ -148,7 +148,7 @@ export default function HRDashboard() {
                   </TableHeader>
                   <TableBody>
                     {recentHires.map((hire: any) => (
-                      <TableRow key={hire.id} className="border-[#1E293B]">
+                      <TableRow key={hire.id} className="border-border">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">
@@ -179,7 +179,7 @@ export default function HRDashboard() {
 
           {/* Pipeline Summary */}
           <div>
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-border bg-card/50">
               <CardHeader>
                 <CardTitle className="text-lg">Pipeline recrutement</CardTitle>
                 <CardDescription>R\u00e9sum\u00e9 par \u00e9tape</CardDescription>
@@ -191,12 +191,12 @@ export default function HRDashboard() {
                       <div className={`w-3 h-3 rounded-full ${stage.color}`} />
                       <span className="text-sm">{stage.stage}</span>
                     </div>
-                    <Badge variant="outline" className="border-[#334155]">
+                    <Badge variant="outline" className="border-border">
                       {stage.count}
                     </Badge>
                   </div>
                 ))}
-                <div className="pt-3 border-t border-[#1E293B]">
+                <div className="pt-3 border-t border-border">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Taux de conversion</span>
                     <span className="font-semibold text-emerald-400">
@@ -215,7 +215,7 @@ export default function HRDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {QUICK_LINKS.map((link) => (
               <Link key={link.href} href={link.href}>
-                <Card className="border-[#1E293B] bg-[#0F172A]/50 hover:bg-[#1E293B]/50 transition-colors cursor-pointer group">
+                <Card className="border-border bg-card/50 hover:bg-muted/50 transition-colors cursor-pointer group">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
                       <div className="p-2 rounded-lg bg-emerald-500/10">

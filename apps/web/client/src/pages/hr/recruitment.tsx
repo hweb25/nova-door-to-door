@@ -163,13 +163,13 @@ export default function RecruitmentPage() {
         </div>
 
         {/* Stats Bar */}
-        <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl border border-[#1E293B] bg-[#0F172A]/50">
+        <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl border border-border bg-card/50">
           <div className="flex items-center gap-2 text-sm">
             <TrendingUp className="h-4 w-4 text-emerald-400" />
             <span className="text-muted-foreground">Total:</span>
             <span className="font-bold">{totalCandidates}</span>
           </div>
-          <div className="h-4 w-px bg-[#334155]" />
+          <div className="h-4 w-px bg-border" />
           {stageStats.map(s => (
             <div key={s.key} className="flex items-center gap-1.5 text-sm">
               <div className={`w-2 h-2 rounded-full ${s.bgColor.split(' ')[0].replace('/10', '')}`} />
@@ -184,7 +184,7 @@ export default function RecruitmentPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Rechercher un candidat..."
-            className="pl-10 bg-[#0F172A] border-[#1E293B]"
+            className="pl-10 bg-background border-border"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -198,13 +198,13 @@ export default function RecruitmentPage() {
               <div key={stage.key} className="min-w-[250px]">
                 <div className={`rounded-t-lg px-3 py-2 border ${stage.bgColor} flex items-center justify-between`}>
                   <span className={`text-sm font-semibold ${stage.color}`}>{stage.label}</span>
-                  <Badge variant="outline" className="border-[#334155] text-xs">{stageCandidates.length}</Badge>
+                  <Badge variant="outline" className="border-border text-xs">{stageCandidates.length}</Badge>
                 </div>
                 <div className="space-y-2 pt-2 min-h-[200px]">
                   {stageCandidates.map((candidate: Candidate) => (
                     <Card
                       key={candidate.id}
-                      className="border-[#1E293B] bg-[#0F172A]/80 hover:bg-[#1E293B]/60 transition-colors cursor-pointer"
+                      className="border-border bg-card/80 hover:bg-muted/60 transition-colors cursor-pointer"
                       onClick={() => openDetail(candidate)}
                     >
                       <CardContent className="p-3 space-y-2">
@@ -240,7 +240,7 @@ export default function RecruitmentPage() {
                     </Card>
                   ))}
                   {stageCandidates.length === 0 && (
-                    <div className="text-center text-xs text-muted-foreground py-8 border border-dashed border-[#1E293B] rounded-lg">
+                    <div className="text-center text-xs text-muted-foreground py-8 border border-dashed border-border rounded-lg">
                       Aucun candidat
                     </div>
                   )}
@@ -347,7 +347,7 @@ export default function RecruitmentPage() {
                 {selectedCandidate.notes && (
                   <div>
                     <p className="text-xs text-muted-foreground mb-1">Notes</p>
-                    <p className="text-sm bg-[#1E293B] p-3 rounded-lg">{selectedCandidate.notes}</p>
+                    <p className="text-sm bg-muted p-3 rounded-lg">{selectedCandidate.notes}</p>
                   </div>
                 )}
                 <div className="flex gap-2 pt-2">

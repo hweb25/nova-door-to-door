@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { getBureauColors } from '@/lib/bureau-colors';
+import { useLocation } from 'wouter';
 
 export default function CollectorsPage() {
   const [selectedCollector, setSelectedCollector] = useState<any>(null);
@@ -35,6 +36,7 @@ export default function CollectorsPage() {
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
 
   // Fetch bureaux for the select dropdown
   const { data: bureaux = [] } = useQuery<any[]>({
@@ -323,7 +325,10 @@ export default function CollectorsPage() {
                       </div>
                       
                       <div className="pt-4">
-                        <Button className="w-full">Voir le profil complet</Button>
+                        <Button className="w-full" onClick={() => {
+                          const agentId = selectedCollector.id || selectedCollector.user_id;
+                          if (agentId) navigate(`/agents/${agentId}`);
+                        }}>Voir le profil complet</Button>
                       </div>
                     </div>
                   ) : (

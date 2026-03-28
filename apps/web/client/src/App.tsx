@@ -77,6 +77,7 @@ import Recruitment from "@/pages/hr/recruitment";
 import AgentProfile from "@/pages/hr/agent-profile";
 import RoleManagement from "@/pages/hr/role-management";
 import Organigram from "@/pages/organigram";
+import AgentProfileFull from "@/pages/agent-profile";
 
 function AppContent() {
   return (
@@ -120,6 +121,9 @@ function AppContent() {
       <SimpleProtectedRoute path="/gestion-portefeuilles" component={() => <GestionPortefeuilles />} />
       <SimpleProtectedRoute path="/finance/gestion-portefeuilles" component={() => <GestionPortefeuilles />} />
       <SimpleProtectedRoute path="/companies" component={() => <Companies />} />
+
+      {/* Agent Profile Route */}
+      <SimpleProtectedRoute path="/agents/:id" component={() => <AgentProfileFull />} />
 
       {/* HR System Routes */}
       <SimpleProtectedRoute path="/hr" component={() => <HRDashboard />} />

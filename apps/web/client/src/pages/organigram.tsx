@@ -236,15 +236,15 @@ function OrgTreeNode({ node, onSelect, depth = 0 }: { node: OrgNode; onSelect: (
       {/* Children */}
       {hasChildren && expanded && (
         <>
-          <div className="w-px h-4 bg-[#334155]" />
+          <div className="w-px h-4 bg-border" />
           <div className="flex gap-4 relative">
             {/* Horizontal connector line */}
             {node.children!.length > 1 && (
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px bg-[#334155]" style={{ width: `calc(100% - 160px)` }} />
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px bg-border" style={{ width: `calc(100% - 160px)` }} />
             )}
             {node.children!.map((child, i) => (
               <div key={child.id} className="flex flex-col items-center">
-                <div className="w-px h-4 bg-[#334155]" />
+                <div className="w-px h-4 bg-border" />
                 <OrgTreeNode node={child} onSelect={onSelect} depth={depth + 1} />
               </div>
             ))}
@@ -297,7 +297,7 @@ export default function OrganigramPage() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Org Chart */}
           <div className="lg:col-span-3">
-            <Card className="border-[#1E293B] bg-[#0F172A]/50 overflow-x-auto">
+            <Card className="border-border bg-card/50 overflow-x-auto">
               <CardContent className="p-6">
                 <div className="flex justify-center min-w-[800px]">
                   <OrgTreeNode node={orgTree} onSelect={setSelectedNode} />
@@ -308,7 +308,7 @@ export default function OrganigramPage() {
 
           {/* Detail Panel */}
           <div>
-            <Card className="border-[#1E293B] bg-[#0F172A]/50 sticky top-6">
+            <Card className="border-border bg-card/50 sticky top-6">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
                   <User className="h-4 w-4" />
@@ -327,7 +327,7 @@ export default function OrganigramPage() {
                         <p className="text-sm text-muted-foreground">{selectedNode.title}</p>
                       </div>
                     </div>
-                    <Separator className="bg-[#1E293B]" />
+                    <Separator className="bg-border" />
                     <div className="space-y-3 text-sm">
                       <div className="flex items-center gap-2">
                         <Network className="h-4 w-4 text-muted-foreground" />

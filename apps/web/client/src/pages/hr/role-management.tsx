@@ -108,7 +108,7 @@ export default function RoleManagementPage() {
         </div>
 
         {/* Hierarchy Levels Table */}
-        <Card className="border-[#1E293B] bg-[#0F172A]/50">
+        <Card className="border-border bg-card/50">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2"><Crown className="h-5 w-5 text-amber-400" /> Niveaux hi\u00e9rarchiques</CardTitle>
             <CardDescription>Structure des r\u00f4les et permissions associ\u00e9es</CardDescription>
@@ -116,7 +116,7 @@ export default function RoleManagementPage() {
           <CardContent>
             <Table>
               <TableHeader>
-                <TableRow className="border-[#1E293B]">
+                <TableRow className="border-border">
                   <TableHead className="w-16">Rang</TableHead>
                   <TableHead>Niveau</TableHead>
                   <TableHead>Permissions</TableHead>
@@ -127,9 +127,9 @@ export default function RoleManagementPage() {
               <TableBody>
                 {levels.map((level: HierarchyLevel) => (
                   <React.Fragment key={level.rank}>
-                    <TableRow className="border-[#1E293B] hover:bg-[#1E293B]/30">
+                    <TableRow className="border-border hover:bg-muted/30">
                       <TableCell>
-                        <div className="w-8 h-8 rounded-lg bg-[#1E293B] flex items-center justify-center font-bold text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center font-bold text-sm">
                           {level.rank}
                         </div>
                       </TableCell>
@@ -142,7 +142,7 @@ export default function RoleManagementPage() {
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           {level.permissions.map((perm: string) => (
-                            <Badge key={perm} variant="outline" className="text-[10px] border-[#334155]">
+                            <Badge key={perm} variant="outline" className="text-[10px] border-border">
                               {perm}
                             </Badge>
                           ))}
@@ -164,9 +164,9 @@ export default function RoleManagementPage() {
                       </TableCell>
                     </TableRow>
                     {expandedLevel === level.name && (
-                      <TableRow className="border-[#1E293B]">
+                      <TableRow className="border-border">
                         <TableCell colSpan={5} className="p-0">
-                          <div className="bg-[#0F172A]/80 p-4 border-t border-[#1E293B]">
+                          <div className="bg-card/80 p-4 border-t border-border">
                             <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
                               <Users className="h-4 w-4" />
                               Utilisateurs au niveau {level.name}
@@ -174,7 +174,7 @@ export default function RoleManagementPage() {
                             {getUsersByLevel(level.name).length > 0 ? (
                               <div className="space-y-2">
                                 {getUsersByLevel(level.name).map(user => (
-                                  <div key={user.id} className="flex items-center gap-3 p-2 rounded-lg bg-[#1E293B]/40">
+                                  <div key={user.id} className="flex items-center gap-3 p-2 rounded-lg bg-muted/40">
                                     <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-[10px] font-bold">
                                       {user.name.split(' ').map(n => n[0]).join('')}
                                     </div>
