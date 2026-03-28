@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../supabase';
+import { startLoginTracking, stopLocationTracking } from '../services/geolocation';
 
 const AuthContext = createContext({});
 
@@ -71,6 +72,12 @@ export const AuthProvider = ({ children }) => {
             setUser(savedSession.user);
             setLoginStartTime(savedSession.loginStart || null);
             console.log('✅ Session restaurée pour:', getUserName(savedSession.user));
+            // Resume location tracking on session restore
+            if (savedSession.user.id) {
+              startLoginTracking(savedSession.user.id).then(started => {
+                if (started) console.log('📍 Tracking GPS repris après restauration');
+              });
+            }
           }
         }
       } catch (err) {
@@ -196,6 +203,12 @@ export const AuthProvider = ({ children }) => {
       setLoginStartTime(now);
       console.log('✅ Connexion réussie :', getUserName(completeUser));
 
+      // Start real-time location tracking on login
+      startLoginTracking(completeUser.id).then(started => {
+        if (started) console.log('📍 Tracking GPS démarré automatiquement');
+        else console.log('⚠️ Tracking GPS non démarré (permissions)');
+      });
+
       return { auth: { user: completeUser }, profile: completeUser };
     } catch (err) {
       console.error('❌ Login error:', err.message);
@@ -207,6 +220,9 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     setIsLoading(true);
+    // Stop location tracking on logout
+    stopLocationTracking();
+    console.log('📍 Tracking GPS arrêté');
     try {
       const now = Date.now();
       const currentUserName = getUserName(user);

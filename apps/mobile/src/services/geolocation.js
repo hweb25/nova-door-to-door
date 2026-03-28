@@ -2,9 +2,10 @@ import * as Location from 'expo-location';
 import { api } from './api';
 import { saveTrackingOffline } from './database';
 import { Alert } from 'react-native';
+import { supabase } from '../supabase';
 
 // Location tracking interval in milliseconds
-const TRACKING_INTERVAL = 60000; // 1 minute
+const TRACKING_INTERVAL = 30000; // 30 seconds for real-time tracking
 
 // Cache for the last known location
 let lastKnownLocation = null;
@@ -127,48 +128,107 @@ export const stopLocationTracking = () => {
   }
 };
 
-// Send location update to server or store locally
+// Send location update directly to Supabase collector_locations table
 export const sendLocationUpdate = async (coords, userId, missionId = null) => {
   try {
-    const trackingData = {
-      userId,
-      missionId,
-      location: {
+    // Insert into collector_locations table in Supabase
+    const { error } = await supabase
+      .from('collector_locations')
+      .insert({
+        collector_id: userId,
         latitude: coords.latitude,
-        longitude: coords.longitude
-      },
-      timestamp: new Date()
-    };
-    
-    // Try to send to server
-    const response = await api.post('/tracking', trackingData);
-    
-    // If failed, store locally
-    if (!response.success) {
-      await saveTrackingOffline(trackingData);
+        longitude: coords.longitude,
+        heading: coords.heading || null,
+        speed: coords.speed || null,
+        accuracy: coords.accuracy || null,
+        timestamp: new Date().toISOString(),
+      });
+
+    if (error) {
+      console.log('📍 Location save error, storing offline:', error.message);
+      await saveTrackingOffline({
+        userId, missionId,
+        location: { latitude: coords.latitude, longitude: coords.longitude },
+        timestamp: new Date()
+      });
+      return false;
     }
-    
+
+    console.log('📍 Location sent:', coords.latitude.toFixed(4), coords.longitude.toFixed(4));
     return true;
   } catch (error) {
     console.error('Error sending location update:', error);
-    
-    // Store locally on error
     try {
-      const trackingData = {
-        userId,
-        missionId,
-        location: {
-          latitude: coords.latitude,
-          longitude: coords.longitude
-        },
+      await saveTrackingOffline({
+        userId, missionId,
+        location: { latitude: coords.latitude, longitude: coords.longitude },
         timestamp: new Date()
-      };
-      
-      await saveTrackingOffline(trackingData);
+      });
     } catch (innerError) {
       console.error('Error saving tracking data offline:', innerError);
     }
-    
+    return false;
+  }
+};
+
+// Start background tracking on login - tracks user as long as they're logged in
+export const startLoginTracking = async (userId) => {
+  try {
+    const hasPermission = await requestLocationPermissions();
+    if (!hasPermission) return false;
+
+    // Stop any existing tracking
+    stopLocationTracking();
+
+    console.log('📍 Starting login-based location tracking for user:', userId);
+
+    // Start watching position with high accuracy
+    watchPositionSubscription = await Location.watchPositionAsync(
+      {
+        accuracy: Location.Accuracy.Balanced,
+        distanceInterval: 15, // update every 15 meters moved
+        timeInterval: 10000, // or every 10 seconds
+      },
+      (location) => {
+        lastKnownLocation = {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          heading: location.coords.heading,
+          speed: location.coords.speed,
+          accuracy: location.coords.accuracy,
+          timestamp: new Date().getTime()
+        };
+      }
+    );
+
+    // Send location to Supabase every 30 seconds
+    trackingInterval = setInterval(() => {
+      if (lastKnownLocation) {
+        sendLocationUpdate(lastKnownLocation, userId);
+      }
+    }, TRACKING_INTERVAL);
+
+    // Send first location immediately
+    try {
+      const location = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced
+      });
+      const coords = {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+        heading: location.coords.heading,
+        speed: location.coords.speed,
+        accuracy: location.coords.accuracy,
+      };
+      lastKnownLocation = { ...coords, timestamp: new Date().getTime() };
+      await sendLocationUpdate(coords, userId);
+    } catch (e) {
+      console.log('📍 Could not get initial position:', e.message);
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Error starting login tracking:', error);
     return false;
   }
 };
