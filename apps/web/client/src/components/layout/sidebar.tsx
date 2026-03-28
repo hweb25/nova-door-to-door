@@ -54,6 +54,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { LogoutButton } from "@/components/logout-button";
+import { useCompany } from "@/hooks/use-company";
 
 // Industry definitions
 export const INDUSTRIES = [
@@ -125,7 +126,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
     'Syst\u00e8me': false,
   });
   const [showCompanySwitcher, setShowCompanySwitcher] = useState(false);
-  const [selectedCompany, setSelectedCompany] = useState<Company>(DEMO_COMPANIES[0]);
+  const { selectedCompany, setSelectedCompany, companies } = useCompany();
 
   const currentIndustry = INDUSTRIES.find(i => i.key === selectedCompany.industry);
 
@@ -374,7 +375,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
           >
             <div className="p-2">
               <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-2 py-1.5">Changer d'entreprise</p>
-              {DEMO_COMPANIES.map((company) => {
+              {companies.map((company) => {
                 const ind = INDUSTRIES.find(i => i.key === company.industry);
                 const IndIcon = ind?.icon || Building2;
                 return (

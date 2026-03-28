@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ErrorBoundary } from "react-error-boundary";
 import { ThemeProvider } from "@/hooks/use-theme";
+import { CompanyProvider } from "@/hooks/use-company";
 
 
 function ErrorFallback({error, resetErrorBoundary}: {error: Error, resetErrorBoundary: () => void}) {
@@ -11,8 +12,8 @@ function ErrorFallback({error, resetErrorBoundary}: {error: Error, resetErrorBou
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="max-w-md w-full rounded-2xl p-6 bg-card border border-border shadow-xl backdrop-blur-xl">
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-white mb-4">Une erreur est survenue</h2>
-          <p className="text-slate-400 mb-4">
+          <h2 className="text-xl font-semibold text-foreground mb-4">Une erreur est survenue</h2>
+          <p className="text-muted-foreground mb-4">
             Une erreur s'est produite lors du chargement de l'application. Veuillez rafraîchir la page.
           </p>
           <button
@@ -150,11 +151,13 @@ function App() {
         }}
       >
         <QueryClientProvider client={queryClient}>
-          <ThemeProvider defaultTheme="dark" storageKey="nova-ui-theme">
-            <SimpleAuthProvider>
-              <AppContent />
-              <AnimatedToaster />
-            </SimpleAuthProvider>
+          <ThemeProvider defaultTheme="system" storageKey="nova-ui-theme">
+            <CompanyProvider>
+              <SimpleAuthProvider>
+                <AppContent />
+                <AnimatedToaster />
+              </SimpleAuthProvider>
+            </CompanyProvider>
           </ThemeProvider>
         </QueryClientProvider>
       </ErrorBoundary>

@@ -30,6 +30,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
 import { frCA } from "date-fns/locale";
+import { useCompany } from "@/hooks/use-company";
 
 interface DashboardSummary {
   totalDonationsToday: number;
@@ -57,6 +58,7 @@ const itemVariants = {
 
 const Dashboard: React.FC = () => {
   const { t } = useTranslation();
+  const { selectedCompany, industryConfig } = useCompany();
   const { data: summaryData, isLoading: isSummaryLoading } = useQuery<DashboardSummary>({
     queryKey: ["/api/dashboard/summary"],
   });
@@ -105,10 +107,10 @@ const Dashboard: React.FC = () => {
                   <Sparkles className="h-5 w-5 text-emerald-400" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-white">
-                    Bienvenue sur <span className="nova-gradient-text">Nova</span>
+                  <h1 className="text-xl font-bold text-foreground">
+                    {selectedCompany.name} — <span className="nova-gradient-text">{industryConfig.label}</span>
                   </h1>
-                  <p className="text-slate-400 text-sm flex items-center gap-2">
+                  <p className="text-muted-foreground text-sm flex items-center gap-2">
                     <Activity className="h-3 w-3 text-emerald-400" />
                     {formattedDate}
                     <span className="inline-flex items-center gap-1 ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold text-emerald-400"
@@ -154,20 +156,20 @@ const Dashboard: React.FC = () => {
           ) : (
             <>
               <SummaryCard
-                title={t("dashboard.donationsToday")}
+                title={industryConfig.statsLabels.todayCount}
                 value={`$${(summary.totalDonationsToday || 0).toLocaleString()}`}
                 icon={<HandCoins className="h-5 w-5" />}
-                change={{ value: "12%", isPositive: true, text: t("dashboard.fromYesterday") }}
+                change={{ value: "12%", isPositive: true, text: "vs hier" }}
                 iconBgColor="bg-emerald-50 dark:bg-emerald-900/20"
                 iconColor="text-emerald-600 dark:text-emerald-400"
                 isLoading={isSummaryLoading}
                 delay={100}
               />
               <SummaryCard
-                title={t("dashboard.weeklyTotal")}
+                title={industryConfig.statsLabels.totalRevenue}
                 value={`$${(summary.totalDonationsThisWeek || 0).toLocaleString()}`}
                 icon={<TrendingUp className="h-5 w-5" />}
-                change={{ value: "8%", isPositive: true, text: t("dashboard.fromLastWeek") }}
+                change={{ value: "8%", isPositive: true, text: "vs sem. dernière" }}
                 iconBgColor="bg-green-50 dark:bg-green-900/20"
                 iconColor="text-green-600 dark:text-green-400"
                 isLoading={isSummaryLoading}
