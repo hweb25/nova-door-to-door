@@ -127,25 +127,25 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       `}
       style={{
         animationDelay: `${delay}ms`,
-        background: 'rgba(26, 31, 46, 0.8)',
+        background: 'hsl(var(--card))',
         backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.06)',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.03)',
+        border: '1px solid hsl(var(--border))',
+        boxShadow: '0 4px 20px hsl(var(--foreground) / 0.05)',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = 'translateY(-4px) scale(1.01)';
-        e.currentTarget.style.boxShadow = `0 20px 50px rgba(0, 0, 0, 0.3), 0 0 30px ${gradient.from}15, inset 0 1px 0 rgba(255, 255, 255, 0.06)`;
-        e.currentTarget.style.borderColor = `${gradient.from}25`;
+        e.currentTarget.style.boxShadow = `0 20px 50px hsl(var(--foreground) / 0.1), 0 0 30px ${gradient.from}15`;
+        e.currentTarget.style.borderColor = `${gradient.from}40`;
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'translateY(0) scale(1)';
-        e.currentTarget.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.03)';
-        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)';
+        e.currentTarget.style.boxShadow = '0 4px 20px hsl(var(--foreground) / 0.05)';
+        e.currentTarget.style.borderColor = 'hsl(var(--border))';
       }}
     >
       {/* Top glass reflection */}
       <div className="absolute top-0 left-0 right-0 h-px"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)' }}
+        style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent)' }}
       />
 
       {/* Gradient accent line at top */}
@@ -174,16 +174,16 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
           <MiniSparkline positive={change.isPositive} delay={delay} />
         </div>
 
-        <p className="text-xs font-medium text-slate-400 mb-1">{title}</p>
+        <p className="text-xs font-medium text-muted-foreground mb-1">{title}</p>
 
         {isLoading ? (
           <div className="mt-2 mb-3 flex items-center space-x-2">
             <LoadingSpinner size="sm" color="primary" />
-            <span className="text-slate-500 text-xs">Chargement...</span>
+            <span className="text-muted-foreground text-xs">Chargement...</span>
           </div>
         ) : (
           <>
-            <h3 className="nova-stat-value text-white mb-2 animate-counter-up">
+            <h3 className="nova-stat-value text-foreground mb-2 animate-counter-up">
               {loadedValue}
             </h3>
 
@@ -210,7 +210,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       </div>
 
       {/* Bottom gradient progress bar */}
-      <div className="h-[3px] w-full absolute bottom-0 left-0" style={{ background: 'rgba(255,255,255,0.02)' }}>
+      <div className="h-[3px] w-full absolute bottom-0 left-0" style={{ background: 'hsl(var(--muted))' }}>
         <div
           className="h-full w-0 rounded-r-full transition-all duration-1500 ease-out"
           style={{
