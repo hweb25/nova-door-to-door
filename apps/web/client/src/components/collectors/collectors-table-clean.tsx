@@ -53,29 +53,24 @@ export default function CollectorsTable({ onSelectCollector }: CollectorsTablePr
     queryKey: ["/api/collectors"],
     queryFn: async () => {
       try {
+        const token = sessionStorage.getItem('azirm_token');
+        const headers: Record<string, string> = {};
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+
         const response = await fetch("/api/collectors-fresh", {
           credentials: "include",
+          headers,
         });
-        
+
         if (!response.ok) {
-          if (response.status === 401) {
-            console.log("Authentication required, redirecting to login");
-            window.location.href = "/auth";
-            return [];
-          }
-          throw new Error(`Failed to fetch collectors: ${response.status}`);
+          console.error(`Failed to fetch collectors: ${response.status}`);
+          return [];
         }
-        
+
         const data = await response.json();
-        console.log('Fetched collectors data from Supabase:', data);
-        console.log('Number of collectors received:', data.length);
-        
         const collectors = Array.isArray(data) ? data : [];
-        
-        if (collectors.length > 0) {
-          console.log('First collector sample:', collectors[0]);
-        }
-        
         return collectors;
       } catch (error) {
         console.error("Error fetching collectors:", error);
