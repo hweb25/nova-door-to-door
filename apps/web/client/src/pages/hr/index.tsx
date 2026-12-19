@@ -42,16 +42,16 @@ const DEMO_PIPELINE = [
   { stage: 'Screening', count: 3, color: 'bg-blue-500' },
   { stage: 'Entrevue', count: 4, color: 'bg-indigo-500' },
   { stage: 'Offre', count: 1, color: 'bg-amber-500' },
-  { stage: 'Embauch\u00e9', count: 1, color: 'bg-emerald-500' },
-  { stage: 'Rejet\u00e9', count: 0, color: 'bg-red-500' },
+  { stage: 'Embauché', count: 1, color: 'bg-emerald-500' },
+  { stage: 'Rejeté', count: 0, color: 'bg-red-500' },
 ];
 
 const QUICK_LINKS = [
-  { href: '/hr/recruitment', label: 'Recrutement', icon: UserPlus, description: 'G\u00e9rer le pipeline de candidats' },
+  { href: '/hr/recruitment', label: 'Recrutement', icon: UserPlus, description: 'Gérer le pipeline de candidats' },
   { href: '/hr/training', label: 'Formation', icon: GraduationCap, description: 'Onboarding et formations' },
   { href: '/hr/assignments', label: 'Affectations', icon: Building2, description: 'Assigner agents aux entreprises' },
   { href: '/organigram', label: 'Organigramme', icon: Network, description: 'Structure organisationnelle' },
-  { href: '/hr/roles', label: 'R\u00f4les & Niveaux', icon: Award, description: 'Hi\u00e9rarchie et permissions' },
+  { href: '/hr/roles', label: 'Rôles & Niveaux', icon: Award, description: 'Hiérarchie et permissions' },
   { href: '/agents', label: 'Agents', icon: Users, description: 'Liste de tous les agents' },
 ];
 
@@ -126,8 +126,8 @@ export default function HRDashboard() {
             <Card className="border-[#1E293B] bg-[#0F172A]/50">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
-                  <CardTitle className="text-lg">Embauches r\u00e9centes</CardTitle>
-                  <CardDescription>Derniers agents int\u00e9gr\u00e9s</CardDescription>
+                  <CardTitle className="text-lg">Embauches récentes</CardTitle>
+                  <CardDescription>Derniers agents intégrés</CardDescription>
                 </div>
                 <Link href="/hr/recruitment">
                   <Button variant="ghost" size="sm">
@@ -141,7 +141,7 @@ export default function HRDashboard() {
                     <TableRow className="border-[#1E293B]">
                       <TableHead>Nom</TableHead>
                       <TableHead>Poste</TableHead>
-                      <TableHead>D\u00e9partement</TableHead>
+                      <TableHead>Département</TableHead>
                       <TableHead>Date</TableHead>
                       <TableHead>Statut</TableHead>
                     </TableRow>
@@ -182,7 +182,7 @@ export default function HRDashboard() {
             <Card className="border-[#1E293B] bg-[#0F172A]/50">
               <CardHeader>
                 <CardTitle className="text-lg">Pipeline recrutement</CardTitle>
-                <CardDescription>R\u00e9sum\u00e9 par \u00e9tape</CardDescription>
+                <CardDescription>Résumé par étape</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 {pipeline.map((stage: any) => (
@@ -200,7 +200,7 @@ export default function HRDashboard() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Taux de conversion</span>
                     <span className="font-semibold text-emerald-400">
-                      {pipeline.length > 0 ? Math.round((pipeline.find((s: any) => s.stage === 'Embauch\u00e9')?.count || 0) / Math.max(pipeline.reduce((a: number, b: any) => a + b.count, 0), 1) * 100) : 0}%
+                      {pipeline.length > 0 ? Math.round((pipeline.find((s: any) => s.stage === 'Embauché')?.count || 0) / Math.max(pipeline.reduce((a: number, b: any) => a + b.count, 0), 1) * 100) : 0}%
                     </span>
                   </div>
                 </div>
@@ -211,7 +211,7 @@ export default function HRDashboard() {
 
         {/* Quick Links */}
         <div>
-          <h2 className="text-lg font-semibold mb-4">Acc\u00e8s rapide</h2>
+          <h2 className="text-lg font-semibold mb-4">Accès rapide</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {QUICK_LINKS.map((link) => (
               <Link key={link.href} href={link.href}>

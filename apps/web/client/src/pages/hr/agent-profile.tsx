@@ -76,12 +76,12 @@ const DEMO_AGENT = {
   date_of_birth: '1995-06-15',
   gender: 'Femme',
   nationality: 'Canadienne',
-  address: '1234 Rue Sainte-Catherine, Montr\u00e9al, QC H3B 1A1',
+  address: '1234 Rue Sainte-Catherine, Montréal, QC H3B 1A1',
   emergency_contact: 'Jean Dupont - 514-555-9999',
   hire_date: '2025-09-01',
   employment_type: 'Temps plein',
   department: 'Ventes',
-  team: '\u00c9quipe Nord',
+  team: 'Équipe Nord',
   hierarchy_level: 'Agent',
   hierarchy_rank: 7,
   status: 'active',
@@ -91,18 +91,18 @@ const DEMO_AGENT = {
   hoursWorked: 1240,
   rating: 4.6,
   recentActivity: [
-    { date: '2026-03-25', action: 'Collecte effectu\u00e9e', detail: '12 portes visit\u00e9es, 3 dons' },
-    { date: '2026-03-24', action: 'Formation compl\u00e9t\u00e9e', detail: 'Module vente avanc\u00e9e' },
-    { date: '2026-03-22', action: 'Objectif atteint', detail: 'Objectif hebdomadaire d\u00e9pass\u00e9 de 15%' },
+    { date: '2026-03-25', action: 'Collecte effectuée', detail: '12 portes visitées, 3 dons' },
+    { date: '2026-03-24', action: 'Formation complétée', detail: 'Module vente avancée' },
+    { date: '2026-03-22', action: 'Objectif atteint', detail: 'Objectif hebdomadaire dépassé de 15%' },
   ],
   trainings: [
-    { id: 1, name: 'Onboarding', progress: 100, status: 'compl\u00e9t\u00e9' },
-    { id: 2, name: 'Vente avanc\u00e9e', progress: 75, status: 'en cours' },
+    { id: 1, name: 'Onboarding', progress: 100, status: 'complété' },
+    { id: 2, name: 'Vente avancée', progress: 75, status: 'en cours' },
     { id: 3, name: 'Leadership', progress: 20, status: 'en cours' },
   ],
   assignments: [
     { id: 1, company: 'AZIRM Foundation', startDate: '2025-09-01', endDate: null, status: 'Actif' },
-    { id: 2, company: 'SolarMax Qu\u00e9bec', startDate: '2025-11-15', endDate: '2026-01-30', status: 'Termin\u00e9' },
+    { id: 2, company: 'SolarMax Québec', startDate: '2025-11-15', endDate: '2026-01-30', status: 'Terminé' },
   ],
 };
 
@@ -112,7 +112,7 @@ const LEVEL_COLORS: Record<string, string> = {
   'Directeur': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
   'Manager': 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
   'Superviseur': 'bg-teal-500/20 text-teal-400 border-teal-500/30',
-  'Chef d\u2019\u00e9quipe': 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+  'Chef d’équipe': 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
   'Agent': 'bg-slate-500/20 text-slate-300 border-slate-500/30',
 };
 
@@ -224,7 +224,7 @@ export default function AgentProfilePage() {
                 <CardContent className="space-y-4">
                   <InfoRow label="Date de naissance" value={agent.date_of_birth} icon={<Calendar className="h-4 w-4" />} />
                   <InfoRow label="Genre" value={agent.gender} icon={<User className="h-4 w-4" />} />
-                  <InfoRow label="Nationalit\u00e9" value={agent.nationality} icon={<Shield className="h-4 w-4" />} />
+                  <InfoRow label="Nationalité" value={agent.nationality} icon={<Shield className="h-4 w-4" />} />
                   <InfoRow label="Adresse" value={agent.address} icon={<MapPin className="h-4 w-4" />} />
                   <InfoRow label="Contact d'urgence" value={agent.emergency_contact} icon={<Heart className="h-4 w-4" />} />
                 </CardContent>
@@ -237,9 +237,9 @@ export default function AgentProfilePage() {
                 <CardContent className="space-y-4">
                   <InfoRow label="Date d'embauche" value={agent.hire_date} icon={<Calendar className="h-4 w-4" />} />
                   <InfoRow label="Type d'emploi" value={agent.employment_type} icon={<Briefcase className="h-4 w-4" />} />
-                  <InfoRow label="D\u00e9partement" value={agent.department} icon={<Building2 className="h-4 w-4" />} />
-                  <InfoRow label="\u00c9quipe" value={agent.team} icon={<UserCheck className="h-4 w-4" />} />
-                  <InfoRow label="Niveau hi\u00e9rarchique" value={agent.hierarchy_level} icon={<Award className="h-4 w-4" />} />
+                  <InfoRow label="Département" value={agent.department} icon={<Building2 className="h-4 w-4" />} />
+                  <InfoRow label="Équipe" value={agent.team} icon={<UserCheck className="h-4 w-4" />} />
+                  <InfoRow label="Niveau hiérarchique" value={agent.hierarchy_level} icon={<Award className="h-4 w-4" />} />
                 </CardContent>
               </Card>
             </div>
@@ -248,15 +248,15 @@ export default function AgentProfilePage() {
           {/* Performance Tab */}
           <TabsContent value="performance" className="mt-6 space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <StatCard label="Total dons collect\u00e9s" value={`${(agent.totalDonations || 0).toLocaleString('fr-CA')} $`} icon={<DollarSign className="h-5 w-5" />} color="text-emerald-400" bg="bg-emerald-500/10" />
-              <StatCard label="Commission cumul\u00e9e" value={`${(agent.commission || 0).toLocaleString('fr-CA')} $`} icon={<DollarSign className="h-5 w-5" />} color="text-blue-400" bg="bg-blue-500/10" />
-              <StatCard label="Heures travaill\u00e9es" value={`${agent.hoursWorked || 0}h`} icon={<Clock className="h-5 w-5" />} color="text-indigo-400" bg="bg-indigo-500/10" />
-              <StatCard label="\u00c9valuation" value={`${agent.rating || 0} / 5`} icon={<Star className="h-5 w-5" />} color="text-amber-400" bg="bg-amber-500/10" />
+              <StatCard label="Total dons collectés" value={`${(agent.totalDonations || 0).toLocaleString('fr-CA')} $`} icon={<DollarSign className="h-5 w-5" />} color="text-emerald-400" bg="bg-emerald-500/10" />
+              <StatCard label="Commission cumulée" value={`${(agent.commission || 0).toLocaleString('fr-CA')} $`} icon={<DollarSign className="h-5 w-5" />} color="text-blue-400" bg="bg-blue-500/10" />
+              <StatCard label="Heures travaillées" value={`${agent.hoursWorked || 0}h`} icon={<Clock className="h-5 w-5" />} color="text-indigo-400" bg="bg-indigo-500/10" />
+              <StatCard label="Évaluation" value={`${agent.rating || 0} / 5`} icon={<Star className="h-5 w-5" />} color="text-amber-400" bg="bg-amber-500/10" />
             </div>
 
             <Card className="border-[#1E293B] bg-[#0F172A]/50">
               <CardHeader>
-                <CardTitle className="text-base">Activit\u00e9 r\u00e9cente</CardTitle>
+                <CardTitle className="text-base">Activité récente</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -291,7 +291,7 @@ export default function AgentProfilePage() {
                           <span className="font-medium">{training.name}</span>
                         </div>
                         <Badge className={
-                          training.status === 'compl\u00e9t\u00e9' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
+                          training.status === 'complété' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
                           'bg-indigo-500/20 text-indigo-400 border-indigo-500/30'
                         }>
                           {training.status}
@@ -322,7 +322,7 @@ export default function AgentProfilePage() {
                   <TableHeader>
                     <TableRow className="border-[#1E293B]">
                       <TableHead>Entreprise</TableHead>
-                      <TableHead>Date d\u00e9but</TableHead>
+                      <TableHead>Date début</TableHead>
                       <TableHead>Date fin</TableHead>
                       <TableHead>Statut</TableHead>
                     </TableRow>
@@ -364,7 +364,7 @@ export default function AgentProfilePage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Pr\u00e9nom</Label>
+                  <Label>Prénom</Label>
                   <Input defaultValue={agent.first_name} />
                 </div>
                 <div className="space-y-2">
@@ -377,7 +377,7 @@ export default function AgentProfilePage() {
                 <Input defaultValue={agent.email} />
               </div>
               <div className="space-y-2">
-                <Label>T\u00e9l\u00e9phone</Label>
+                <Label>Téléphone</Label>
                 <Input defaultValue={agent.phone} />
               </div>
               <div className="space-y-2">
@@ -385,11 +385,11 @@ export default function AgentProfilePage() {
                 <Input defaultValue={agent.address} />
               </div>
               <div className="space-y-2">
-                <Label>D\u00e9partement</Label>
+                <Label>Département</Label>
                 <Input defaultValue={agent.department} />
               </div>
               <div className="space-y-2">
-                <Label>\u00c9quipe</Label>
+                <Label>Équipe</Label>
                 <Input defaultValue={agent.team} />
               </div>
             </div>
@@ -410,7 +410,7 @@ function InfoRow({ label, value, icon }: { label: string; value: string; icon: R
       <div className="text-muted-foreground shrink-0">{icon}</div>
       <div>
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-sm">{value || 'Non sp\u00e9cifi\u00e9'}</p>
+        <p className="text-sm">{value || 'Non spécifié'}</p>
       </div>
     </div>
   );

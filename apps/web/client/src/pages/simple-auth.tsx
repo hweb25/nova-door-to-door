@@ -64,7 +64,7 @@ export default function SimpleAuth() {
                   Connexion <span className="nova-gradient-text">Nova</span>
                 </h2>
                 <p className="text-slate-400 text-sm">
-                  Acc\u00e9dez \u00e0 votre portail de gestion
+                  Accédez à votre portail de gestion
                 </p>
               </div>
 
@@ -188,16 +188,16 @@ export default function SimpleAuth() {
               <span className="text-slate-400 text-3xl lg:text-4xl">Solution</span>
             </h1>
             <p className="text-lg text-slate-400 max-w-md mx-auto lg:mx-0">
-              Plateforme intelligente de gestion des agents et op\u00e9rations terrain
+              Plateforme intelligente de gestion des agents et opérations terrain
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 max-w-md mx-auto lg:mx-0">
             {[
-              { icon: Users, label: "Gestion des Agents", sub: "Suivi en temps r\u00e9el", color: '#10B981' },
-              { icon: BarChart3, label: "Analytics Avanc\u00e9s", sub: "Tableaux de bord", color: '#6366F1' },
-              { icon: Shield, label: "S\u00e9curit\u00e9 Niveau Pro", sub: "Donn\u00e9es chiffr\u00e9es", color: '#06B6D4' },
-              { icon: MapPin, label: "G\u00e9olocalisation", sub: "Cartes interactives", color: '#8B5CF6' },
+              { icon: Users, label: "Gestion des Agents", sub: "Suivi en temps réel", color: '#10B981' },
+              { icon: BarChart3, label: "Analytics Avancés", sub: "Tableaux de bord", color: '#6366F1' },
+              { icon: Shield, label: "Sécurité Niveau Pro", sub: "Données chiffrées", color: '#06B6D4' },
+              { icon: MapPin, label: "Géolocalisation", sub: "Cartes interactives", color: '#8B5CF6' },
             ].map((feature, i) => (
               <div
                 key={i}

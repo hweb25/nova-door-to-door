@@ -20,7 +20,7 @@ function ErrorFallback({error, resetErrorBoundary}: {error: Error, resetErrorBou
             className="text-white px-5 py-2.5 rounded-xl font-semibold transition-all duration-300"
             style={{ background: 'linear-gradient(135deg, #10B981, #059669)', boxShadow: '0 4px 15px rgba(16,185,129,0.3)' }}
           >
-            R\u00e9essayer
+            Réessayer
           </button>
         </div>
       </div>

@@ -47,21 +47,21 @@ const STAGES: { key: CandidateStage; label: string; color: string; bgColor: stri
   { key: 'screening', label: 'Screening', color: 'text-blue-400', bgColor: 'bg-blue-500/10 border-blue-500/30' },
   { key: 'entrevue', label: 'Entrevue', color: 'text-indigo-400', bgColor: 'bg-indigo-500/10 border-indigo-500/30' },
   { key: 'offre', label: 'Offre', color: 'text-amber-400', bgColor: 'bg-amber-500/10 border-amber-500/30' },
-  { key: 'embauche', label: 'Embauch\u00e9', color: 'text-emerald-400', bgColor: 'bg-emerald-500/10 border-emerald-500/30' },
-  { key: 'rejete', label: 'Rejet\u00e9', color: 'text-red-400', bgColor: 'bg-red-500/10 border-red-500/30' },
+  { key: 'embauche', label: 'Embauché', color: 'text-emerald-400', bgColor: 'bg-emerald-500/10 border-emerald-500/30' },
+  { key: 'rejete', label: 'Rejeté', color: 'text-red-400', bgColor: 'bg-red-500/10 border-red-500/30' },
 ];
 
-const SOURCES = ['R\u00e9f\u00e9rence', 'Site emploi', 'Walk-in', 'LinkedIn', 'Autre'];
+const SOURCES = ['Référence', 'Site emploi', 'Walk-in', 'LinkedIn', 'Autre'];
 
 const DEMO_CANDIDATES: Candidate[] = [
   { id: 1, first_name: 'Marc', last_name: 'Leblanc', email: 'marc.l@email.com', phone: '514-555-0101', position_applied: 'Agent terrain', source: 'LinkedIn', stage: 'nouveau', recruiter_name: 'Admin', created_at: '2026-03-24', notes: '' },
-  { id: 2, first_name: 'Julie', last_name: 'Roy', email: 'julie.r@email.com', phone: '514-555-0102', position_applied: 'Superviseur', source: 'R\u00e9f\u00e9rence', stage: 'screening', recruiter_name: 'Admin', created_at: '2026-03-22', notes: '' },
+  { id: 2, first_name: 'Julie', last_name: 'Roy', email: 'julie.r@email.com', phone: '514-555-0102', position_applied: 'Superviseur', source: 'Référence', stage: 'screening', recruiter_name: 'Admin', created_at: '2026-03-22', notes: '' },
   { id: 3, first_name: 'Pierre', last_name: 'Gagnon', email: 'pierre.g@email.com', phone: '514-555-0103', position_applied: 'Agent terrain', source: 'Site emploi', stage: 'entrevue', recruiter_name: 'Admin', created_at: '2026-03-20', notes: '' },
-  { id: 4, first_name: 'Am\u00e9lie', last_name: 'Fortin', email: 'amelie.f@email.com', phone: '514-555-0104', position_applied: 'Chef d\u2019\u00e9quipe', source: 'Walk-in', stage: 'entrevue', recruiter_name: 'Admin', created_at: '2026-03-18', notes: '' },
+  { id: 4, first_name: 'Amélie', last_name: 'Fortin', email: 'amelie.f@email.com', phone: '514-555-0104', position_applied: 'Chef d’équipe', source: 'Walk-in', stage: 'entrevue', recruiter_name: 'Admin', created_at: '2026-03-18', notes: '' },
   { id: 5, first_name: 'Samuel', last_name: 'Bouchard', email: 'samuel.b@email.com', phone: '514-555-0105', position_applied: 'Agent terrain', source: 'LinkedIn', stage: 'offre', recruiter_name: 'Admin', created_at: '2026-03-15', notes: '' },
-  { id: 6, first_name: 'Camille', last_name: 'Pelletier', email: 'camille.p@email.com', phone: '514-555-0106', position_applied: 'Agent terrain', source: 'R\u00e9f\u00e9rence', stage: 'nouveau', recruiter_name: 'Admin', created_at: '2026-03-25', notes: '' },
-  { id: 7, first_name: 'Francis', last_name: 'Morin', email: 'francis.m@email.com', phone: '514-555-0107', position_applied: 'Directeur r\u00e9gional', source: 'LinkedIn', stage: 'screening', recruiter_name: 'Admin', created_at: '2026-03-21', notes: '' },
-  { id: 8, first_name: 'Val\u00e9rie', last_name: 'C\u00f4t\u00e9', email: 'valerie.c@email.com', phone: '514-555-0108', position_applied: 'Agent terrain', source: 'Site emploi', stage: 'embauche', recruiter_name: 'Admin', created_at: '2026-03-10', notes: '' },
+  { id: 6, first_name: 'Camille', last_name: 'Pelletier', email: 'camille.p@email.com', phone: '514-555-0106', position_applied: 'Agent terrain', source: 'Référence', stage: 'nouveau', recruiter_name: 'Admin', created_at: '2026-03-25', notes: '' },
+  { id: 7, first_name: 'Francis', last_name: 'Morin', email: 'francis.m@email.com', phone: '514-555-0107', position_applied: 'Directeur régional', source: 'LinkedIn', stage: 'screening', recruiter_name: 'Admin', created_at: '2026-03-21', notes: '' },
+  { id: 8, first_name: 'Valérie', last_name: 'Côté', email: 'valerie.c@email.com', phone: '514-555-0108', position_applied: 'Agent terrain', source: 'Site emploi', stage: 'embauche', recruiter_name: 'Admin', created_at: '2026-03-10', notes: '' },
   { id: 9, first_name: 'Daniel', last_name: 'Lavoie', email: 'daniel.l@email.com', phone: '514-555-0109', position_applied: 'Agent terrain', source: 'Autre', stage: 'rejete', recruiter_name: 'Admin', created_at: '2026-03-08', notes: 'Pas disponible avant 3 mois' },
 ];
 
@@ -118,8 +118,8 @@ export default function RecruitmentPage() {
       const nextStage = stageOrder[currentIndex + 1];
       setCandidates(prev => prev.map(c => c.id === candidate.id ? { ...c, stage: nextStage } : c));
       toast({
-        title: 'Candidat avanc\u00e9',
-        description: `${candidate.first_name} ${candidate.last_name} d\u00e9plac\u00e9 vers "${STAGES.find(s => s.key === nextStage)?.label}"`,
+        title: 'Candidat avancé',
+        description: `${candidate.first_name} ${candidate.last_name} déplacé vers "${STAGES.find(s => s.key === nextStage)?.label}"`,
       });
     }
   };
@@ -139,7 +139,7 @@ export default function RecruitmentPage() {
     setCandidates(prev => [newCandidate, ...prev]);
     setFormData({ first_name: '', last_name: '', email: '', phone: '', position_applied: '', source: '', notes: '' });
     setShowAddDialog(false);
-    toast({ title: 'Succ\u00e8s', description: 'Candidat ajout\u00e9 au pipeline' });
+    toast({ title: 'Succès', description: 'Candidat ajouté au pipeline' });
   };
 
   const openDetail = (candidate: Candidate) => {
@@ -259,8 +259,8 @@ export default function RecruitmentPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Pr\u00e9nom *</Label>
-                  <Input value={formData.first_name} onChange={e => setFormData({ ...formData, first_name: e.target.value })} placeholder="Pr\u00e9nom" />
+                  <Label>Prénom *</Label>
+                  <Input value={formData.first_name} onChange={e => setFormData({ ...formData, first_name: e.target.value })} placeholder="Prénom" />
                 </div>
                 <div className="space-y-2">
                   <Label>Nom *</Label>
@@ -272,17 +272,17 @@ export default function RecruitmentPage() {
                 <Input type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} placeholder="email@exemple.com" />
               </div>
               <div className="space-y-2">
-                <Label>T\u00e9l\u00e9phone</Label>
+                <Label>Téléphone</Label>
                 <Input type="tel" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} placeholder="(514) 123-4567" />
               </div>
               <div className="space-y-2">
-                <Label>Poste vis\u00e9 *</Label>
+                <Label>Poste visé *</Label>
                 <Input value={formData.position_applied} onChange={e => setFormData({ ...formData, position_applied: e.target.value })} placeholder="Ex: Agent terrain" />
               </div>
               <div className="space-y-2">
                 <Label>Source *</Label>
                 <Select value={formData.source} onValueChange={v => setFormData({ ...formData, source: v })}>
-                  <SelectTrigger><SelectValue placeholder="S\u00e9lectionner la source" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Sélectionner la source" /></SelectTrigger>
                   <SelectContent>
                     {SOURCES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                   </SelectContent>
@@ -307,7 +307,7 @@ export default function RecruitmentPage() {
         <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>D\u00e9tails du candidat</DialogTitle>
+              <DialogTitle>Détails du candidat</DialogTitle>
             </DialogHeader>
             {selectedCandidate && (
               <div className="space-y-4">
@@ -326,7 +326,7 @@ export default function RecruitmentPage() {
                     <p className="text-sm">{selectedCandidate.email || 'N/A'}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground flex items-center gap-1"><Phone className="h-3 w-3" /> T\u00e9l\u00e9phone</p>
+                    <p className="text-xs text-muted-foreground flex items-center gap-1"><Phone className="h-3 w-3" /> Téléphone</p>
                     <p className="text-sm">{selectedCandidate.phone || 'N/A'}</p>
                   </div>
                   <div className="space-y-1">
@@ -339,7 +339,7 @@ export default function RecruitmentPage() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground mb-1">\u00c9tape actuelle</p>
+                  <p className="text-xs text-muted-foreground mb-1">Étape actuelle</p>
                   <Badge className={STAGES.find(s => s.key === selectedCandidate.stage)?.bgColor}>
                     {STAGES.find(s => s.key === selectedCandidate.stage)?.label}
                   </Badge>

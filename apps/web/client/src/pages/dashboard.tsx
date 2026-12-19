@@ -231,7 +231,7 @@ const Dashboard: React.FC = () => {
                 <span className="ml-auto text-[10px] font-medium px-2 py-1 rounded-full text-emerald-400"
                   style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.15)' }}
                 >
-                  Temps r\u00e9el
+                  Temps réel
                 </span>
               </div>
               <div className="p-0">
@@ -255,7 +255,7 @@ const Dashboard: React.FC = () => {
                 <DollarSign className="h-4 w-4 text-violet-400" />
               </div>
               <h3 className="text-sm font-semibold text-slate-100">
-                Transactions R\u00e9centes
+                Transactions Récentes
               </h3>
               <span className="ml-auto text-[10px] font-medium px-2 py-1 rounded-full text-violet-400"
                 style={{ background: 'rgba(99, 102, 241, 0.1)', border: '1px solid rgba(99, 102, 241, 0.15)' }}

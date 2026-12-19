@@ -36,7 +36,7 @@ const getBreadcrumb = (path: string, t: Function): { label: string; parent?: str
   } else if (path.startsWith('/hr')) {
     crumbs.push({ label: 'RH', parent: '/hr' });
     if (path === '/hr/recruitment') crumbs.push({ label: 'Recrutement' });
-    else if (path === '/hr/roles') crumbs.push({ label: 'R\u00f4les' });
+    else if (path === '/hr/roles') crumbs.push({ label: 'Rôles' });
     else if (path === '/hr/training') crumbs.push({ label: 'Formation' });
   } else if (path === '/collectors') {
     crumbs.push({ label: 'Agents actifs' });
@@ -47,7 +47,7 @@ const getBreadcrumb = (path: string, t: Function): { label: string; parent?: str
   } else if (path === '/analytics') {
     crumbs.push({ label: 'Analytics' });
   } else if (path === '/settings') {
-    crumbs.push({ label: 'Param\u00e8tres' });
+    crumbs.push({ label: 'Paramètres' });
   } else if (path === '/notifications') {
     crumbs.push({ label: 'Notifications' });
   } else {

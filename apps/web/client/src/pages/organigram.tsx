@@ -35,14 +35,14 @@ const LEVEL_COLORS: Record<string, { bg: string; text: string; border: string; d
   'Directeur': { bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/40', dot: 'bg-blue-500' },
   'Manager': { bg: 'bg-cyan-500/15', text: 'text-cyan-400', border: 'border-cyan-500/40', dot: 'bg-cyan-500' },
   'Superviseur': { bg: 'bg-teal-500/15', text: 'text-teal-400', border: 'border-teal-500/40', dot: 'bg-teal-500' },
-  'Chef d\u2019\u00e9quipe': { bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/40', dot: 'bg-emerald-500' },
+  'Chef d’équipe': { bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/40', dot: 'bg-emerald-500' },
   'Agent': { bg: 'bg-slate-500/15', text: 'text-slate-300', border: 'border-slate-500/40', dot: 'bg-slate-400' },
 };
 
 const DEMO_ORG: OrgNode = {
   id: 1,
   name: 'Alexandre Tremblay',
-  title: 'Pr\u00e9sident-Directeur G\u00e9n\u00e9ral',
+  title: 'Président-Directeur Général',
   level: 'CEO',
   team: 'Direction',
   email: 'alex.t@azirm.com',
@@ -51,18 +51,18 @@ const DEMO_ORG: OrgNode = {
     {
       id: 2,
       name: 'Sophie Martin',
-      title: 'VP Op\u00e9rations',
+      title: 'VP Opérations',
       level: 'VP',
-      team: 'Op\u00e9rations',
+      team: 'Opérations',
       email: 'sophie.m@azirm.com',
       phone: '514-555-0002',
       children: [
         {
           id: 4,
           name: 'Luc Bergeron',
-          title: 'Directeur Montr\u00e9al',
+          title: 'Directeur Montréal',
           level: 'Directeur',
-          team: 'Montr\u00e9al',
+          team: 'Montréal',
           email: 'luc.b@azirm.com',
           phone: '514-555-0004',
           children: [
@@ -71,7 +71,7 @@ const DEMO_ORG: OrgNode = {
               name: 'Marc Leblanc',
               title: 'Manager Nord',
               level: 'Manager',
-              team: 'Montr\u00e9al Nord',
+              team: 'Montréal Nord',
               email: 'marc.l@azirm.com',
               phone: '514-555-0007',
               children: [
@@ -80,35 +80,35 @@ const DEMO_ORG: OrgNode = {
                   name: 'Julie Roy',
                   title: 'Superviseur',
                   level: 'Superviseur',
-                  team: 'Montr\u00e9al Nord',
+                  team: 'Montréal Nord',
                   email: 'julie.r@azirm.com',
                   phone: '514-555-0011',
                   children: [
                     {
                       id: 15,
                       name: 'Francis Morin',
-                      title: 'Chef d\u2019\u00e9quipe A',
-                      level: 'Chef d\u2019\u00e9quipe',
-                      team: '\u00c9quipe Alpha',
+                      title: 'Chef d’équipe A',
+                      level: 'Chef d’équipe',
+                      team: 'Équipe Alpha',
                       email: 'francis.m@azirm.com',
                       phone: '514-555-0015',
                       children: [
-                        { id: 20, name: 'Marie Dupont', title: 'Agent', level: 'Agent', team: '\u00c9quipe Alpha', email: 'marie.d@azirm.com', phone: '514-555-0020' },
-                        { id: 21, name: 'Pierre Gagnon', title: 'Agent', level: 'Agent', team: '\u00c9quipe Alpha', email: 'pierre.g@azirm.com', phone: '514-555-0021' },
-                        { id: 22, name: 'Am\u00e9lie Fortin', title: 'Agent', level: 'Agent', team: '\u00c9quipe Alpha', email: 'amelie.f@azirm.com', phone: '514-555-0022' },
+                        { id: 20, name: 'Marie Dupont', title: 'Agent', level: 'Agent', team: 'Équipe Alpha', email: 'marie.d@azirm.com', phone: '514-555-0020' },
+                        { id: 21, name: 'Pierre Gagnon', title: 'Agent', level: 'Agent', team: 'Équipe Alpha', email: 'pierre.g@azirm.com', phone: '514-555-0021' },
+                        { id: 22, name: 'Amélie Fortin', title: 'Agent', level: 'Agent', team: 'Équipe Alpha', email: 'amelie.f@azirm.com', phone: '514-555-0022' },
                       ]
                     },
                     {
                       id: 16,
                       name: 'Camille Pelletier',
-                      title: 'Chef d\u2019\u00e9quipe B',
-                      level: 'Chef d\u2019\u00e9quipe',
-                      team: '\u00c9quipe Beta',
+                      title: 'Chef d’équipe B',
+                      level: 'Chef d’équipe',
+                      team: 'Équipe Beta',
                       email: 'camille.p@azirm.com',
                       phone: '514-555-0016',
                       children: [
-                        { id: 23, name: 'Samuel Bouchard', title: 'Agent', level: 'Agent', team: '\u00c9quipe Beta', email: 'samuel.b@azirm.com', phone: '514-555-0023' },
-                        { id: 24, name: 'Val\u00e9rie C\u00f4t\u00e9', title: 'Agent', level: 'Agent', team: '\u00c9quipe Beta', email: 'valerie.c@azirm.com', phone: '514-555-0024' },
+                        { id: 23, name: 'Samuel Bouchard', title: 'Agent', level: 'Agent', team: 'Équipe Beta', email: 'samuel.b@azirm.com', phone: '514-555-0023' },
+                        { id: 24, name: 'Valérie Côté', title: 'Agent', level: 'Agent', team: 'Équipe Beta', email: 'valerie.c@azirm.com', phone: '514-555-0024' },
                       ]
                     },
                   ]
@@ -120,7 +120,7 @@ const DEMO_ORG: OrgNode = {
               name: 'Nathalie Lavoie',
               title: 'Manager Sud',
               level: 'Manager',
-              team: 'Montr\u00e9al Sud',
+              team: 'Montréal Sud',
               email: 'nathalie.l@azirm.com',
               phone: '514-555-0008',
               children: [
@@ -129,12 +129,12 @@ const DEMO_ORG: OrgNode = {
                   name: 'Daniel Simard',
                   title: 'Superviseur',
                   level: 'Superviseur',
-                  team: 'Montr\u00e9al Sud',
+                  team: 'Montréal Sud',
                   email: 'daniel.s@azirm.com',
                   phone: '514-555-0012',
                   children: [
                     { id: 25, name: 'Hugo Paradis', title: 'Agent', level: 'Agent', team: 'Sud A', email: 'hugo.p@azirm.com', phone: '514-555-0025' },
-                    { id: 26, name: 'L\u00e9a Dufour', title: 'Agent', level: 'Agent', team: 'Sud A', email: 'lea.d@azirm.com', phone: '514-555-0026' },
+                    { id: 26, name: 'Léa Dufour', title: 'Agent', level: 'Agent', team: 'Sud A', email: 'lea.d@azirm.com', phone: '514-555-0026' },
                   ]
                 },
               ]
@@ -144,9 +144,9 @@ const DEMO_ORG: OrgNode = {
         {
           id: 5,
           name: 'Isabelle Gauthier',
-          title: 'Directrice Qu\u00e9bec',
+          title: 'Directrice Québec',
           level: 'Directeur',
-          team: 'Qu\u00e9bec',
+          team: 'Québec',
           email: 'isabelle.g@azirm.com',
           phone: '514-555-0005',
           children: [
@@ -155,7 +155,7 @@ const DEMO_ORG: OrgNode = {
               name: 'Martin Lapointe',
               title: 'Manager',
               level: 'Manager',
-              team: 'Qu\u00e9bec Ville',
+              team: 'Québec Ville',
               email: 'martin.l@azirm.com',
               phone: '418-555-0009',
             },
@@ -165,7 +165,7 @@ const DEMO_ORG: OrgNode = {
     },
     {
       id: 3,
-      name: 'Jean-Fran\u00e7ois Boucher',
+      name: 'Jean-François Boucher',
       title: 'VP Ventes',
       level: 'VP',
       team: 'Ventes',
@@ -174,7 +174,7 @@ const DEMO_ORG: OrgNode = {
       children: [
         {
           id: 6,
-          name: 'Caroline B\u00e9langer',
+          name: 'Caroline Bélanger',
           title: 'Directrice Ventes',
           level: 'Directeur',
           team: 'Ventes',
@@ -183,7 +183,7 @@ const DEMO_ORG: OrgNode = {
           children: [
             {
               id: 10,
-              name: '\u00c9ric Th\u00e9riault',
+              name: 'Éric Thériault',
               title: 'Manager Formation',
               level: 'Manager',
               team: 'Formation',
@@ -312,7 +312,7 @@ export default function OrganigramPage() {
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
                   <User className="h-4 w-4" />
-                  {selectedNode ? 'D\u00e9tails' : 'S\u00e9lectionnez un membre'}
+                  {selectedNode ? 'Détails' : 'Sélectionnez un membre'}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -338,7 +338,7 @@ export default function OrganigramPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <Users className="h-4 w-4 text-muted-foreground" />
-                        <span>\u00c9quipe: {selectedNode.team}</span>
+                        <span>Équipe: {selectedNode.team}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-muted-foreground" />
@@ -359,7 +359,7 @@ export default function OrganigramPage() {
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
                     <Network className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                    <p className="text-sm">Cliquez sur un membre de l'organigramme pour voir ses d\u00e9tails</p>
+                    <p className="text-sm">Cliquez sur un membre de l'organigramme pour voir ses détails</p>
                   </div>
                 )}
               </CardContent>

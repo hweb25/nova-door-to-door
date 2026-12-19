@@ -57,11 +57,11 @@ import { LogoutButton } from "@/components/logout-button";
 
 // Industry definitions
 export const INDUSTRIES = [
-  { key: 'charity', label: 'Charit\u00e9 & Dons', icon: Heart, color: '#10B981', initials: 'CD' },
-  { key: 'home_improvement', label: 'R\u00e9novation', icon: HomeIcon, color: '#6366F1', initials: 'RN' },
-  { key: 'home_security', label: 'S\u00e9curit\u00e9', icon: Shield, color: '#EF4444', initials: 'SC' },
+  { key: 'charity', label: 'Charité & Dons', icon: Heart, color: '#10B981', initials: 'CD' },
+  { key: 'home_improvement', label: 'Rénovation', icon: HomeIcon, color: '#6366F1', initials: 'RN' },
+  { key: 'home_security', label: 'Sécurité', icon: Shield, color: '#EF4444', initials: 'SC' },
   { key: 'home_services', label: 'Services', icon: Wrench, color: '#F59E0B', initials: 'SV' },
-  { key: 'telecom', label: 'T\u00e9l\u00e9com', icon: Globe, color: '#3B82F6', initials: 'TL' },
+  { key: 'telecom', label: 'Télécom', icon: Globe, color: '#3B82F6', initials: 'TL' },
   { key: 'solar', label: 'Solaire', icon: Sun, color: '#F97316', initials: 'SL' },
   { key: 'real_estate', label: 'Immobilier', icon: Building2, color: '#8B5CF6', initials: 'IM' },
   { key: 'pest_control', label: 'Antiparasitaire', icon: Bug, color: '#14B8A6', initials: 'AP' },
@@ -80,11 +80,11 @@ export interface Company {
 // Demo companies
 const DEMO_COMPANIES: Company[] = [
   { id: '1', name: 'AZIRM Foundation', industry: 'charity', color: '#10B981', initials: 'AF', agents_count: 8 },
-  { id: '2', name: 'SolarMax Qu\u00e9bec', industry: 'solar', color: '#F97316', initials: 'SM', agents_count: 12 },
+  { id: '2', name: 'SolarMax Québec', industry: 'solar', color: '#F97316', initials: 'SM', agents_count: 12 },
   { id: '3', name: 'SecurHome MTL', industry: 'home_security', color: '#EF4444', initials: 'SH', agents_count: 6 },
-  { id: '4', name: 'Bell Porte-\u00e0-Porte', industry: 'telecom', color: '#3B82F6', initials: 'BP', agents_count: 15 },
-  { id: '5', name: 'R\u00e9noPlus Inc.', industry: 'home_improvement', color: '#6366F1', initials: 'RP', agents_count: 9 },
-  { id: '6', name: 'Immobilier Montr\u00e9al', industry: 'real_estate', color: '#8B5CF6', initials: 'IM', agents_count: 7 },
+  { id: '4', name: 'Bell Porte-à-Porte', industry: 'telecom', color: '#3B82F6', initials: 'BP', agents_count: 15 },
+  { id: '5', name: 'RénoPlus Inc.', industry: 'home_improvement', color: '#6366F1', initials: 'RP', agents_count: 9 },
+  { id: '6', name: 'Immobilier Montréal', industry: 'real_estate', color: '#8B5CF6', initials: 'IM', agents_count: 7 },
   { id: '7', name: 'GreenPest Solutions', industry: 'pest_control', color: '#14B8A6', initials: 'GP', agents_count: 4 },
   { id: '8', name: 'Parti Avenir QC', industry: 'political', color: '#EC4899', initials: 'PA', agents_count: 20 },
 ];
@@ -120,9 +120,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
     'Adresses': false,
     'Finance': false,
     'Gestion': false,
-    'Avanc\u00e9': false,
+    'Avancé': false,
     'Communication': false,
-    'Syst\u00e8me': false,
+    'Système': false,
   });
   const [showCompanySwitcher, setShowCompanySwitcher] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<Company>(DEMO_COMPANIES[0]);
@@ -156,7 +156,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
       title: "Agents",
       items: [
         { href: "/collectors", icon: <Users className="w-4 h-4" />, label: "Agents actifs" },
-        { href: "/collector-tracking", icon: <Navigation className="w-4 h-4" />, label: "Suivi temps r\u00e9el" },
+        { href: "/collector-tracking", icon: <Navigation className="w-4 h-4" />, label: "Suivi temps réel" },
         { href: "/performance", icon: <BarChart className="w-4 h-4" />, label: "Performance" },
       ]
     },
@@ -168,7 +168,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
         { href: "/hr/training", icon: <GraduationCap className="w-4 h-4" />, label: "Formation & Onboarding" },
         { href: "/hr/assignments", icon: <Building2 className="w-4 h-4" />, label: "Affectations" },
         { href: "/organigram", icon: <Network className="w-4 h-4" />, label: "Organigramme" },
-        { href: "/hr/roles", icon: <Shield className="w-4 h-4" />, label: "Gestion des R\u00f4les" },
+        { href: "/hr/roles", icon: <Shield className="w-4 h-4" />, label: "Gestion des Rôles" },
       ]
     },
     {
@@ -197,7 +197,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
       ]
     },
     {
-      title: "Avanc\u00e9",
+      title: "Avancé",
       items: [
         { href: "/analytics", icon: <LineChart className="w-4 h-4" />, label: "Analytics" },
         { href: "/ai-dashboard", icon: <Brain className="w-4 h-4" />, label: "IA Dashboard" },
@@ -214,9 +214,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
       ]
     },
     {
-      title: "Syst\u00e8me",
+      title: "Système",
       items: [
-        { href: "/settings", icon: <Settings className="w-4 h-4" />, label: "Param\u00e8tres" },
+        { href: "/settings", icon: <Settings className="w-4 h-4" />, label: "Paramètres" },
         { href: "/mobile", icon: <Smartphone className="w-4 h-4" />, label: "Application mobile" },
       ]
     },
@@ -415,7 +415,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
                 className="flex items-center gap-2 px-2 py-2 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-white/[0.03] transition-all duration-200"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span className="text-xs">G\u00e9rer les entreprises</span>
+                <span className="text-xs">Gérer les entreprises</span>
               </Link>
             </div>
           </div>

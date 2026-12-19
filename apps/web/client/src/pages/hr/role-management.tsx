@@ -36,25 +36,25 @@ interface UserAtLevel {
 }
 
 const DEMO_LEVELS: HierarchyLevel[] = [
-  { rank: 1, name: 'CEO', permissions: ['Acc\u00e8s total', 'Gestion financi\u00e8re', 'Strat\u00e9gie'], color: 'text-purple-400', userCount: 1 },
-  { rank: 2, name: 'VP', permissions: ['Gestion \u00e9quipes', 'Rapports', 'Recrutement'], color: 'text-indigo-400', userCount: 2 },
-  { rank: 3, name: 'Directeur', permissions: ['Gestion r\u00e9gionale', 'Rapports', 'Formation'], color: 'text-blue-400', userCount: 3 },
-  { rank: 4, name: 'Manager', permissions: ['Gestion \u00e9quipe', 'Performance', 'Planification'], color: 'text-cyan-400', userCount: 4 },
-  { rank: 5, name: 'Superviseur', permissions: ['Suivi terrain', 'Coaching', '\u00c9valuations'], color: 'text-teal-400', userCount: 6 },
-  { rank: 6, name: 'Chef d\u2019\u00e9quipe', permissions: ['Coordination', 'Mentorat', 'Rapports \u00e9quipe'], color: 'text-emerald-400', userCount: 8 },
-  { rank: 7, name: 'Agent', permissions: ['Collecte', 'Saisie donn\u00e9es', 'Auto-\u00e9valuation'], color: 'text-slate-300', userCount: 58 },
+  { rank: 1, name: 'CEO', permissions: ['Accès total', 'Gestion financière', 'Stratégie'], color: 'text-purple-400', userCount: 1 },
+  { rank: 2, name: 'VP', permissions: ['Gestion équipes', 'Rapports', 'Recrutement'], color: 'text-indigo-400', userCount: 2 },
+  { rank: 3, name: 'Directeur', permissions: ['Gestion régionale', 'Rapports', 'Formation'], color: 'text-blue-400', userCount: 3 },
+  { rank: 4, name: 'Manager', permissions: ['Gestion équipe', 'Performance', 'Planification'], color: 'text-cyan-400', userCount: 4 },
+  { rank: 5, name: 'Superviseur', permissions: ['Suivi terrain', 'Coaching', 'Évaluations'], color: 'text-teal-400', userCount: 6 },
+  { rank: 6, name: 'Chef d’équipe', permissions: ['Coordination', 'Mentorat', 'Rapports équipe'], color: 'text-emerald-400', userCount: 8 },
+  { rank: 7, name: 'Agent', permissions: ['Collecte', 'Saisie données', 'Auto-évaluation'], color: 'text-slate-300', userCount: 58 },
 ];
 
 const DEMO_USERS: UserAtLevel[] = [
   { id: 1, name: 'Alexandre Tremblay', email: 'alex.t@azirm.com', level: 'CEO', department: 'Direction' },
-  { id: 2, name: 'Sophie Martin', email: 'sophie.m@azirm.com', level: 'VP', department: 'Op\u00e9rations' },
-  { id: 3, name: 'Jean-Fran\u00e7ois Boucher', email: 'jf.b@azirm.com', level: 'VP', department: 'Ventes' },
-  { id: 4, name: 'Luc Bergeron', email: 'luc.b@azirm.com', level: 'Directeur', department: 'Montr\u00e9al' },
-  { id: 5, name: 'Isabelle Gauthier', email: 'isabelle.g@azirm.com', level: 'Directeur', department: 'Qu\u00e9bec' },
-  { id: 6, name: 'Caroline B\u00e9langer', email: 'caroline.b@azirm.com', level: 'Directeur', department: 'Ventes' },
-  { id: 7, name: 'Marc Leblanc', email: 'marc.l@azirm.com', level: 'Manager', department: 'Montr\u00e9al Nord' },
-  { id: 8, name: 'Nathalie Lavoie', email: 'nathalie.l@azirm.com', level: 'Manager', department: 'Montr\u00e9al Sud' },
-  { id: 9, name: 'Julie Roy', email: 'julie.r@azirm.com', level: 'Superviseur', department: 'Montr\u00e9al Nord' },
+  { id: 2, name: 'Sophie Martin', email: 'sophie.m@azirm.com', level: 'VP', department: 'Opérations' },
+  { id: 3, name: 'Jean-François Boucher', email: 'jf.b@azirm.com', level: 'VP', department: 'Ventes' },
+  { id: 4, name: 'Luc Bergeron', email: 'luc.b@azirm.com', level: 'Directeur', department: 'Montréal' },
+  { id: 5, name: 'Isabelle Gauthier', email: 'isabelle.g@azirm.com', level: 'Directeur', department: 'Québec' },
+  { id: 6, name: 'Caroline Bélanger', email: 'caroline.b@azirm.com', level: 'Directeur', department: 'Ventes' },
+  { id: 7, name: 'Marc Leblanc', email: 'marc.l@azirm.com', level: 'Manager', department: 'Montréal Nord' },
+  { id: 8, name: 'Nathalie Lavoie', email: 'nathalie.l@azirm.com', level: 'Manager', department: 'Montréal Sud' },
+  { id: 9, name: 'Julie Roy', email: 'julie.r@azirm.com', level: 'Superviseur', department: 'Montréal Nord' },
   { id: 10, name: 'Marie Dupont', email: 'marie.d@azirm.com', level: 'Agent', department: 'Ventes' },
 ];
 
@@ -64,7 +64,7 @@ const LEVEL_BG: Record<string, string> = {
   'Directeur': 'bg-blue-500/10 border-blue-500/30',
   'Manager': 'bg-cyan-500/10 border-cyan-500/30',
   'Superviseur': 'bg-teal-500/10 border-teal-500/30',
-  'Chef d\u2019\u00e9quipe': 'bg-emerald-500/10 border-emerald-500/30',
+  'Chef d’équipe': 'bg-emerald-500/10 border-emerald-500/30',
   'Agent': 'bg-slate-500/10 border-slate-500/30',
 };
 
@@ -98,8 +98,8 @@ export default function RoleManagementPage() {
         {/* Header */}
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">R\u00f4les & Niveaux</h1>
-            <p className="text-muted-foreground">Gestion de la hi\u00e9rarchie et des permissions</p>
+            <h1 className="text-3xl font-bold tracking-tight">Rôles & Niveaux</h1>
+            <p className="text-muted-foreground">Gestion de la hiérarchie et des permissions</p>
           </div>
           <Button onClick={() => setShowAssignDialog(true)}>
             <UserPlus className="mr-2 h-4 w-4" />
@@ -110,8 +110,8 @@ export default function RoleManagementPage() {
         {/* Hierarchy Levels Table */}
         <Card className="border-[#1E293B] bg-[#0F172A]/50">
           <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2"><Crown className="h-5 w-5 text-amber-400" /> Niveaux hi\u00e9rarchiques</CardTitle>
-            <CardDescription>Structure des r\u00f4les et permissions associ\u00e9es</CardDescription>
+            <CardTitle className="text-lg flex items-center gap-2"><Crown className="h-5 w-5 text-amber-400" /> Niveaux hiérarchiques</CardTitle>
+            <CardDescription>Structure des rôles et permissions associées</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -186,7 +186,7 @@ export default function RoleManagementPage() {
                                 ))}
                               </div>
                             ) : (
-                              <p className="text-sm text-muted-foreground">Aucun utilisateur \u00e0 ce niveau</p>
+                              <p className="text-sm text-muted-foreground">Aucun utilisateur à ce niveau</p>
                             )}
                           </div>
                         </TableCell>
@@ -217,13 +217,13 @@ export default function RoleManagementPage() {
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
           <DialogContent className="sm:max-w-[400px]">
             <DialogHeader>
-              <DialogTitle>Assigner un niveau hi\u00e9rarchique</DialogTitle>
+              <DialogTitle>Assigner un niveau hiérarchique</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label>Utilisateur</Label>
                 <Select value={selectedUser} onValueChange={setSelectedUser}>
-                  <SelectTrigger><SelectValue placeholder="S\u00e9lectionner un utilisateur" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Sélectionner un utilisateur" /></SelectTrigger>
                   <SelectContent>
                     {users.map(u => (
                       <SelectItem key={u.id} value={u.id.toString()}>{u.name} ({u.level})</SelectItem>
@@ -234,7 +234,7 @@ export default function RoleManagementPage() {
               <div className="space-y-2">
                 <Label>Nouveau niveau</Label>
                 <Select value={selectedLevel} onValueChange={setSelectedLevel}>
-                  <SelectTrigger><SelectValue placeholder="S\u00e9lectionner un niveau" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Sélectionner un niveau" /></SelectTrigger>
                   <SelectContent>
                     {levels.map((l: HierarchyLevel) => (
                       <SelectItem key={l.rank} value={l.name}>{l.rank}. {l.name}</SelectItem>
