@@ -30,8 +30,8 @@ const MainTabs = () => {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: '#10B981',
-        tabBarInactiveTintColor: '#64748B',
+        tabBarActiveTintColor: '#F9D54A',
+        tabBarInactiveTintColor: 'rgba(255,255,255,0.55)',
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.tabLabel,
         tabBarIcon: ({ color, size, focused }) => {
@@ -42,10 +42,10 @@ const MainTabs = () => {
             return (
               <View style={styles.missionIconContainer}>
                 <LinearGradient
-                  colors={focused ? ['#10B981', '#059669'] : ['#1E293B', '#1E293B']}
+                  colors={focused ? ['#F9D54A', '#F3C93A'] : ['#FFFFFF', '#FFFFFF']}
                   style={styles.missionIconGradient}
                 >
-                  <Ionicons name="map" size={24} color="#FFF" />
+                  <Ionicons name="map" size={24} color="#262626" />
                 </LinearGradient>
               </View>
             );
@@ -100,9 +100,9 @@ const AppNavigator = () => {
             options={{
               headerShown: true,
               title: 'Mon Profil',
-              headerStyle: { backgroundColor: '#0F172A' },
-              headerTintColor: '#FFF',
-              headerTitleStyle: { fontWeight: '600' },
+              headerStyle: { backgroundColor: '#EEECE5' },
+              headerTintColor: '#262626',
+              headerTitleStyle: { fontWeight: '400' }, headerShadowVisible: false,
             }}
           />
         </>
@@ -118,8 +118,8 @@ const styles = StyleSheet.create({
     left: 14,
     right: 14,
     height: 70,
-    borderRadius: 22,
-    backgroundColor: '#0F172A',
+    borderRadius: 36,
+    backgroundColor: '#262626',
     borderTopWidth: 0,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   activeIconWrap: {
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(249, 213, 74, 0.16)',
     width: 40,
     height: 32,
     borderRadius: 10,
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 3,
     borderColor: '#0F172A',
-    shadowColor: '#10B981',
+    shadowColor: '#F9D54A',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,

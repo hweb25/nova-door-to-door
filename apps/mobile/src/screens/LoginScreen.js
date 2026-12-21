@@ -1,114 +1,106 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, Image, TextInput, TouchableOpacity, StyleSheet,
+  View, Text, TextInput, TouchableOpacity, StyleSheet,
   KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
-  Alert, Dimensions, StatusBar,
+  Alert, StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
-import { FontAwesome5, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { COLORS } from '../theme';
 
-const { width, height } = Dimensions.get('window');
+const validateEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
-const LoginScreen = () => {
+export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [helpVisible, setHelpVisible] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const { login, isLoading, user, userName, isAuthenticated } = useAuth();
+  const [focused, setFocused] = useState(null);
+  const { login, isLoading, user, isAuthenticated } = useAuth();
   const navigation = useNavigation();
 
   useEffect(() => {
-    if (isAuthenticated && user) {
-      navigation.replace('MainTabs');
-    }
-  }, [isAuthenticated, user, userName, navigation]);
+    if (isAuthenticated && user) navigation.replace('MainTabs');
+  }, [isAuthenticated, user, navigation]);
 
+  // Only the email is remembered. The Supabase session keeps the agent signed in,
+  // so the password never needs to be stored on the phone.
   useEffect(() => {
-    const loadSavedCredentials = async () => {
+    (async () => {
       try {
+        await AsyncStorage.removeItem('password');
         const savedEmail = await AsyncStorage.getItem('email');
-        const savedPassword = await AsyncStorage.getItem('password');
-        if (savedEmail && savedPassword) {
-          setEmail(savedEmail);
-          setPassword(savedPassword);
-          setRememberMe(true);
-        }
-      } catch (error) {
-        console.log("Erreur chargement credentials:", error);
-      }
-    };
-    loadSavedCredentials();
+        if (savedEmail) { setEmail(savedEmail); setRememberMe(true); }
+      } catch {}
+    })();
   }, []);
 
-  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const emailInvalid = email.length > 0 && !validateEmail(email.trim());
+  const canSubmit = !isLoading && validateEmail(email.trim()) && password.length > 0;
 
   const handleLogin = async () => {
-    if (!email.trim() || !validateEmail(email.trim()) || !password) {
-      Alert.alert('Erreur', 'Veuillez remplir correctement les champs');
+    if (!canSubmit) {
+      Alert.alert('Champs incomplets', 'Entrez votre email et votre mot de passe.');
       return;
     }
     try {
-      const result = await login(email.trim(), password);
-      if (rememberMe) {
-        await AsyncStorage.setItem('email', email.trim());
-        await AsyncStorage.setItem('password', password);
-      } else {
-        await AsyncStorage.removeItem('email');
-        await AsyncStorage.removeItem('password');
-      }
+      await login(email.trim(), password);
+      if (rememberMe) await AsyncStorage.setItem('email', email.trim());
+      else await AsyncStorage.removeItem('email');
     } catch (error) {
-      console.error('Erreur connexion:', error);
-      let errorMessage = 'Erreur lors de la connexion';
-      if (error.message.includes('incorrect')) errorMessage = 'Email ou mot de passe incorrect';
-      Alert.alert('Connexion échouée', errorMessage);
+      const msg = String(error?.message || '');
+      Alert.alert(
+        'Connexion impossible',
+        /invalid|incorrect/i.test(msg) ? 'Email ou mot de passe incorrect.' : msg || 'Vérifiez votre connexion et réessayez.'
+      );
     }
   };
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
-
-      {/* Dark background with gradient */}
+      <StatusBar barStyle="dark-content" />
       <LinearGradient
-        colors={['#0F172A', '#1E293B', '#0F172A']}
+        colors={[COLORS.bgTop, COLORS.bg, COLORS.bgBottom]}
+        locations={[0, 0.5, 1]}
         style={StyleSheet.absoluteFill}
       />
-
-      {/* Decorative circles */}
-      <View style={[styles.decorCircle, { top: -60, right: -40, width: 200, height: 200, backgroundColor: 'rgba(16,185,129,0.06)' }]} />
-      <View style={[styles.decorCircle, { top: 120, left: -80, width: 160, height: 160, backgroundColor: 'rgba(16,185,129,0.04)' }]} />
-      <View style={[styles.decorCircle, { bottom: 80, right: -60, width: 240, height: 240, backgroundColor: 'rgba(16,185,129,0.03)' }]} />
-
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-
-          {/* Logo & Welcome */}
-          <View style={styles.logoSection}>
-            <View style={styles.logoWrap}>
-              <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+      <SafeAreaView style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <View style={styles.topRow}>
+              <View style={styles.logoPill}><Text style={styles.logoText}>Nova</Text></View>
+              <TouchableOpacity style={styles.iconBtn} onPress={() => setHelpVisible(true)} accessibilityLabel="Aide à la connexion">
+                <Ionicons name="help" size={18} color={COLORS.ink} />
+              </TouchableOpacity>
             </View>
-            <Text style={styles.welcomeText}>Bon retour</Text>
-            <Text style={styles.subtitleText}>Connectez-vous pour accéder à votre espace</Text>
-          </View>
 
-          {/* Login Card */}
-          <View style={styles.card}>
-            {/* Email Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Email</Text>
-              <View style={[styles.inputContainer, !validateEmail(email) && email.length > 0 && styles.inputError]}>
-                <Ionicons name="mail-outline" size={18} color={!validateEmail(email) && email.length > 0 ? "#EF4444" : "#64748B"} />
+            <View style={styles.hero}>
+              <Text style={styles.title}>Bon retour</Text>
+              <Text style={styles.subtitle}>Connectez-vous pour voir vos missions et vos dons du jour.</Text>
+            </View>
+
+            <View style={styles.pills}>
+              <View style={[styles.pill, { backgroundColor: COLORS.ink }]} />
+              <View style={[styles.pill, { backgroundColor: COLORS.yellow, flex: 1.4 }]} />
+              <View style={[styles.pill, styles.pillOutline]} />
+            </View>
+
+            <View style={styles.form}>
+              <Text style={styles.label}>Adresse email</Text>
+              <View style={[styles.field, focused === 'email' && styles.fieldFocus, emailInvalid && styles.fieldError]}>
                 <TextInput
                   style={styles.input}
-                  placeholder="votre@email.com"
-                  placeholderTextColor="#475569"
+                  placeholder="vous@exemple.com"
+                  placeholderTextColor={COLORS.textFaint}
                   value={email}
                   onChangeText={setEmail}
+                  onFocus={() => setFocused('email')}
+                  onBlur={() => setFocused(null)}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -116,92 +108,65 @@ const LoginScreen = () => {
                   editable={!isLoading}
                 />
               </View>
-              {!validateEmail(email) && email.length > 0 && (
-                <Text style={styles.errorText}>Format d'email invalide</Text>
-              )}
-            </View>
+              {emailInvalid && <Text style={styles.error}>Format d'email invalide</Text>}
 
-            {/* Password Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Mot de passe</Text>
-              <View style={styles.inputContainer}>
-                <Ionicons name="lock-closed-outline" size={18} color="#64748B" />
+              <Text style={[styles.label, { marginTop: 14 }]}>Mot de passe</Text>
+              <View style={[styles.field, focused === 'password' && styles.fieldFocus]}>
                 <TextInput
                   style={styles.input}
-                  placeholder="Entrez votre mot de passe"
-                  placeholderTextColor="#475569"
+                  placeholder="Votre mot de passe"
+                  placeholderTextColor={COLORS.textFaint}
                   value={password}
                   onChangeText={setPassword}
+                  onFocus={() => setFocused('password')}
+                  onBlur={() => setFocused(null)}
                   secureTextEntry={!passwordVisible}
                   autoComplete="password"
                   editable={!isLoading}
                 />
-                <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                  <Ionicons name={passwordVisible ? "eye-off-outline" : "eye-outline"} size={20} color="#64748B" />
+                <TouchableOpacity
+                  onPress={() => setPasswordVisible((v) => !v)}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityLabel={passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                >
+                  <Ionicons name={passwordVisible ? 'eye-off-outline' : 'eye-outline'} size={20} color={COLORS.textMuted} />
                 </TouchableOpacity>
               </View>
-            </View>
 
-            {/* Remember Me */}
-            <TouchableOpacity style={styles.rememberRow} onPress={() => setRememberMe(!rememberMe)} disabled={isLoading}>
-              <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
-                {rememberMe && <Ionicons name="checkmark" size={12} color="#FFF" />}
-              </View>
-              <Text style={styles.rememberText}>Se souvenir de moi</Text>
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.rememberRow} onPress={() => setRememberMe((v) => !v)} disabled={isLoading}>
+                <View style={[styles.checkbox, rememberMe && styles.checkboxOn]}>
+                  {rememberMe && <Ionicons name="checkmark" size={12} color={COLORS.ink} />}
+                </View>
+                <Text style={styles.rememberText}>Se souvenir de mon email</Text>
+              </TouchableOpacity>
 
-            {/* Login Button */}
-            <TouchableOpacity
-              style={[styles.loginButton, (isLoading || !email.trim() || !password || !validateEmail(email.trim())) && styles.buttonDisabled]}
-              onPress={handleLogin}
-              disabled={isLoading || !email.trim() || !password || !validateEmail(email.trim())}
-              activeOpacity={0.85}
-            >
-              <LinearGradient
-                colors={['#10B981', '#059669']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.loginGradient}
+              <TouchableOpacity
+                style={[styles.button, !canSubmit && { opacity: 0.55 }]}
+                onPress={handleLogin}
+                disabled={!canSubmit}
+                activeOpacity={0.85}
               >
-                {isLoading ? (
-                  <View style={styles.loadingRow}>
-                    <ActivityIndicator color="white" size="small" />
-                    <Text style={styles.buttonText}>Connexion...</Text>
-                  </View>
-                ) : (
-                  <>
-                    <Text style={styles.buttonText}>Se connecter</Text>
-                    <Ionicons name="arrow-forward" size={20} color="#FFF" />
-                  </>
-                )}
-              </LinearGradient>
-            </TouchableOpacity>
-          </View>
-
-          {/* Help Link */}
-          <TouchableOpacity style={styles.helpBtn} onPress={() => setHelpVisible(true)} disabled={isLoading}>
-            <Ionicons name="help-circle-outline" size={18} color="#64748B" />
-            <Text style={styles.helpText}>Besoin d'aide ?</Text>
-          </TouchableOpacity>
-
-          {/* Version */}
-          <Text style={styles.versionText}>AZIRM Collector v2.0</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-
-      {/* Help Modal */}
-      {helpVisible && (
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalIconWrap}>
-              <Ionicons name="help-circle" size={40} color="#10B981" />
+                <Text style={styles.buttonText}>{isLoading ? 'Connexion…' : 'Se connecter'}</Text>
+                <View style={styles.buttonDot}>
+                  {isLoading
+                    ? <ActivityIndicator color={COLORS.ink} size="small" />
+                    : <Ionicons name="arrow-forward" size={18} color={COLORS.ink} style={{ transform: [{ rotate: '-45deg' }] }} />}
+                </View>
+              </TouchableOpacity>
             </View>
+
+            <Text style={styles.version}>Nova Collector · v2.0</Text>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+
+      {helpVisible && (
+        <View style={styles.overlay}>
+          <View style={styles.modal}>
             <Text style={styles.modalTitle}>Aide à la connexion</Text>
             <Text style={styles.modalText}>
-              Si vous rencontrez des difficultés :{"\n\n"}
-              {"\u2022"} Vérifiez votre email et mot de passe{"\n"}
-              {"\u2022"} Assurez-vous d'avoir une connexion internet{"\n"}
-              {"\u2022"} Contactez le support si le problème persiste
+              Utilisez l'email et le mot de passe donnés par votre responsable.{'\n\n'}
+              Vérifiez que vous avez du réseau, puis réessayez. Si cela ne marche toujours pas, contactez votre bureau.
             </Text>
             <TouchableOpacity style={styles.modalBtn} onPress={() => setHelpVisible(false)}>
               <Text style={styles.modalBtnText}>Compris</Text>
@@ -211,91 +176,74 @@ const LoginScreen = () => {
       )}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 40 },
+  container: { flex: 1, backgroundColor: COLORS.bg },
+  scroll: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 },
 
-  decorCircle: { position: 'absolute', borderRadius: 999 },
-
-  // Logo
-  logoSection: { alignItems: 'center', marginBottom: 32 },
-  logoWrap: {
-    width: 80, height: 80, borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  logoPill: {
+    height: 40, paddingHorizontal: 20, borderRadius: 999,
+    borderWidth: 1, borderColor: 'rgba(38,38,38,0.3)', justifyContent: 'center',
+  },
+  logoText: { fontSize: 17, fontWeight: '300', color: COLORS.ink },
+  iconBtn: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: COLORS.white,
     alignItems: 'center', justifyContent: 'center',
-    marginBottom: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-  },
-  logo: { width: 60, height: 60 },
-  welcomeText: { fontSize: 28, fontWeight: '800', color: '#F8FAFC', letterSpacing: -0.5 },
-  subtitleText: { fontSize: 14, color: '#94A3B8', textAlign: 'center', marginTop: 6, lineHeight: 20 },
-
-  // Card
-  card: {
-    backgroundColor: 'rgba(30, 41, 59, 0.8)',
-    borderRadius: 24,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
   },
 
-  // Inputs
-  inputGroup: { marginBottom: 18 },
-  inputLabel: { fontSize: 13, fontWeight: '600', color: '#CBD5E1', marginBottom: 8, marginLeft: 2 },
-  inputContainer: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(15, 23, 42, 0.6)', borderWidth: 1.5, borderColor: 'rgba(100, 116, 139, 0.3)',
-    borderRadius: 14, paddingHorizontal: 14, height: 52, gap: 10,
-  },
-  inputError: { borderColor: '#EF4444' },
-  input: { flex: 1, color: '#F1F5F9', fontSize: 15 },
-  errorText: { color: '#EF4444', fontSize: 11, marginTop: 6, marginLeft: 4 },
+  hero: { marginTop: 56 },
+  title: { fontSize: 46, fontWeight: '200', color: COLORS.ink, letterSpacing: -1 },
+  subtitle: { fontSize: 15, color: COLORS.textMuted, marginTop: 8, lineHeight: 22, maxWidth: 300 },
 
-  // Remember me
-  rememberRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 24, marginTop: 4 },
+  pills: { flexDirection: 'row', gap: 8, marginTop: 28 },
+  pill: { flex: 1, height: 14, borderRadius: 999 },
+  pillOutline: { borderWidth: 1, borderColor: 'rgba(38,38,38,0.4)' },
+
+  form: { marginTop: 32 },
+  label: { fontSize: 13, color: COLORS.textMuted, marginLeft: 18, marginBottom: 6 },
+  field: {
+    flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: COLORS.line,
+    paddingHorizontal: 18,
+  },
+  fieldFocus: { borderColor: COLORS.ink },
+  fieldError: { borderColor: COLORS.danger },
+  input: { flex: 1, fontSize: 15, color: COLORS.ink, paddingVertical: 0 },
+  error: { color: COLORS.danger, fontSize: 12, marginTop: 6, marginLeft: 18 },
+
+  rememberRow: { flexDirection: 'row', alignItems: 'center', marginTop: 16, marginLeft: 6 },
   checkbox: {
-    width: 20, height: 20, borderRadius: 6,
-    borderWidth: 1.5, borderColor: '#475569',
+    width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: 'rgba(38,38,38,0.4)',
     alignItems: 'center', justifyContent: 'center', marginRight: 10,
   },
-  checkboxChecked: { backgroundColor: '#10B981', borderColor: '#10B981' },
-  rememberText: { color: '#94A3B8', fontSize: 13 },
+  checkboxOn: { backgroundColor: COLORS.yellow, borderColor: COLORS.yellow },
+  rememberText: { fontSize: 14, color: COLORS.ink },
 
-  // Button
-  loginButton: { borderRadius: 14, overflow: 'hidden' },
-  loginGradient: {
-    height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+  button: {
+    marginTop: 24, height: 56, borderRadius: 999, backgroundColor: COLORS.ink,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingLeft: 24, paddingRight: 6,
   },
-  buttonDisabled: { opacity: 0.4 },
-  buttonText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
-  loadingRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  buttonText: { color: COLORS.white, fontSize: 16, fontWeight: '500' },
+  buttonDot: {
+    width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.yellow,
+    alignItems: 'center', justifyContent: 'center',
+  },
 
-  // Help
-  helpBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 24 },
-  helpText: { color: '#64748B', fontSize: 13, fontWeight: '500' },
-  versionText: { textAlign: 'center', color: '#334155', fontSize: 11, marginTop: 20, fontWeight: '500' },
+  version: { textAlign: 'center', color: COLORS.textFaint, fontSize: 12, marginTop: 'auto', paddingTop: 32 },
 
-  // Modal
-  modalOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', zIndex: 999,
+  overlay: {
+    ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(38,38,38,0.45)',
+    justifyContent: 'flex-end', padding: 16,
   },
-  modalContent: {
-    backgroundColor: '#1E293B', borderRadius: 24, padding: 28, width: '85%',
-    alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
-  },
-  modalIconWrap: {
-    width: 64, height: 64, borderRadius: 20,
-    backgroundColor: 'rgba(16,185,129,0.12)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: 16,
-  },
-  modalTitle: { fontSize: 20, fontWeight: '700', color: '#F1F5F9', marginBottom: 12 },
-  modalText: { fontSize: 14, color: '#94A3B8', lineHeight: 22, marginBottom: 20 },
+  modal: { backgroundColor: COLORS.white, borderRadius: 28, padding: 24 },
+  modalTitle: { fontSize: 20, fontWeight: '500', color: COLORS.ink },
+  modalText: { fontSize: 14, color: COLORS.textMuted, lineHeight: 21, marginTop: 10 },
   modalBtn: {
-    backgroundColor: '#10B981', paddingVertical: 12, paddingHorizontal: 32, borderRadius: 12,
+    marginTop: 20, height: 48, borderRadius: 999, backgroundColor: COLORS.yellow,
+    alignItems: 'center', justifyContent: 'center',
   },
-  modalBtnText: { color: '#FFF', fontSize: 15, fontWeight: '600' },
+  modalBtnText: { fontSize: 15, fontWeight: '500', color: COLORS.ink },
 });
-
-export default LoginScreen;

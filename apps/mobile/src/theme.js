@@ -1,63 +1,71 @@
-// AZIRM Design System - Modern Dark Premium Theme
-// Inspired by fintech apps with emerald green accent
+
+// Nova design system: warm white and yellow, ink-black accents.
 
 export const COLORS = {
-  // Primary palette
-  primary: '#10B981',       // Emerald green
-  primaryDark: '#059669',
-  primaryLight: '#34D399',
-  primaryBg: 'rgba(16, 185, 129, 0.08)',
-  primaryBg15: 'rgba(16, 185, 129, 0.15)',
+  // Core palette
+  ink: '#262626',
+  yellow: '#F9D54A',
+  butter: '#FBEFB8',
+  white: '#FFFFFF',
+  line: '#E3DFD3',
+  bgTop: '#E4E5E8',
+  bgBottom: '#F4E9C1',
+  textFaint: '#B5B2A8',
 
-  // Secondary
-  secondary: '#6366F1',     // Indigo
-  secondaryDark: '#4F46E5',
-  secondaryBg: 'rgba(99, 102, 241, 0.08)',
+  // Primary palette (kept names, used across screens)
+  primary: '#262626',
+  primaryDark: '#000000',
+  primaryLight: '#4A4A4A',
+  primaryBg: 'rgba(249, 213, 74, 0.18)',
+  primaryBg15: 'rgba(249, 213, 74, 0.32)',
 
-  // Accent
-  accent: '#F59E0B',        // Amber
-  accentBg: 'rgba(245, 158, 11, 0.08)',
+  secondary: '#F9D54A',
+  secondaryDark: '#E8C030',
+  secondaryBg: 'rgba(249, 213, 74, 0.15)',
 
-  // Dark backgrounds
-  bg: '#0A0E1A',            // Deepest dark
-  bgCard: '#111827',        // Card background
-  bgSurface: '#1F2937',     // Surface/elevated
-  bgGlass: 'rgba(255, 255, 255, 0.04)', // Glass effect
-  bgGlass08: 'rgba(255, 255, 255, 0.08)',
-  bgGlass12: 'rgba(255, 255, 255, 0.12)',
-  bgLight: '#F8FAFC',       // Light mode bg
+  accent: '#F9D54A',
+  accentBg: 'rgba(249, 213, 74, 0.15)',
+
+  // Backgrounds
+  bg: '#EEECE5',
+  bgCard: '#FFFFFF',
+  bgSurface: '#F7F5EF',
+  bgGlass: 'rgba(255, 255, 255, 0.7)',
+  bgGlass08: 'rgba(255, 255, 255, 0.8)',
+  bgGlass12: 'rgba(255, 255, 255, 0.9)',
+  bgLight: '#F7F5EF',
 
   // Text
-  textPrimary: '#F8FAFC',
-  textSecondary: '#94A3B8',
-  textMuted: '#64748B',
-  textDark: '#0F172A',
+  textPrimary: '#262626',
+  textSecondary: '#6E6E6E',
+  textMuted: '#6E6E6E',
+  textDark: '#262626',
   textOnPrimary: '#FFFFFF',
 
   // Status
-  success: '#10B981',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
+  success: '#3F8F5A',
+  warning: '#D9A400',
+  danger: '#D64545',
+  info: '#262626',
 
   // Borders
-  border: 'rgba(255, 255, 255, 0.06)',
-  borderLight: '#E2E8F0',
+  border: '#E3DFD3',
+  borderLight: '#E3DFD3',
 
   // Gradients
-  gradientPrimary: ['#10B981', '#059669'],
-  gradientDark: ['#0F172A', '#1E293B'],
-  gradientCard: ['#111827', '#1E293B'],
-  gradientIndigo: ['#6366F1', '#4F46E5'],
-  gradientAmber: ['#F59E0B', '#D97706'],
-  gradientDanger: ['#EF4444', '#DC2626'],
+  gradientPrimary: ['#262626', '#3A3A3A'],
+  gradientDark: ['#262626', '#3A3A3A'],
+  gradientCard: ['#FFFFFF', '#F7F5EF'],
+  gradientIndigo: ['#F9D54A', '#F3C93A'],
+  gradientAmber: ['#F9D54A', '#E8C030'],
+  gradientDanger: ['#D64545', '#B83838'],
 
   // Map markers
-  markerVisited: '#10B981',
-  markerRefused: '#EF4444',
-  markerAbsent: '#F59E0B',
-  markerPending: '#64748B',
-  markerNew: '#3B82F6',
+  markerVisited: '#F9D54A',
+  markerRefused: '#D64545',
+  markerAbsent: '#8A8578',
+  markerPending: '#262626',
+  markerNew: '#4A90D9',
 };
 
 export const SHADOWS = {

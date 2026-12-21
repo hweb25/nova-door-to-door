@@ -12,7 +12,7 @@ const SLIDES = [
     subtitle: "Optimisez vos tournées",
     description: "Gérez vos missions de collecte, suivez vos objectifs et maximisez votre performance sur le terrain.",
     icon: "rocket-outline",
-    colors: ['#10B981', '#059669'],
+    colors: ['#262626', '#000000'],
   },
   {
     id: 2,
@@ -20,7 +20,7 @@ const SLIDES = [
     subtitle: "Tout est transparent",
     description: "Visualisez vos statistiques, commissions et progression en temps réel depuis votre tableau de bord.",
     icon: "analytics-outline",
-    colors: ['#6366F1', '#4F46E5'],
+    colors: ['#262626', '#3A3A3A'],
   },
   {
     id: 3,
@@ -59,7 +59,7 @@ const OnboardingScreen = ({ onComplete, navigation }) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <LinearGradient colors={['#0F172A', '#1E293B']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#262626', '#3A3A3A']} style={StyleSheet.absoluteFill} />
 
       {/* Skip */}
       <SafeAreaView style={styles.skipWrap}>
@@ -121,7 +121,7 @@ const OnboardingScreen = ({ onComplete, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
+  container: { flex: 1, backgroundColor: '#262626' },
   skipWrap: { position: 'absolute', top: 0, right: 0, zIndex: 10 },
   skipBtn: { padding: 20, paddingTop: 50 },
   skipText: { color: '#64748B', fontSize: 15, fontWeight: '500' },
@@ -133,19 +133,19 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 140, height: 140, borderRadius: 40,
     alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#10B981', shadowOffset: { width: 0, height: 8 },
+    shadowColor: '#262626', shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3, shadowRadius: 16, elevation: 10,
   },
 
   textSection: { alignItems: 'center' },
-  title: { fontSize: 28, fontWeight: '800', color: '#F8FAFC', textAlign: 'center', letterSpacing: -0.5 },
-  subtitle: { fontSize: 16, fontWeight: '600', color: '#10B981', textAlign: 'center', marginTop: 8 },
+  title: { fontSize: 28, fontWeight: '800', color: '#F7F5EF', textAlign: 'center', letterSpacing: -0.5 },
+  subtitle: { fontSize: 16, fontWeight: '600', color: '#262626', textAlign: 'center', marginTop: 8 },
   description: { fontSize: 15, color: '#94A3B8', textAlign: 'center', lineHeight: 24, marginTop: 16, paddingHorizontal: 10 },
 
   footer: { paddingHorizontal: 40, paddingBottom: 40, alignItems: 'center' },
   dots: { flexDirection: 'row', marginBottom: 24 },
   dot: { height: 8, borderRadius: 4, marginHorizontal: 4 },
-  dotActive: { width: 28, backgroundColor: '#10B981' },
+  dotActive: { width: 28, backgroundColor: '#F9D54A' },
   dotInactive: { width: 8, backgroundColor: '#334155' },
 
   nextBtn: { width: '100%', borderRadius: 16, overflow: 'hidden' },

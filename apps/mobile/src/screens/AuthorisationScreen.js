@@ -162,7 +162,7 @@ const PermissionScreen = ({ navigation }) => {
                         <Switch
                             value={locationEnabled}
                             onValueChange={setLocationEnabled}
-                            trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+                            trackColor={{ false: '#D1D5DB', true: '#262626' }}
                             thumbColor={locationEnabled ? '#ffffff' : '#f4f3f4'}
                             disabled={isActivating}
                         />
@@ -174,7 +174,7 @@ const PermissionScreen = ({ navigation }) => {
                                 <View style={[
                                     styles.statusDot,
                                     {
-                                        backgroundColor: locationStatus.includes('Actif') ? '#10B981' :
+                                        backgroundColor: locationStatus.includes('Actif') ? '#262626' :
                                             locationStatus.includes('Erreur') ? '#EF4444' : '#F59E0B'
                                     }
                                 ]} />

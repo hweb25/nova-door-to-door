@@ -64,7 +64,7 @@ const WalletScreen = () => {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingWrap}>
-          <ActivityIndicator size="large" color="#10B981" />
+          <ActivityIndicator size="large" color="#262626" />
           <Text style={styles.loadingText}>Chargement...</Text>
         </View>
       </SafeAreaView>
@@ -75,11 +75,11 @@ const WalletScreen = () => {
     <SafeAreaView style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#262626']} />}
       >
         {/* Dark Header */}
         <View style={styles.header}>
-          <LinearGradient colors={['#0F172A', '#1E293B']} style={styles.headerGradient}>
+          <LinearGradient colors={['#262626', '#3A3A3A']} style={styles.headerGradient}>
             <Text style={styles.headerTitle}>Mon Portefeuille</Text>
             <Text style={styles.headerSub}>Gestion de vos revenus</Text>
 
@@ -98,15 +98,15 @@ const WalletScreen = () => {
         {/* Two Cards */}
         <View style={styles.cardsRow}>
           <View style={styles.miniCard}>
-            <View style={[styles.miniIcon, { backgroundColor: '#10B98112' }]}>
-              <Ionicons name="trending-up" size={20} color="#10B981" />
+            <View style={[styles.miniIcon, { backgroundColor: '#26262612' }]}>
+              <Ionicons name="trending-up" size={20} color="#262626" />
             </View>
             <Text style={styles.miniAmount}>${totalCollected.toFixed(0)}</Text>
             <Text style={styles.miniLabel}>Total collecté</Text>
           </View>
           <View style={styles.miniCard}>
-            <View style={[styles.miniIcon, { backgroundColor: '#6366F112' }]}>
-              <MaterialIcons name="account-balance-wallet" size={20} color="#6366F1" />
+            <View style={[styles.miniIcon, { backgroundColor: '#26262612' }]}>
+              <MaterialIcons name="account-balance-wallet" size={20} color="#262626" />
             </View>
             <Text style={styles.miniAmount}>${totalCommission.toFixed(0)}</Text>
             <Text style={styles.miniLabel}>Commissions</Text>
@@ -163,12 +163,12 @@ const WalletScreen = () => {
                   <View key={donation.id} style={styles.txCard}>
                     <View style={styles.txLeft}>
                       <View style={[styles.txIcon, {
-                        backgroundColor: donation.payment_method === 'Espèces' ? '#10B98110' : '#6366F110'
+                        backgroundColor: donation.payment_method === 'Espèces' ? '#26262610' : '#26262610'
                       }]}>
                         <Ionicons
                           name={donation.payment_method === 'Espèces' ? 'cash-outline' : 'card-outline'}
                           size={20}
-                          color={donation.payment_method === 'Espèces' ? '#10B981' : '#6366F1'}
+                          color={donation.payment_method === 'Espèces' ? '#262626' : '#262626'}
                         />
                       </View>
                       <View>
@@ -181,10 +181,10 @@ const WalletScreen = () => {
                         {new Date(donation.created_at).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}
                       </Text>
                       <View style={[styles.statusBadge, {
-                        backgroundColor: donation.status === 'completed' ? '#10B98112' : '#F59E0B12'
+                        backgroundColor: donation.status === 'completed' ? '#26262612' : '#F59E0B12'
                       }]}>
                         <Text style={[styles.statusText, {
-                          color: donation.status === 'completed' ? '#059669' : '#D97706'
+                          color: donation.status === 'completed' ? '#000000' : '#D97706'
                         }]}>
                           {donation.status === 'completed' ? 'Complété' : 'En attente'}
                         </Text>
@@ -204,14 +204,14 @@ const WalletScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: '#EEECE5' },
   loadingWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   loadingText: { color: '#64748B', fontSize: 14 },
 
   // Header
   header: { overflow: 'hidden' },
   headerGradient: { paddingTop: 20, paddingBottom: 28, paddingHorizontal: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerTitle: { fontSize: 24, fontWeight: '700', color: '#F8FAFC' },
+  headerTitle: { fontSize: 24, fontWeight: '700', color: '#F7F5EF' },
   headerSub: { fontSize: 13, color: '#94A3B8', marginTop: 2, marginBottom: 20 },
 
   totalCard: {
@@ -219,59 +219,59 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center',
   },
   totalLabel: { fontSize: 11, color: '#64748B', fontWeight: '600', letterSpacing: 1, marginBottom: 6 },
-  totalAmount: { fontSize: 40, fontWeight: '800', color: '#F8FAFC', letterSpacing: -1 },
-  totalBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, backgroundColor: 'rgba(16,185,129,0.12)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  activeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
-  totalBadgeText: { fontSize: 10, color: '#10B981', fontWeight: '700', letterSpacing: 0.5 },
+  totalAmount: { fontSize: 40, fontWeight: '800', color: '#F7F5EF', letterSpacing: -1 },
+  totalBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, backgroundColor: 'rgba(249, 213, 74,0.12)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  activeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#262626' },
+  totalBadgeText: { fontSize: 10, color: '#262626', fontWeight: '700', letterSpacing: 0.5 },
 
   // Cards
   cardsRow: { flexDirection: 'row', paddingHorizontal: 16, marginTop: 16, gap: 12 },
   miniCard: {
     flex: 1, backgroundColor: '#FFF', borderRadius: 18, padding: 16, alignItems: 'center',
-    borderWidth: 1, borderColor: '#F1F5F9', gap: 8,
+    borderWidth: 1, borderColor: '#EFEDE6', gap: 8,
   },
   miniIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  miniAmount: { fontSize: 22, fontWeight: '700', color: '#0F172A' },
+  miniAmount: { fontSize: 22, fontWeight: '700', color: '#262626' },
   miniLabel: { fontSize: 11, color: '#94A3B8', fontWeight: '500' },
 
   // Summary
   summaryCard: {
     marginHorizontal: 16, marginTop: 12, backgroundColor: '#FFF',
     borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1, borderColor: '#F1F5F9',
+    borderWidth: 1, borderColor: '#EFEDE6',
   },
   summaryItem: { flex: 1, alignItems: 'center' },
-  summaryValue: { fontSize: 18, fontWeight: '700', color: '#0F172A' },
+  summaryValue: { fontSize: 18, fontWeight: '700', color: '#262626' },
   summaryLabel: { fontSize: 10, color: '#94A3B8', fontWeight: '500', marginTop: 4 },
-  summaryDivider: { width: 1, height: 32, backgroundColor: '#F1F5F9' },
+  summaryDivider: { width: 1, height: 32, backgroundColor: '#EFEDE6' },
 
   // Section
   section: { paddingHorizontal: 16, marginTop: 24 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A' },
-  countBadge: { backgroundColor: '#0F172A', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#262626' },
+  countBadge: { backgroundColor: '#262626', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   countText: { fontSize: 11, color: '#FFF', fontWeight: '600' },
 
   // Empty
-  emptyCard: { backgroundColor: '#FFF', borderRadius: 18, padding: 32, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#F1F5F9' },
-  emptyIconWrap: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  emptyCard: { backgroundColor: '#FFF', borderRadius: 18, padding: 32, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#EFEDE6' },
+  emptyIconWrap: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#EFEDE6', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   emptyText: { fontSize: 15, fontWeight: '600', color: '#475569' },
   emptySubtext: { fontSize: 12, color: '#94A3B8', textAlign: 'center' },
 
   // Date groups
   dateRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   dateText: { fontSize: 12, fontWeight: '600', color: '#64748B' },
-  dateTotalText: { fontSize: 12, fontWeight: '700', color: '#10B981' },
+  dateTotalText: { fontSize: 12, fontWeight: '700', color: '#262626' },
 
   // Transaction cards
   txCard: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: '#FFF', borderRadius: 16, padding: 14, marginBottom: 8,
-    borderWidth: 1, borderColor: '#F1F5F9',
+    borderWidth: 1, borderColor: '#EFEDE6',
   },
   txLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   txIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  txAmount: { fontSize: 15, fontWeight: '700', color: '#10B981' },
+  txAmount: { fontSize: 15, fontWeight: '700', color: '#262626' },
   txMethod: { fontSize: 11, color: '#94A3B8', marginTop: 2 },
   txRight: { alignItems: 'flex-end', gap: 4 },
   txTime: { fontSize: 11, color: '#94A3B8' },

@@ -908,7 +908,7 @@ export default function RouteScreen() {
                 <View>
                   <Text style={s.stepTitle}>Informations de la carte</Text>
                   <View style={s.cardVisual}>
-                    <LinearGradient colors={['#6366F1', '#4F46E5']} style={s.cardVisualGradient}>
+                    <LinearGradient colors={['#262626', '#3A3A3A']} style={s.cardVisualGradient}>
                       <View style={s.cardChip}>
                         <Ionicons name="hardware-chip-outline" size={28} color="#FFD700" />
                       </View>
@@ -1325,7 +1325,7 @@ const s = StyleSheet.create({
     borderRadius: 20, ...SHADOWS.small,
   },
   filterText: { fontSize: 12, fontWeight: '600', color: COLORS.textDark },
-  filterBadge: { backgroundColor: '#F1F5F9', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 8 },
+  filterBadge: { backgroundColor: '#EFEDE6', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 8 },
   filterBadgeText: { fontSize: 10, fontWeight: '700', color: COLORS.textMuted },
 
   // Map controls
@@ -1360,7 +1360,7 @@ const s = StyleSheet.create({
   sheetStatusDot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
   sheetAddress: { fontSize: 16, fontWeight: '700', color: COLORS.textDark, lineHeight: 22 },
   sheetCity: { fontSize: 13, color: COLORS.textMuted, marginTop: 2 },
-  sheetMeta: { flexDirection: 'row', gap: 16, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
+  sheetMeta: { flexDirection: 'row', gap: 16, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#EFEDE6' },
   sheetMetaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   sheetMetaText: { fontSize: 13, color: COLORS.textMuted, fontWeight: '500' },
   sheetActions: { flexDirection: 'row', gap: 10, marginTop: 16 },
@@ -1397,14 +1397,14 @@ const s = StyleSheet.create({
   // Inputs
   inputLabel: { fontSize: 13, fontWeight: '600', color: COLORS.textMuted, marginBottom: 6, marginTop: 12 },
   input: {
-    backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0',
+    backgroundColor: '#F7F5EF', borderWidth: 1.5, borderColor: '#E2E8F0',
     borderRadius: 12, padding: 14, fontSize: 15, color: COLORS.textDark,
   },
 
   // Amount input
   amountInputWrap: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0',
+    backgroundColor: '#F7F5EF', borderWidth: 1.5, borderColor: '#E2E8F0',
     borderRadius: 14, paddingHorizontal: 16, marginTop: 4,
   },
   amountCurrency: { fontSize: 28, fontWeight: '800', color: COLORS.primary, marginRight: 8 },
@@ -1412,7 +1412,7 @@ const s = StyleSheet.create({
   quickAmounts: { flexDirection: 'row', gap: 8, marginTop: 12 },
   quickAmtBtn: {
     flex: 1, paddingVertical: 10, borderRadius: 10,
-    backgroundColor: '#F1F5F9', alignItems: 'center',
+    backgroundColor: '#EFEDE6', alignItems: 'center',
   },
   quickAmtActive: { backgroundColor: COLORS.primary },
   quickAmtText: { fontSize: 14, fontWeight: '700', color: COLORS.textDark },
@@ -1434,11 +1434,11 @@ const s = StyleSheet.create({
   // Footer buttons
   modalFooter: {
     flexDirection: 'row', paddingHorizontal: 20, paddingVertical: 16,
-    borderTopWidth: 1, borderTopColor: '#F1F5F9',
+    borderTopWidth: 1, borderTopColor: '#EFEDE6',
   },
   footerBtnSecondary: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, backgroundColor: '#F1F5F9',
+    paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, backgroundColor: '#EFEDE6',
   },
   footerBtnSecondaryText: { fontSize: 14, fontWeight: '600', color: COLORS.textSecondary },
   footerBtnPrimary: {
@@ -1464,7 +1464,7 @@ const s = StyleSheet.create({
   paymentMethodIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   paymentMethodText: { flex: 1, fontSize: 15, fontWeight: '500', color: COLORS.textDark },
   paymentFooter: { flexDirection: 'row', padding: 20, gap: 12 },
-  paymentCancel: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F1F5F9', alignItems: 'center' },
+  paymentCancel: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#EFEDE6', alignItems: 'center' },
   paymentCancelText: { fontSize: 14, fontWeight: '600', color: COLORS.textMuted },
   paymentConfirm: {
     flex: 2, flexDirection: 'row', gap: 8, padding: 14, borderRadius: 12,
@@ -1483,7 +1483,7 @@ const s = StyleSheet.create({
   },
   freeDonationTitle: { fontSize: 20, fontWeight: '700', color: '#FFF' },
   freeDonationBody: { padding: 20 },
-  freeDonationFooter: { padding: 20, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
+  freeDonationFooter: { padding: 20, borderTopWidth: 1, borderTopColor: '#EFEDE6' },
   freeDonationSubmit: {
     flexDirection: 'row', gap: 8, padding: 16, borderRadius: 14,
     backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center',
@@ -1494,7 +1494,7 @@ const s = StyleSheet.create({
   listViewContainer: { flex: 1, backgroundColor: '#FFF' },
   listViewHeader: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F1F5F9',
+    paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EFEDE6',
   },
   listViewTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textDark },
   listStats: { flexDirection: 'row', gap: 8, padding: 16 },
@@ -1503,7 +1503,7 @@ const s = StyleSheet.create({
   listStatLabel: { fontSize: 10, fontWeight: '600', color: COLORS.textMuted, marginTop: 2 },
   listItem: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F8FAFC',
+    paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F7F5EF',
   },
   listItemDot: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   listItemAddress: { fontSize: 14, fontWeight: '600', color: COLORS.textDark },

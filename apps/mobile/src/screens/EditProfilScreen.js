@@ -119,7 +119,7 @@ export default function EditProfileScreen() {
         return (
             <SafeAreaView style={styles.container}>
                 <View style={styles.loadingWrap}>
-                    <ActivityIndicator size="large" color="#10B981" />
+                    <ActivityIndicator size="large" color="#262626" />
                 </View>
             </SafeAreaView>
         );
@@ -135,7 +135,7 @@ export default function EditProfileScreen() {
                     {imgSource ? (
                         <Image source={imgSource} style={styles.avatar} />
                     ) : (
-                        <LinearGradient colors={['#10B981', '#059669']} style={styles.avatarFallback}>
+                        <LinearGradient colors={['#262626', '#000000']} style={styles.avatarFallback}>
                             <Text style={styles.avatarInitials}>{getInitials()}</Text>
                         </LinearGradient>
                     )}
@@ -163,7 +163,7 @@ export default function EditProfileScreen() {
                     </View>
 
                     <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-                        <LinearGradient colors={['#10B981', '#059669']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.saveBtnGradient}>
+                        <LinearGradient colors={['#262626', '#000000']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.saveBtnGradient}>
                             <Ionicons name="checkmark-circle" size={20} color="#FFF" />
                             <Text style={styles.saveBtnText}>Enregistrer</Text>
                         </LinearGradient>
@@ -180,20 +180,20 @@ export default function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#F8FAFC' },
+    container: { flex: 1, backgroundColor: '#EEECE5' },
     loadingWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     scrollContent: { paddingBottom: 40 },
 
     // Avatar
     avatarSection: { alignItems: 'center', marginTop: 32, marginBottom: 32, position: 'relative' },
-    avatar: { width: 110, height: 110, borderRadius: 32, borderWidth: 3, borderColor: '#10B981' },
+    avatar: { width: 110, height: 110, borderRadius: 32, borderWidth: 3, borderColor: '#262626' },
     avatarFallback: { width: 110, height: 110, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
     avatarInitials: { fontSize: 36, fontWeight: '700', color: '#FFF' },
     cameraBtn: {
         position: 'absolute', bottom: 0, right: width / 2 - 75,
         width: 34, height: 34, borderRadius: 12,
-        backgroundColor: '#0F172A', alignItems: 'center', justifyContent: 'center',
-        borderWidth: 3, borderColor: '#F8FAFC',
+        backgroundColor: '#262626', alignItems: 'center', justifyContent: 'center',
+        borderWidth: 3, borderColor: '#F7F5EF',
     },
 
     // Form
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFF', borderWidth: 1.5, borderColor: '#E2E8F0',
         borderRadius: 14, paddingHorizontal: 14, height: 52,
     },
-    input: { flex: 1, fontSize: 15, color: '#0F172A' },
+    input: { flex: 1, fontSize: 15, color: '#262626' },
 
     saveBtn: { borderRadius: 14, overflow: 'hidden', marginTop: 8 },
     saveBtnGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 52, gap: 8 },

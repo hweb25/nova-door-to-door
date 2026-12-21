@@ -9,6 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { supabase } from '../supabase';
 import { useAuth } from '../context/AuthContext';
 import { useNavigation } from '@react-navigation/native';
+import { COLORS } from '../theme';
 
 const { width } = Dimensions.get('window');
 
@@ -26,7 +27,7 @@ export default function DashboardScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [todayCount, setTodayCount] = useState(0);
   const [todayAmount, setTodayAmount] = useState(0);
-  const [goalProgress, setGoalProgress] = useState(0.35);
+  const [goalProgress, setGoalProgress] = useState(0);
   const [dailyGoal] = useState(500);
   const timerRef = useRef(null);
   const loginStartTimeRef = useRef(Date.now());
@@ -75,7 +76,7 @@ export default function DashboardScreen() {
 
       const [{ data: donationsData }, { data: recentData }, { data: rawDonations }] = await Promise.all([
         supabase.from('donations').select('amount, created_at').eq('collector_id', collector.id),
-        supabase.from('donations').select('*').eq('collector_id', collector.id).order('created_at', { ascending: false }).limit(20),
+        supabase.from('donations').select('id, amount, created_at, donor_name, payment_method, status').eq('collector_id', collector.id).order('created_at', { ascending: false }).limit(20),
         supabase.from('donations').select('collector_id, amount'),
       ]);
 
@@ -146,306 +147,224 @@ export default function DashboardScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingWrap}>
-          <ActivityIndicator size="large" color="#10B981" />
-          <Text style={styles.loadingText}>Chargement...</Text>
+          <ActivityIndicator size="large" color={COLORS.ink} />
+          <Text style={styles.loadingText}>Chargement…</Text>
         </View>
       </SafeAreaView>
     );
   }
 
-  const MEDAL_COLORS = ['#F59E0B', '#94A3B8', '#CD7F32', '#6366F1', '#64748B'];
-  const MEDAL_ICONS = ['trophy', 'medal', 'medal', 'star', 'star'];
+  const firstName = (userName || '').split(' ')[0] || 'agent';
+  const pct = Math.round(goalProgress * 100);
+  const DOTS = 40;
+  const lit = Math.round(goalProgress * DOTS);
+  const money = (n) => `${Math.round(n || 0).toLocaleString('fr-CA')} $`;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />}
-      >
-        {/* Dark Hero Header */}
-        <View style={styles.header}>
-          <LinearGradient
-            colors={['#0F172A', '#1E293B']}
-            style={styles.headerGradient}
-          >
-            <View style={styles.headerTop}>
-              <View>
-                <Text style={styles.greeting}>{getGreeting()}</Text>
-                <Text style={styles.userName}>{userName}</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.avatarWrap}
-                onPress={() => navigation.navigate('profile')}
-              >
-                {userProfileImage ? (
-                  <Image source={{ uri: userProfileImage }} style={styles.avatar} />
-                ) : (
-                  <LinearGradient colors={['#10B981', '#059669']} style={styles.avatarPlaceholder}>
-                    <Text style={styles.avatarInitials}>{getInitials(userName)}</Text>
-                  </LinearGradient>
-                )}
-                <View style={styles.onlineDot} />
-              </TouchableOpacity>
-            </View>
-
-            {/* Balance Card */}
-            <View style={styles.balanceCard}>
-              <View style={styles.balanceTop}>
-                <Text style={styles.balanceLabel}>Total collecté</Text>
-                <View style={styles.balanceBadge}>
-                  <Ionicons name="trending-up" size={12} color="#10B981" />
-                  <Text style={styles.balanceBadgeText}>+2.5%</Text>
-                </View>
-              </View>
-              <Text style={styles.balanceAmount}>${totalDonations.toLocaleString()}</Text>
-
-              {/* Daily Goal Progress */}
-              <View style={styles.goalSection}>
-                <View style={styles.goalHeader}>
-                  <Text style={styles.goalLabel}>Objectif journalier</Text>
-                  <Text style={styles.goalValue}>${todayAmount.toFixed(0)} / ${dailyGoal}</Text>
-                </View>
-                <View style={styles.goalBarBg}>
-                  <LinearGradient
-                    colors={['#10B981', '#059669']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={[styles.goalBarFill, { width: `${goalProgress * 100}%` }]}
-                  />
-                </View>
-              </View>
-            </View>
-          </LinearGradient>
-        </View>
-
-        {/* Quick Stats Row */}
-        <View style={styles.quickStats}>
-          <View style={styles.quickItem}>
-            <View style={[styles.quickIcon, { backgroundColor: '#10B98115' }]}>
-              <Ionicons name="wallet" size={20} color="#10B981" />
-            </View>
-            <Text style={styles.quickValue}>${todayAmount.toFixed(0)}</Text>
-            <Text style={styles.quickLabel}>Aujourd'hui</Text>
-          </View>
-          <View style={styles.quickDivider} />
-          <View style={styles.quickItem}>
-            <View style={[styles.quickIcon, { backgroundColor: '#6366F115' }]}>
-              <Ionicons name="people" size={20} color="#6366F1" />
-            </View>
-            <Text style={styles.quickValue}>{todayCount}</Text>
-            <Text style={styles.quickLabel}>Dons</Text>
-          </View>
-          <View style={styles.quickDivider} />
-          <View style={styles.quickItem}>
-            <View style={[styles.quickIcon, { backgroundColor: '#F59E0B15' }]}>
-              <Ionicons name="time" size={20} color="#F59E0B" />
-            </View>
-            <Text style={styles.quickValue} numberOfLines={1}>{realTimeHMS}</Text>
-            <Text style={styles.quickLabel}>En service</Text>
-          </View>
-        </View>
-
-        {/* Action Cards */}
-        <View style={styles.actionRow}>
-          <TouchableOpacity style={styles.actionCard} onPress={() => navigation.navigate('Missions')} activeOpacity={0.8}>
-            <LinearGradient colors={['#10B981', '#059669']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.actionGradient}>
-              <View style={styles.actionIconWrap}>
-                <Ionicons name="map" size={22} color="#FFF" />
-              </View>
-              <Text style={styles.actionTitle}>Missions</Text>
-              <Text style={styles.actionSub}>Voir la carte</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionCard} onPress={() => navigation.navigate('Portefeuille')} activeOpacity={0.8}>
-            <LinearGradient colors={['#6366F1', '#4F46E5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.actionGradient}>
-              <View style={styles.actionIconWrap}>
-                <MaterialIcons name="account-balance-wallet" size={22} color="#FFF" />
-              </View>
-              <Text style={styles.actionTitle}>Portefeuille</Text>
-              <Text style={styles.actionSub}>Mes revenus</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
-
-        {/* Top Collectors */}
-        {topAgents.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Top Collecteurs</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Stats')}>
-                <Text style={styles.seeAll}>Voir tout</Text>
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {topAgents.map((agent, index) => (
-                <View key={agent.collector_id} style={styles.topCard}>
-                  <View style={[styles.rankBadge, { backgroundColor: MEDAL_COLORS[index] || '#64748B' }]}>
-                    <Text style={styles.rankText}>#{index + 1}</Text>
-                  </View>
-                  {agent.profile_image ? (
-                    <Image source={{ uri: agent.profile_image }} style={styles.topAvatar} />
-                  ) : (
-                    <View style={styles.topAvatarFallback}>
-                      <Text style={styles.topInitials}>{getInitials(agent.full_name)}</Text>
-                    </View>
-                  )}
-                  <Text style={styles.topName} numberOfLines={1}>{agent.full_name}</Text>
-                  <Text style={styles.topAmount}>${agent.total_amount.toLocaleString()}</Text>
-                </View>
-              ))}
-            </ScrollView>
-          </View>
-        )}
-
-        {/* Recent Transactions */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Dernières transactions</Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Portefeuille')}>
-              <Text style={styles.seeAll}>Voir tout</Text>
+    <View style={styles.container}>
+      <LinearGradient colors={[COLORS.bgTop, COLORS.bg, COLORS.bgBottom]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.ink]} tintColor={COLORS.ink} />}
+        >
+          {/* Top bar */}
+          <View style={styles.topRow}>
+            <View style={styles.logoPill}><Text style={styles.logoText}>Nova</Text></View>
+            <TouchableOpacity onPress={() => navigation.navigate('profile')} accessibilityLabel="Mon profil">
+              {userProfileImage ? (
+                <Image source={{ uri: userProfileImage }} style={styles.avatar} />
+              ) : (
+                <View style={styles.avatarFallback}><Text style={styles.avatarInitials}>{getInitials(userName)}</Text></View>
+              )}
+              <View style={styles.onlineDot} />
             </TouchableOpacity>
           </View>
 
-          {recentTransactions.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <View style={styles.emptyIconWrap}>
-                <Ionicons name="receipt-outline" size={32} color="#64748B" />
-              </View>
-              <Text style={styles.emptyText}>Aucune transaction</Text>
-              <Text style={styles.emptySubtext}>Vos transactions apparaîtront ici</Text>
-            </View>
-          ) : (
-            recentTransactions.slice(0, 6).map((tx, idx) => (
-              <View key={idx} style={styles.txCard}>
-                <View style={styles.txLeft}>
-                  <View style={[styles.txIconWrap, {
-                    backgroundColor: tx.payment_method === 'Espèces' ? '#10B98110' : '#6366F110'
-                  }]}>
-                    <Ionicons
-                      name={tx.payment_method === 'Espèces' ? 'cash-outline' : 'card-outline'}
-                      size={20}
-                      color={tx.payment_method === 'Espèces' ? '#10B981' : '#6366F1'}
-                    />
-                  </View>
-                  <View>
-                    <Text style={styles.txName}>{tx.donor_name || 'Donateur'}</Text>
-                    <Text style={styles.txMethod}>{tx.payment_method || 'Inconnu'}</Text>
-                  </View>
-                </View>
-                <View style={styles.txRight}>
-                  <Text style={styles.txAmount}>+${(tx.amount || 0).toFixed(2)}</Text>
-                  <Text style={styles.txDate}>{new Date(tx.created_at).toLocaleDateString('fr-CA')}</Text>
-                </View>
-              </View>
-            ))
-          )}
-        </View>
+          <Text style={styles.hello}>{getGreeting()} {firstName}</Text>
 
-        <View style={{ height: 100 }} />
-      </ScrollView>
-    </SafeAreaView>
+          {/* Goal pills */}
+          <View style={styles.pillLabels}>
+            <Text style={[styles.pillLabel, { flex: Math.max(pct, 18) }]}>Collecté</Text>
+            <Text style={[styles.pillLabel, { flex: Math.max(100 - pct, 18) }]}>Objectif {money(dailyGoal)}</Text>
+          </View>
+          <View style={styles.pillRow}>
+            <View style={[styles.pillDark, { flex: Math.max(pct, 18) }]}><Text style={styles.pillDarkText}>{pct}%</Text></View>
+            <View style={[styles.pillOutline, { flex: Math.max(100 - pct, 18) }]}><Text style={styles.pillOutlineText}>{money(Math.max(dailyGoal - todayAmount, 0))}</Text></View>
+          </View>
+
+          {/* Big numbers */}
+          <View style={styles.statsRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{todayCount}</Text>
+              <Text style={styles.statLabel}>Dons aujourd'hui</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{Math.round(todayAmount)}</Text>
+              <Text style={styles.statLabel}>$ aujourd'hui</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={[styles.statValue, { fontSize: 22, marginTop: 14 }]} numberOfLines={1} adjustsFontSizeToFit>{realTimeHMS}</Text>
+              <Text style={styles.statLabel}>En service</Text>
+            </View>
+          </View>
+
+          {/* Dark card: total + dot matrix of today's goal */}
+          <View style={styles.darkCard}>
+            <View style={styles.darkTop}>
+              <View>
+                <Text style={styles.darkTitle}>Total collecté</Text>
+                <Text style={styles.darkSub}>Chaque point jaune = 2,5 % de l'objectif du jour</Text>
+              </View>
+              <TouchableOpacity style={styles.darkBtn} onPress={() => navigation.navigate('Portefeuille')} accessibilityLabel="Voir le portefeuille">
+                <Ionicons name="arrow-forward" size={16} color={COLORS.white} style={{ transform: [{ rotate: '-45deg' }] }} />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.darkAmount}>{money(totalDonations)}</Text>
+            <View style={styles.dots}>
+              {Array.from({ length: DOTS }, (_, i) => (
+                <View key={i} style={[styles.dot, i < lit && styles.dotOn]} />
+              ))}
+            </View>
+          </View>
+
+          {/* Actions */}
+          <View style={styles.actionRow}>
+            <TouchableOpacity style={[styles.action, { backgroundColor: COLORS.yellow }]} onPress={() => navigation.navigate('Missions')} activeOpacity={0.85}>
+              <View style={styles.actionIcon}><Ionicons name="map-outline" size={20} color={COLORS.ink} /></View>
+              <Text style={styles.actionTitle}>Missions</Text>
+              <Text style={styles.actionSub}>Voir la carte</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.action, { backgroundColor: COLORS.white }]} onPress={() => navigation.navigate('Portefeuille')} activeOpacity={0.85}>
+              <View style={[styles.actionIcon, { backgroundColor: COLORS.bg }]}><MaterialIcons name="account-balance-wallet" size={20} color={COLORS.ink} /></View>
+              <Text style={styles.actionTitle}>Portefeuille</Text>
+              <Text style={styles.actionSub}>Mes revenus</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Top collectors */}
+          {topAgents.length > 0 && (
+            <View style={styles.card}>
+              <View style={styles.cardHeader}>
+                <Text style={styles.cardTitle}>Top collecteurs</Text>
+                <TouchableOpacity onPress={() => navigation.navigate('Stats')}><Text style={styles.seeAll}>Voir tout</Text></TouchableOpacity>
+              </View>
+              {topAgents.map((agent, index) => (
+                <View key={agent.collector_id} style={[styles.row, index === topAgents.length - 1 && { borderBottomWidth: 0 }]}>
+                  <Text style={styles.rank}>{index + 1}</Text>
+                  {agent.profile_image ? (
+                    <Image source={{ uri: agent.profile_image }} style={styles.rowAvatar} />
+                  ) : (
+                    <View style={[styles.rowAvatar, styles.rowAvatarFallback]}><Text style={styles.rowInitials}>{getInitials(agent.full_name)}</Text></View>
+                  )}
+                  <Text style={styles.rowName} numberOfLines={1}>{agent.full_name}</Text>
+                  <View style={[styles.amountPill, index === 0 && { backgroundColor: COLORS.yellow }]}>
+                    <Text style={styles.amountPillText}>{money(agent.total_amount)}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* Recent donations */}
+          <View style={styles.card}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Derniers dons</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Portefeuille')}><Text style={styles.seeAll}>Voir tout</Text></TouchableOpacity>
+            </View>
+            {recentTransactions.length === 0 ? (
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>Aucun don pour l'instant</Text>
+                <Text style={styles.emptySub}>Ouvrez vos missions pour commencer la tournée.</Text>
+              </View>
+            ) : (
+              recentTransactions.slice(0, 6).map((tx, idx, arr) => {
+                const cash = tx.payment_method === 'Espèces';
+                return (
+                  <View key={tx.id ?? idx} style={[styles.row, idx === arr.length - 1 && { borderBottomWidth: 0 }]}>
+                    <View style={[styles.txIcon, cash ? { backgroundColor: COLORS.ink } : { backgroundColor: COLORS.yellow }]}>
+                      <Ionicons name={cash ? 'cash-outline' : 'card-outline'} size={18} color={cash ? COLORS.white : COLORS.ink} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.rowName} numberOfLines={1}>{tx.donor_name || 'Donateur'}</Text>
+                      <Text style={styles.rowMeta}>{tx.payment_method || 'Inconnu'} · {new Date(tx.created_at).toLocaleDateString('fr-CA')}</Text>
+                    </View>
+                    <Text style={styles.txAmount}>+{money(tx.amount)}</Text>
+                  </View>
+                );
+              })
+            )}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: COLORS.bg },
   loadingWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
-  loadingText: { color: '#64748B', fontSize: 14 },
+  loadingText: { color: COLORS.textMuted, fontSize: 14 },
 
-  // Header
-  header: { overflow: 'hidden' },
-  headerGradient: { paddingTop: 8, paddingBottom: 24, paddingHorizontal: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  greeting: { fontSize: 13, color: '#94A3B8', fontWeight: '500' },
-  userName: { fontSize: 22, fontWeight: '700', color: '#F8FAFC', marginTop: 2 },
-  avatarWrap: { position: 'relative' },
-  avatar: { width: 48, height: 48, borderRadius: 16, borderWidth: 2, borderColor: 'rgba(16,185,129,0.3)' },
-  avatarPlaceholder: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  avatarInitials: { fontSize: 16, fontWeight: '700', color: '#FFF' },
-  onlineDot: { position: 'absolute', bottom: -1, right: -1, width: 14, height: 14, borderRadius: 7, backgroundColor: '#10B981', borderWidth: 2.5, borderColor: '#0F172A' },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  logoPill: { height: 40, paddingHorizontal: 20, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(38,38,38,0.3)', justifyContent: 'center' },
+  logoText: { fontSize: 17, fontWeight: '300', color: COLORS.ink },
+  avatar: { width: 44, height: 44, borderRadius: 22 },
+  avatarFallback: { width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.yellow, alignItems: 'center', justifyContent: 'center' },
+  avatarInitials: { fontSize: 15, fontWeight: '600', color: COLORS.ink },
+  onlineDot: { position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: COLORS.success, borderWidth: 2, borderColor: COLORS.white },
 
-  // Balance Card
-  balanceCard: {
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 20, padding: 20,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
-  },
-  balanceTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  balanceLabel: { fontSize: 13, color: '#94A3B8', fontWeight: '500' },
-  balanceBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16,185,129,0.12)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  balanceBadgeText: { fontSize: 11, color: '#10B981', fontWeight: '600' },
-  balanceAmount: { fontSize: 36, fontWeight: '800', color: '#F8FAFC', letterSpacing: -1, marginBottom: 16 },
+  hello: { fontSize: 38, fontWeight: '200', color: COLORS.ink, letterSpacing: -1, marginTop: 24 },
 
-  goalSection: {},
-  goalHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  goalLabel: { fontSize: 12, color: '#64748B', fontWeight: '500' },
-  goalValue: { fontSize: 12, color: '#CBD5E1', fontWeight: '600' },
-  goalBarBg: { height: 6, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' },
-  goalBarFill: { height: 6, borderRadius: 3 },
+  pillLabels: { flexDirection: 'row', gap: 8, marginTop: 18 },
+  pillLabel: { fontSize: 12, color: COLORS.textMuted, paddingLeft: 4 },
+  pillRow: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  pillDark: { height: 40, borderRadius: 999, backgroundColor: COLORS.ink, justifyContent: 'center', paddingHorizontal: 16 },
+  pillDarkText: { color: COLORS.white, fontSize: 14 },
+  pillOutline: { height: 40, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(38,38,38,0.4)', justifyContent: 'center', paddingHorizontal: 16 },
+  pillOutlineText: { color: COLORS.ink, fontSize: 14 },
 
-  // Quick Stats
-  quickStats: {
-    flexDirection: 'row', marginHorizontal: 16, marginTop: 16,
-    backgroundColor: '#FFF', borderRadius: 20, padding: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 12, elevation: 3,
-  },
-  quickItem: { flex: 1, alignItems: 'center', gap: 6 },
-  quickIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  quickValue: { fontSize: 16, fontWeight: '700', color: '#0F172A' },
-  quickLabel: { fontSize: 10, color: '#94A3B8', fontWeight: '500' },
-  quickDivider: { width: 1, height: 44, backgroundColor: '#F1F5F9' },
+  statsRow: { flexDirection: 'row', marginTop: 22, gap: 8 },
+  stat: { flex: 1 },
+  statValue: { fontSize: 44, fontWeight: '200', color: COLORS.ink, letterSpacing: -1.5 },
+  statLabel: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
 
-  // Action Cards
-  actionRow: { flexDirection: 'row', paddingHorizontal: 16, marginTop: 16, gap: 12 },
-  actionCard: { flex: 1, borderRadius: 20, overflow: 'hidden', elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 10 },
-  actionGradient: { padding: 18, minHeight: 120 },
-  actionIconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  actionTitle: { fontSize: 17, fontWeight: '700', color: '#FFF' },
-  actionSub: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 4, fontWeight: '500' },
+  darkCard: { backgroundColor: COLORS.ink, borderRadius: 28, padding: 20, marginTop: 22 },
+  darkTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  darkTitle: { color: COLORS.white, fontSize: 17 },
+  darkSub: { color: 'rgba(255,255,255,0.55)', fontSize: 12, marginTop: 4, maxWidth: 230 },
+  darkBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  darkAmount: { color: COLORS.white, fontSize: 40, fontWeight: '200', letterSpacing: -1, marginTop: 14 },
+  dots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
+  dot: { width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.14)' },
+  dotOn: { backgroundColor: COLORS.yellow },
 
-  // Sections
-  section: { marginTop: 24, paddingHorizontal: 16 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A' },
-  seeAll: { fontSize: 13, color: '#10B981', fontWeight: '600' },
+  actionRow: { flexDirection: 'row', gap: 12, marginTop: 12 },
+  action: { flex: 1, borderRadius: 24, padding: 18, minHeight: 128 },
+  actionIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  actionTitle: { fontSize: 17, fontWeight: '500', color: COLORS.ink },
+  actionSub: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
 
-  // Top agents
-  topCard: {
-    backgroundColor: '#FFF', borderRadius: 18, padding: 16, marginRight: 12,
-    alignItems: 'center', width: 120, elevation: 2,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8,
-    borderWidth: 1, borderColor: '#F1F5F9',
-  },
-  rankBadge: { position: 'absolute', top: 8, right: 8, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 },
-  rankText: { fontSize: 10, fontWeight: '700', color: '#FFF' },
-  topAvatar: { width: 50, height: 50, borderRadius: 16, marginBottom: 8 },
-  topAvatarFallback: {
-    width: 50, height: 50, borderRadius: 16, marginBottom: 8,
-    backgroundColor: '#F0FDF4', alignItems: 'center', justifyContent: 'center',
-  },
-  topInitials: { fontSize: 16, fontWeight: '700', color: '#10B981' },
-  topName: { fontWeight: '600', fontSize: 12, color: '#334155', marginBottom: 4, textAlign: 'center' },
-  topAmount: { fontWeight: '700', fontSize: 14, color: '#10B981' },
+  card: { backgroundColor: 'rgba(255,255,255,0.75)', borderRadius: 24, padding: 18, marginTop: 12 },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  cardTitle: { fontSize: 17, color: COLORS.ink },
+  seeAll: { fontSize: 13, color: COLORS.ink, textDecorationLine: 'underline' },
 
-  // Transactions
-  emptyCard: {
-    backgroundColor: '#FFF', borderRadius: 18, padding: 32, alignItems: 'center', gap: 8,
-    borderWidth: 1, borderColor: '#F1F5F9',
-  },
-  emptyIconWrap: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  emptyText: { fontSize: 15, fontWeight: '600', color: '#475569' },
-  emptySubtext: { fontSize: 12, color: '#94A3B8' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderStyle: 'dashed', borderBottomColor: COLORS.line },
+  rank: { width: 16, fontSize: 13, color: COLORS.textMuted },
+  rowAvatar: { width: 36, height: 36, borderRadius: 18 },
+  rowAvatarFallback: { backgroundColor: COLORS.butter, alignItems: 'center', justifyContent: 'center' },
+  rowInitials: { fontSize: 12, fontWeight: '600', color: COLORS.ink },
+  rowName: { flex: 1, fontSize: 14, color: COLORS.ink },
+  rowMeta: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
+  amountPill: { paddingHorizontal: 12, height: 28, borderRadius: 999, borderWidth: 1, borderColor: COLORS.line, justifyContent: 'center' },
+  amountPillText: { fontSize: 13, color: COLORS.ink },
 
-  txCard: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: '#FFF', borderRadius: 16, padding: 14, marginBottom: 8,
-    borderWidth: 1, borderColor: '#F1F5F9',
-  },
-  txLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  txIconWrap: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  txName: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
-  txMethod: { fontSize: 11, color: '#94A3B8', marginTop: 2 },
-  txRight: { alignItems: 'flex-end' },
-  txAmount: { fontSize: 15, fontWeight: '700', color: '#10B981' },
-  txDate: { fontSize: 11, color: '#94A3B8', marginTop: 2 },
+  txIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  txAmount: { fontSize: 14, fontWeight: '500', color: COLORS.ink },
+
+  empty: { paddingVertical: 20, alignItems: 'center' },
+  emptyText: { fontSize: 15, color: COLORS.ink },
+  emptySub: { fontSize: 12, color: COLORS.textMuted, marginTop: 4, textAlign: 'center' },
 });

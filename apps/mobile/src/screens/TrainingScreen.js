@@ -12,12 +12,12 @@ const MODULES = [
   {
     id: 1, title: 'Introduction à la collecte',
     description: 'Les bases de la collecte de dons : approche, présentation et premiers pas sur le terrain.',
-    icon: 'school', color: '#10B981', duration: '15 min', lessons: 4, progress: 100,
+    icon: 'school', color: '#262626', duration: '15 min', lessons: 4, progress: 100,
   },
   {
     id: 2, title: 'Techniques de communication',
     description: 'Comment aborder les donateurs avec confiance et professionnalisme.',
-    icon: 'record-voice-over', color: '#6366F1', duration: '25 min', lessons: 6, progress: 75,
+    icon: 'record-voice-over', color: '#262626', duration: '25 min', lessons: 6, progress: 75,
   },
   {
     id: 3, title: 'Gestion des objections',
@@ -53,14 +53,14 @@ export default function TrainingScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Dark Header */}
         <View style={styles.header}>
-          <LinearGradient colors={['#0F172A', '#1E293B']} style={styles.headerGradient}>
+          <LinearGradient colors={['#262626', '#3A3A3A']} style={styles.headerGradient}>
             <View style={styles.headerRow}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.headerTitle}>Formation</Text>
                 <Text style={styles.headerSub}>{completedCount}/{MODULES.length} modules terminés</Text>
               </View>
               <View style={styles.progressRing}>
-                <LinearGradient colors={['#10B981', '#059669']} style={styles.progressInner}>
+                <LinearGradient colors={['#262626', '#000000']} style={styles.progressInner}>
                   <Text style={styles.progressText}>{overallProgress}%</Text>
                 </LinearGradient>
               </View>
@@ -69,7 +69,7 @@ export default function TrainingScreen() {
             {/* Summary Strip */}
             <View style={styles.summaryStrip}>
               <View style={styles.stripItem}>
-                <View style={[styles.stripDot, { backgroundColor: '#10B981' }]} />
+                <View style={[styles.stripDot, { backgroundColor: '#262626' }]} />
                 <Text style={styles.stripValue}>{completedCount}</Text>
                 <Text style={styles.stripLabel}>Terminé</Text>
               </View>
@@ -163,18 +163,18 @@ export default function TrainingScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: '#EEECE5' },
 
   // Header
   header: { overflow: 'hidden' },
   headerGradient: { paddingTop: 20, paddingBottom: 24, paddingHorizontal: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   headerRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-  headerTitle: { fontSize: 24, fontWeight: '700', color: '#F8FAFC' },
+  headerTitle: { fontSize: 24, fontWeight: '700', color: '#F7F5EF' },
   headerSub: { fontSize: 13, color: '#94A3B8', marginTop: 2 },
 
   progressRing: {
     width: 60, height: 60, borderRadius: 30,
-    borderWidth: 3, borderColor: 'rgba(16,185,129,0.3)',
+    borderWidth: 3, borderColor: 'rgba(249, 213, 74,0.3)',
     padding: 3,
   },
   progressInner: { flex: 1, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
@@ -187,23 +187,23 @@ const styles = StyleSheet.create({
   },
   stripItem: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   stripDot: { width: 8, height: 8, borderRadius: 4 },
-  stripValue: { fontSize: 16, fontWeight: '700', color: '#F8FAFC' },
+  stripValue: { fontSize: 16, fontWeight: '700', color: '#F7F5EF' },
   stripLabel: { fontSize: 10, color: '#94A3B8', fontWeight: '500' },
   stripDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.08)' },
 
   // Section
   section: { paddingHorizontal: 16, marginTop: 20 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A', marginBottom: 14 },
+  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#262626', marginBottom: 14 },
 
   // Module Card
   moduleCard: {
     backgroundColor: '#FFF', borderRadius: 18, padding: 16, marginBottom: 12,
-    borderWidth: 1, borderColor: '#F1F5F9',
+    borderWidth: 1, borderColor: '#EFEDE6',
   },
   moduleTop: { flexDirection: 'row', alignItems: 'center' },
   moduleIcon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   moduleInfo: { flex: 1, marginLeft: 12 },
-  moduleTitle: { fontSize: 15, fontWeight: '600', color: '#0F172A' },
+  moduleTitle: { fontSize: 15, fontWeight: '600', color: '#262626' },
   moduleMeta: { flexDirection: 'row', alignItems: 'center', marginTop: 6, gap: 4 },
   moduleMetaText: { fontSize: 11, color: '#94A3B8', fontWeight: '500' },
   metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: '#CBD5E1', marginHorizontal: 4 },
@@ -211,18 +211,18 @@ const styles = StyleSheet.create({
 
   completedBadge: {
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: '#10B981', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#262626', alignItems: 'center', justifyContent: 'center',
   },
   lockedBadge: {
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#EFEDE6', alignItems: 'center', justifyContent: 'center',
   },
   modulePercent: { fontSize: 14, fontWeight: '700' },
 
-  progressBarBg: { height: 4, backgroundColor: '#F1F5F9', borderRadius: 2, marginTop: 14, overflow: 'hidden' },
+  progressBarBg: { height: 4, backgroundColor: '#EFEDE6', borderRadius: 2, marginTop: 14, overflow: 'hidden' },
   progressBarFill: { height: 4, borderRadius: 2 },
 
-  expandedSection: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
+  expandedSection: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#EFEDE6' },
   moduleDesc: { fontSize: 13, color: '#64748B', lineHeight: 20, marginBottom: 14 },
   moduleBtn: { borderRadius: 12, overflow: 'hidden' },
   moduleBtnGradient: {

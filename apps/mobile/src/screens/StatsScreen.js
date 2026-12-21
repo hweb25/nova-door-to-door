@@ -71,7 +71,7 @@ export default function StatsScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingWrap}>
-          <ActivityIndicator size="large" color="#10B981" />
+          <ActivityIndicator size="large" color="#262626" />
           <Text style={styles.loadingText}>Chargement...</Text>
         </View>
       </SafeAreaView>
@@ -85,11 +85,11 @@ export default function StatsScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#262626']} />}
       >
         {/* Dark Header */}
         <View style={styles.header}>
-          <LinearGradient colors={['#0F172A', '#1E293B']} style={styles.headerGradient}>
+          <LinearGradient colors={['#262626', '#3A3A3A']} style={styles.headerGradient}>
             <Text style={styles.headerTitle}>Statistiques</Text>
             <Text style={styles.headerSub}>Vue d'ensemble de vos performances</Text>
 
@@ -112,8 +112,8 @@ export default function StatsScreen() {
         <View style={styles.gridSection}>
           <Text style={styles.sectionTitle}>Résumé</Text>
           <View style={styles.grid}>
-            <StatCard icon="trending-up" iconColor="#10B981" label="Moy. par don" value={`$${stats.avgDonation.toFixed(0)}`} />
-            <StatCard icon="today" iconColor="#6366F1" label="Cette semaine" value={stats.donationsThisWeek} />
+            <StatCard icon="trending-up" iconColor="#262626" label="Moy. par don" value={`$${stats.avgDonation.toFixed(0)}`} />
+            <StatCard icon="today" iconColor="#262626" label="Cette semaine" value={stats.donationsThisWeek} />
             <StatCard icon="date-range" iconColor="#F59E0B" label="Ce mois" value={stats.donationsThisMonth} />
             <StatCard icon="monetization-on" iconColor="#EF4444" label="Commission" value={`$${stats.commission.toFixed(0)}`} />
           </View>
@@ -126,7 +126,7 @@ export default function StatsScreen() {
             {/* Accept rate circle */}
             <View style={styles.rateWrap}>
               <View style={styles.rateCircle}>
-                <LinearGradient colors={['#10B981', '#059669']} style={styles.rateGradient}>
+                <LinearGradient colors={['#262626', '#000000']} style={styles.rateGradient}>
                   <Text style={styles.rateValue}>{acceptRate}%</Text>
                 </LinearGradient>
               </View>
@@ -134,7 +134,7 @@ export default function StatsScreen() {
             </View>
 
             <View style={styles.visitBars}>
-              <VisitBar label="Accepté" count={stats.acceptedVisits} color="#10B981" total={totalVisits + stats.pendingVisits} />
+              <VisitBar label="Accepté" count={stats.acceptedVisits} color="#262626" total={totalVisits + stats.pendingVisits} />
               <VisitBar label="Refusé" count={stats.refusedVisits} color="#EF4444" total={totalVisits + stats.pendingVisits} />
               <VisitBar label="Absent" count={stats.absentVisits} color="#F59E0B" total={totalVisits + stats.pendingVisits} />
               <VisitBar label="En attente" count={stats.pendingVisits} color="#94A3B8" total={totalVisits + stats.pendingVisits} />
@@ -179,14 +179,14 @@ function VisitBar({ label, count, color, total }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: '#EEECE5' },
   loadingWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   loadingText: { color: '#64748B', fontSize: 14 },
 
   // Header
   header: { overflow: 'hidden' },
   headerGradient: { paddingTop: 20, paddingBottom: 24, paddingHorizontal: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerTitle: { fontSize: 24, fontWeight: '700', color: '#F8FAFC' },
+  headerTitle: { fontSize: 24, fontWeight: '700', color: '#F7F5EF' },
   headerSub: { fontSize: 13, color: '#94A3B8', marginTop: 2, marginBottom: 20 },
 
   heroRow: {
@@ -194,27 +194,27 @@ const styles = StyleSheet.create({
     borderRadius: 18, padding: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
   heroItem: { flex: 1, alignItems: 'center' },
-  heroValue: { fontSize: 32, fontWeight: '800', color: '#F8FAFC', letterSpacing: -0.5 },
+  heroValue: { fontSize: 32, fontWeight: '800', color: '#F7F5EF', letterSpacing: -0.5 },
   heroLabel: { fontSize: 12, color: '#94A3B8', fontWeight: '500', marginTop: 4 },
   heroDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginHorizontal: 8 },
 
   // Grid
   gridSection: { paddingHorizontal: 16, marginTop: 20 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A', marginBottom: 14 },
+  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#262626', marginBottom: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   statCard: {
     width: CARD_WIDTH, backgroundColor: '#FFF', borderRadius: 18, padding: 16,
-    alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#F1F5F9',
+    alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#EFEDE6',
   },
   statIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  statValue: { fontSize: 22, fontWeight: '700', color: '#0F172A' },
+  statValue: { fontSize: 22, fontWeight: '700', color: '#262626' },
   statLabel: { fontSize: 11, color: '#94A3B8', fontWeight: '500' },
 
   // Visits
   section: { paddingHorizontal: 16, marginTop: 24 },
   visitCard: {
     backgroundColor: '#FFF', borderRadius: 20, padding: 20,
-    borderWidth: 1, borderColor: '#F1F5F9',
+    borderWidth: 1, borderColor: '#EFEDE6',
   },
   rateWrap: { alignItems: 'center', marginBottom: 24 },
   rateCircle: { width: 88, height: 88, borderRadius: 44, overflow: 'hidden', marginBottom: 8 },
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   barDot: { width: 8, height: 8, borderRadius: 4 },
   barLabel: { fontSize: 12, color: '#475569', fontWeight: '500' },
   barTrack: { flex: 1, marginHorizontal: 10 },
-  barBg: { height: 8, backgroundColor: '#F1F5F9', borderRadius: 4, overflow: 'hidden' },
+  barBg: { height: 8, backgroundColor: '#EFEDE6', borderRadius: 4, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
-  barCount: { fontSize: 14, fontWeight: '700', color: '#0F172A', width: 30, textAlign: 'right' },
+  barCount: { fontSize: 14, fontWeight: '700', color: '#262626', width: 30, textAlign: 'right' },
 });
