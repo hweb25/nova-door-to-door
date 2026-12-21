@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { Express, Request, Response, NextFunction } from "express";
 import { supabase } from "./supabase";
 import bcrypt from "bcrypt";
@@ -62,7 +63,7 @@ export function setupSimpleAuth(app: Express) {
       console.log('Login attempt for:', email);
 
       // Use Supabase Auth for authentication
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      const { data: authData, error: authError } = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } }).auth.signInWithPassword({
         email,
         password
       });
@@ -105,7 +106,7 @@ export function setupSimpleAuth(app: Express) {
   // Logout endpoint
   app.post("/api/auth/logout", async (req, res) => {
     try {
-      await supabase.auth.signOut();
+      // Sessions live in the browser; the shared server client never signs in.
     } catch (e) {
       // Ignore signout errors
     }
