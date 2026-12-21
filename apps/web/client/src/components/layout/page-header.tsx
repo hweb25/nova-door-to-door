@@ -17,7 +17,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   return (
     <div className={cn("flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6", className)}>
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-800 dark:text-gray-100">{title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-800 dark:text-[#262626]">{title}</h1>
         {subtitle && (
           <p className="text-gray-500 dark:text-gray-400 mt-1">{subtitle}</p>
         )}

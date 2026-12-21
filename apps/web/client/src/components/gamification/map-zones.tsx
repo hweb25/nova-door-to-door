@@ -322,7 +322,7 @@ export function MapZones({ collectorId }: MapZonesProps) {
             </Button>
           </div>
 
-          <div className="absolute top-4 right-4 z-[1000] bg-white dark:bg-gray-800 p-2 rounded-md shadow-md">
+          <div className="absolute top-4 right-4 z-[1000] bg-white dark:bg-white/70 p-2 rounded-md shadow-md">
             <div className="text-xs font-medium mb-1">{t('Légende')}</div>
             <div className="space-y-1">
               <div className="flex items-center gap-2"><div className="w-4 h-4 bg-[#1B7A3F] rounded-sm"></div><span className="text-xs">{t('Débloquée')}</span></div>

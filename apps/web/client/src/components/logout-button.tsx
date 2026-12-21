@@ -21,7 +21,7 @@ export function LogoutButton() {
   return (
     <button 
       onClick={handleLogout}
-      className="ml-auto text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors hover:scale-110 active:scale-95" 
+      className="ml-auto text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-700 transition-colors hover:scale-110 active:scale-95" 
       aria-label="Déconnexion"
     >
       <LogOut className="h-5 w-5" />

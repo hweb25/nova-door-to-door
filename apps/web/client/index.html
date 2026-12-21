@@ -4,17 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
     <title>Nova - Door to Door Solution</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
     <script>
       // Apply saved theme before render to prevent flash
       (function() {
-        var theme = localStorage.getItem('nova-ui-theme') || 'dark';
+        var theme = 'light';
         if (theme === 'system') {
           theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.classList.add(theme);
         if (theme === 'dark') {
-          document.documentElement.style.background = '#0B0F1A';
+          /* light only */
         }
       })();
     </script>

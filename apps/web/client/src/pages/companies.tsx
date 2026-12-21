@@ -140,7 +140,7 @@ export default function Companies() {
             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
               !selectedIndustry
                 ? 'bg-emerald-500 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                : 'bg-slate-100 dark:bg-white/70 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-[#EDEAE0]'
             }`}
           >
             Tout ({DEMO_COMPANIES.length})
@@ -156,7 +156,7 @@ export default function Companies() {
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
                   selectedIndustry === ind.key
                     ? 'text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    : 'bg-slate-100 dark:bg-white/70 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-[#EDEAE0]'
                 }`}
                 style={selectedIndustry === ind.key ? { backgroundColor: ind.color } : {}}
               >
@@ -227,15 +227,15 @@ export default function Companies() {
 
                       {/* Stats */}
                       <div className="grid grid-cols-3 gap-3 mb-4">
-                        <div className="text-center p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                        <div className="text-center p-2 rounded-lg bg-slate-50 dark:bg-white/70">
                           <p className="text-lg font-bold text-slate-900 dark:text-white">{company.agents_count}</p>
                           <p className="text-[10px] text-slate-500">Agents</p>
                         </div>
-                        <div className="text-center p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                        <div className="text-center p-2 rounded-lg bg-slate-50 dark:bg-white/70">
                           <p className="text-lg font-bold text-slate-900 dark:text-white">{company.addresses_count}</p>
                           <p className="text-[10px] text-slate-500">Adresses</p>
                         </div>
-                        <div className="text-center p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                        <div className="text-center p-2 rounded-lg bg-slate-50 dark:bg-white/70">
                           <p className="text-lg font-bold" style={{ color: company.color }}>{company.conversion_rate}%</p>
                           <p className="text-[10px] text-slate-500">Conversion</p>
                         </div>
@@ -245,7 +245,7 @@ export default function Companies() {
                       <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
                         <div className="flex items-center gap-1.5">
                           <DollarSign className="w-3.5 h-3.5 text-slate-400" />
-                          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                          <span className="text-sm font-semibold text-slate-700 dark:text-[#6E6E6E]">
                             {company.revenue > 0 ? `$${(company.revenue).toLocaleString()}` : 'N/A'}
                           </span>
                         </div>
@@ -279,7 +279,7 @@ export default function Companies() {
               onClick={() => setShowCreateModal(true)}
             >
               <CardContent className="flex flex-col items-center justify-center p-6 text-center">
-                <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-3 group-hover:bg-emerald-500/10 transition-colors">
+                <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-white/70 flex items-center justify-center mb-3 group-hover:bg-emerald-500/10 transition-colors">
                   <Plus className="w-6 h-6 text-slate-400 group-hover:text-emerald-500 transition-colors" />
                 </div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400 group-hover:text-emerald-500 transition-colors">Ajouter une entreprise</p>
@@ -303,7 +303,7 @@ export default function Companies() {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto"
+                className="bg-white dark:bg-white/80 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto"
                 onClick={e => e.stopPropagation()}
               >
                 <div className="p-6 border-b border-slate-100 dark:border-slate-800">
@@ -313,12 +313,12 @@ export default function Companies() {
 
                 <div className="p-6 space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">Nom de l'entreprise</label>
+                    <label className="text-sm font-medium text-slate-700 dark:text-[#6E6E6E] mb-2 block">Nom de l'entreprise</label>
                     <Input placeholder="Ex: SolarMax Québec" />
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3 block">Industrie</label>
+                    <label className="text-sm font-medium text-slate-700 dark:text-[#6E6E6E] mb-3 block">Industrie</label>
                     <div className="grid grid-cols-3 gap-2">
                       {INDUSTRIES.map(ind => {
                         const IndIcon = ind.icon;
@@ -334,7 +334,7 @@ export default function Companies() {
                               <IndIcon className="w-5 h-5" style={{ color: ind.color }} />
                             </div>
                             <div>
-                              <p className="text-xs font-medium text-slate-700 dark:text-slate-300">{ind.label}</p>
+                              <p className="text-xs font-medium text-slate-700 dark:text-[#6E6E6E]">{ind.label}</p>
                               <p className="text-[10px] text-slate-400 mt-0.5 leading-tight">{ind.desc}</p>
                             </div>
                           </button>

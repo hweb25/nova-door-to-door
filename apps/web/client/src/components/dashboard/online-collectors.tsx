@@ -83,7 +83,7 @@ const OnlineCollectors: React.FC = () => {
         <CardContent>
           <div className="space-y-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800 animate-pulse">
+              <div key={i} className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-white/70 animate-pulse">
                 <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700" />
                 <div className="flex-1 space-y-1">
                   <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-24" />
@@ -100,9 +100,9 @@ const OnlineCollectors: React.FC = () => {
   return (
     <Card className="glass-card border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md transition-all duration-300">
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-100">
+        <CardTitle className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-[#262626]">
           <div className="bg-green-100 dark:bg-green-900/30 p-1.5 rounded-full">
-            <Users className="h-4 w-4 text-green-600 dark:text-green-400" />
+            <Users className="h-4 w-4 text-green-600 dark:text-green-700" />
           </div>
           Collecteurs en Ligne
           <Badge variant="outline" className="ml-auto text-xs">
@@ -124,7 +124,7 @@ const OnlineCollectors: React.FC = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="flex items-center gap-3 p-2.5 rounded-lg bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 hover:bg-white/80 dark:hover:bg-gray-800/80 transition-all duration-200"
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-white/50 dark:bg-white/70 border border-gray-100 dark:border-gray-700 hover:bg-white/80 dark:hover:bg-white/70 transition-all duration-200"
               >
                 <div className="relative">
                   <Avatar className="w-8 h-8">
@@ -142,7 +142,7 @@ const OnlineCollectors: React.FC = () => {
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-100 truncate">
+                    <p className="text-sm font-medium text-gray-800 dark:text-[#262626] truncate">
                       {collector.name || `Collecteur ${collector.collector_id}`}
                     </p>
                     <Badge 

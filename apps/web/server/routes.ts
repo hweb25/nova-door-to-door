@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { z } from "zod";
 import { WebSocketServer, WebSocket } from "ws";
 import { setupSimpleAuth } from "./simple-auth";
+import { registerOverviewRoute } from "./overview";
 import { supabase } from "./supabase";
 import { storage } from "./storage-supabase-direct";
 import * as fs from "fs";
@@ -508,6 +509,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Setup authentication AFTER public endpoints
   setupSimpleAuth(app);
+  registerOverviewRoute(app);
 
   // Dashboard stats endpoint - Supabase only
   app.get("/api/dashboard/summary", async (req, res) => {

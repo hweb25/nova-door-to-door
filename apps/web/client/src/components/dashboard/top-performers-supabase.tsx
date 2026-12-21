@@ -164,7 +164,7 @@ const TopPerformerCard: React.FC<TopPerformerCardProps> = ({ performer, rank, ty
       case 3:
         return "bg-gradient-to-r from-amber-400 to-amber-600 text-white";
       default:
-        return "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300";
+        return "bg-gray-100 text-gray-600 dark:bg-white/70 dark:text-[#6E6E6E]";
     }
   };
 

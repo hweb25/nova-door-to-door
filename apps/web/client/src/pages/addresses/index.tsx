@@ -13,7 +13,7 @@ const AddressesPage: React.FC = () => {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-800 dark:text-gray-100">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-800 dark:text-[#262626]">
             {t('addresses.title', 'Address Management')}
           </h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">

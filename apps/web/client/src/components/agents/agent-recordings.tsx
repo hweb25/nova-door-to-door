@@ -180,7 +180,7 @@ export default function AgentRecordings({ agentId }: AgentRecordingsProps) {
                 <h3 className="font-medium text-lg mb-2">Détails de l'enregistrement</h3>
                 
                 {/* Lecteur audio */}
-                <div className="mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-md">
+                <div className="mb-4 p-3 bg-gray-50 dark:bg-white/70 rounded-md">
                   <h4 className="font-medium mb-2">Enregistrement audio</h4>
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between text-sm text-muted-foreground">

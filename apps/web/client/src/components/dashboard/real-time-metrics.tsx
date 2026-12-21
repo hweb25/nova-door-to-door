@@ -156,7 +156,7 @@ const RealTimeMetrics: React.FC = () => {
     if (delta === 'neutral') return null;
     
     const isUp = delta === 'increase';
-    const color = isUp ? 'text-green-500 dark:text-green-400' : 'text-red-500 dark:text-red-400';
+    const color = isUp ? 'text-green-500 dark:text-green-700' : 'text-red-500 dark:text-red-700';
     
     return (
       <div className={`flex items-center ml-2 text-xs ${color}`}>
@@ -174,7 +174,7 @@ const RealTimeMetrics: React.FC = () => {
             <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-400/20 to-blue-600/10 flex items-center justify-center mr-3">
               <Activity className="h-5 w-5 text-blue-500" />
             </div>
-            <h2 className="text-lg font-semibold text-blue-600 dark:text-blue-400">
+            <h2 className="text-lg font-semibold text-blue-600 dark:text-blue-700">
               Statistiques en Temps Réel
             </h2>
           </div>
@@ -203,12 +203,12 @@ const RealTimeMetrics: React.FC = () => {
       <CardContent className="p-4">
         <div className="mb-3 flex items-center">
           {isConnected ? (
-            <Badge className="bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800/50">
+            <Badge className="bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-700 dark:border-green-800/50">
               <span className="h-2 w-2 bg-green-500 rounded-full mr-1.5 animate-pulse"></span>
               {t("dashboard.monitoringCampaignsInRealTime")}
             </Badge>
           ) : (
-            <Badge variant="outline" className="bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400">
+            <Badge variant="outline" className="bg-gray-100 text-gray-700 dark:bg-white/70 dark:text-gray-400">
               {t("dashboard.disconnected")}
             </Badge>
           )}
@@ -216,10 +216,10 @@ const RealTimeMetrics: React.FC = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Doors Visited */}
-          <Card className="overflow-hidden shadow-sm hover:shadow transition-all duration-200 border-none bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
+          <Card className="overflow-hidden shadow-sm hover:shadow transition-all duration-200 border-none bg-white/70 dark:bg-white/70 backdrop-blur-sm">
             <CardContent className="p-3">
               <div className="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1 flex items-center">
-                <Home className="h-3.5 w-3.5 mr-1.5 text-blue-500 dark:text-blue-400" />
+                <Home className="h-3.5 w-3.5 mr-1.5 text-blue-500 dark:text-blue-700" />
                 {t("dashboard.doorsVisited")}
               </div>
               <div className="flex items-center mb-1">
@@ -244,10 +244,10 @@ const RealTimeMetrics: React.FC = () => {
           </Card>
           
           {/* Donations Collected */}
-          <Card className="overflow-hidden shadow-sm hover:shadow transition-all duration-200 border-none bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
+          <Card className="overflow-hidden shadow-sm hover:shadow transition-all duration-200 border-none bg-white/70 dark:bg-white/70 backdrop-blur-sm">
             <CardContent className="p-3">
               <div className="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1 flex items-center">
-                <HandCoins className="h-3.5 w-3.5 mr-1.5 text-purple-500 dark:text-purple-400" />
+                <HandCoins className="h-3.5 w-3.5 mr-1.5 text-purple-500 dark:text-purple-700" />
                 {t("dashboard.donationsCollected")}
               </div>
               <div className="flex items-center mb-1">
@@ -272,10 +272,10 @@ const RealTimeMetrics: React.FC = () => {
           </Card>
           
           {/* Total Amount */}
-          <Card className="overflow-hidden shadow-sm hover:shadow transition-all duration-200 border-none bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
+          <Card className="overflow-hidden shadow-sm hover:shadow transition-all duration-200 border-none bg-white/70 dark:bg-white/70 backdrop-blur-sm">
             <CardContent className="p-3">
               <div className="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1 flex items-center">
-                <DollarSign className="h-3.5 w-3.5 mr-1.5 text-emerald-500 dark:text-emerald-400" />
+                <DollarSign className="h-3.5 w-3.5 mr-1.5 text-emerald-500 dark:text-emerald-700" />
                 {t("dashboard.totalAmount")}
               </div>
               <div className="flex items-center mb-1">
@@ -300,10 +300,10 @@ const RealTimeMetrics: React.FC = () => {
           </Card>
           
           {/* Refusal Rate */}
-          <Card className="overflow-hidden shadow-sm hover:shadow transition-all duration-200 border-none bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
+          <Card className="overflow-hidden shadow-sm hover:shadow transition-all duration-200 border-none bg-white/70 dark:bg-white/70 backdrop-blur-sm">
             <CardContent className="p-3">
               <div className="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1 flex items-center">
-                <ThumbsDown className="h-3.5 w-3.5 mr-1.5 text-teal-500 dark:text-teal-400" />
+                <ThumbsDown className="h-3.5 w-3.5 mr-1.5 text-teal-500 dark:text-teal-700" />
                 {t("dashboard.refusalRate")}
               </div>
               <div className="flex items-center mb-1">

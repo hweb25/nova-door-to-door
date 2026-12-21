@@ -116,7 +116,7 @@ export default function TrainingManagementPage() {
         <div className="flex items-center gap-3">
           <GraduationCap className="h-8 w-8 text-primary" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-[#262626]">
               Gestion de la formation
             </h1>
             <p className="text-gray-600 dark:text-gray-400">

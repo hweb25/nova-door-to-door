@@ -238,7 +238,7 @@ export default function InterviewManagementPage() {
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                   {/* Informations du candidat */}
                   <div className="space-y-4">
-                    <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300">Informations du candidat</h4>
+                    <h4 className="font-medium text-sm text-gray-700 dark:text-[#6E6E6E]">Informations du candidat</h4>
                     <div className="grid grid-cols-1 gap-4">
                       <FormField
                         control={form.control}
@@ -286,7 +286,7 @@ export default function InterviewManagementPage() {
 
                   {/* Informations de l'entretien */}
                   <div className="space-y-4">
-                    <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300">Détails de l'entretien</h4>
+                    <h4 className="font-medium text-sm text-gray-700 dark:text-[#6E6E6E]">Détails de l'entretien</h4>
                     <FormField
                       control={form.control}
                       name="interviewerId"

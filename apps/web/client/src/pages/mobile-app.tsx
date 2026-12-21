@@ -26,7 +26,7 @@ export default function MobileAppPage() {
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Application Mobile AZIRM
           </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+          <p className="text-lg text-gray-600 dark:text-[#6E6E6E] max-w-2xl mx-auto">
             Téléchargez l'application mobile AZIRM pour les collecteurs de terrain. 
             Gérez vos donations, suivez vos performances et synchronisez vos données en temps réel.
           </p>
@@ -88,7 +88,7 @@ export default function MobileAppPage() {
                     href={apkUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 inline-flex items-center gap-1"
+                    className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-700 dark:hover:text-blue-700 inline-flex items-center gap-1"
                   >
                     Ouvrir dans le navigateur
                     <ExternalLink className="h-3 w-3" />
@@ -96,9 +96,9 @@ export default function MobileAppPage() {
                 </div>
               </div>
 
-              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+              <div className="bg-gray-50 dark:bg-white/70 rounded-lg p-4">
                 <h4 className="font-medium text-sm mb-2">Informations de l'application</h4>
-                <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                <div className="space-y-2 text-sm text-gray-600 dark:text-[#6E6E6E]">
                   <div className="flex justify-between">
                     <span>Version:</span>
                     <span>1.0.5</span>
@@ -130,7 +130,7 @@ export default function MobileAppPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <h3 className="font-semibold mb-2">Android</h3>
-                  <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-gray-300">
+                  <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-[#6E6E6E]">
                     <li>Téléchargez le fichier APK en utilisant le QR code ou le lien direct</li>
                     <li>Activez "Sources inconnues" dans Paramètres &gt; Sécurité</li>
                     <li>Ouvrez le fichier APK téléchargé</li>
@@ -141,7 +141,7 @@ export default function MobileAppPage() {
                 
                 <div>
                   <h3 className="font-semibold mb-2">iOS (à venir)</h3>
-                  <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-gray-300">
+                  <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-[#6E6E6E]">
                     <li>L'application sera bientôt disponible sur l'App Store</li>
                     <li>Recherchez "AZIRM" dans l'App Store</li>
                     <li>Appuyez sur "Obtenir" pour télécharger</li>
@@ -176,30 +176,30 @@ export default function MobileAppPage() {
               <div className="grid md:grid-cols-3 gap-4">
                 <div className="text-center p-4">
                   <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mx-auto mb-3">
-                    <Smartphone className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                    <Smartphone className="h-6 w-6 text-blue-600 dark:text-blue-700" />
                   </div>
                   <h4 className="font-medium mb-2">Gestion des donations</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                  <p className="text-sm text-gray-600 dark:text-[#6E6E6E]">
                     Enregistrez et suivez toutes vos donations en temps réel
                   </p>
                 </div>
                 
                 <div className="text-center p-4">
                   <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mx-auto mb-3">
-                    <QrCode className="h-6 w-6 text-green-600 dark:text-green-400" />
+                    <QrCode className="h-6 w-6 text-green-600 dark:text-green-700" />
                   </div>
                   <h4 className="font-medium mb-2">Localisation GPS</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                  <p className="text-sm text-gray-600 dark:text-[#6E6E6E]">
                     Suivi de votre position et navigation optimisée
                   </p>
                 </div>
                 
                 <div className="text-center p-4">
                   <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mx-auto mb-3">
-                    <Download className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                    <Download className="h-6 w-6 text-purple-600 dark:text-purple-700" />
                   </div>
                   <h4 className="font-medium mb-2">Synchronisation</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                  <p className="text-sm text-gray-600 dark:text-[#6E6E6E]">
                     Synchronisation automatique avec le système central
                   </p>
                 </div>

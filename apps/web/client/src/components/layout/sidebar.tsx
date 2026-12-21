@@ -249,7 +249,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
         {/* Expand button */}
         <button
           onClick={toggleSidebar}
-          className="mx-auto mt-2 mb-1 p-1.5 rounded-lg text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-all duration-300"
+          className="mx-auto mt-2 mb-1 p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-500/10 transition-all duration-300"
         >
           <PanelLeft className="w-4 h-4" />
         </button>
@@ -265,7 +265,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
                     className={`relative flex items-center justify-center p-2.5 rounded-xl transition-all duration-300 ${
                       isActive(item.href)
                         ? "text-white"
-                        : "text-slate-500 hover:text-emerald-400 hover:bg-white/[0.03]"
+                        : "text-slate-500 hover:text-emerald-700 hover:bg-white/[0.03]"
                     }`}
                     style={isActive(item.href) ? {
                       background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
@@ -282,7 +282,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
                     )}
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={8} className="bg-[#1A1F2E] border-white/10 text-slate-200">
+                <TooltipContent side="right" sideOffset={8} className="bg-white/70 border-white/10 text-[#262626]">
                   <p className="text-xs font-medium">{item.label}</p>
                 </TooltipContent>
               </Tooltip>
@@ -299,7 +299,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
                 alt=""
                 className="h-8 w-8 rounded-full object-cover ring-2 ring-emerald-500/20 group-hover:ring-emerald-500/50 transition-all duration-300"
               />
-              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-[#080C15]"
+              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-[#E3DFD3]"
                 style={{ boxShadow: '0 0 6px rgba(16, 185, 129, 0.6)' }}
               ></span>
             </div>
@@ -337,7 +337,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
         </Link>
         <button
           onClick={toggleSidebar}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-all duration-300 hidden md:flex"
+          className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-500/10 transition-all duration-300 hidden md:flex"
         >
           <PanelLeftClose className="w-4 h-4" />
         </button>
@@ -356,10 +356,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
             <span className="font-bold text-sm" style={{ color: selectedCompany.color }}>{selectedCompany.initials}</span>
           </div>
           <div className="flex-1 min-w-0 text-left">
-            <p className="text-xs font-semibold text-slate-200 truncate">{selectedCompany.name}</p>
+            <p className="text-xs font-semibold text-[#262626] truncate">{selectedCompany.name}</p>
             <p className="text-[10px] text-slate-500">{currentIndustry?.label || 'Organisation'}</p>
           </div>
-          <ChevronDown className={`w-3 h-3 text-slate-500 group-hover:text-slate-300 shrink-0 transition-transform duration-300 ${showCompanySwitcher ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-3 h-3 text-slate-500 group-hover:text-[#6E6E6E] shrink-0 transition-transform duration-300 ${showCompanySwitcher ? 'rotate-180' : ''}`} />
         </button>
 
         {/* Dropdown */}
@@ -398,11 +398,11 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
                       <IndIcon className="w-3.5 h-3.5" style={{ color: company.color }} />
                     </div>
                     <div className="flex-1 min-w-0 text-left">
-                      <p className="text-xs font-medium text-slate-200 truncate">{company.name}</p>
+                      <p className="text-xs font-medium text-[#262626] truncate">{company.name}</p>
                       <p className="text-[10px] text-slate-500">{ind?.label} · {company.agents_count} agents</p>
                     </div>
                     {selectedCompany.id === company.id && (
-                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                     )}
                   </button>
                 );
@@ -412,7 +412,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
               <Link
                 href="/companies"
                 onClick={() => setShowCompanySwitcher(false)}
-                className="flex items-center gap-2 px-2 py-2 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-white/[0.03] transition-all duration-200"
+                className="flex items-center gap-2 px-2 py-2 rounded-xl text-slate-400 hover:text-emerald-700 hover:bg-white/[0.03] transition-all duration-200"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span className="text-xs">Gérer les entreprises</span>
@@ -450,7 +450,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
                       className={`relative flex items-center gap-2.5 px-3 py-2 text-[13px] rounded-xl transition-all duration-300 group ${
                         isActive(item.href)
                           ? "text-white font-medium"
-                          : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.03]"
+                          : "text-slate-400 hover:text-[#262626] hover:bg-white/[0.03]"
                       }`}
                       style={isActive(item.href) ? {
                         background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%)',
@@ -465,15 +465,15 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
                           }}
                         />
                       )}
-                      <span className={`transition-all duration-300 ${isActive(item.href) ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"}`}>
+                      <span className={`transition-all duration-300 ${isActive(item.href) ? "text-emerald-700" : "text-slate-500 group-hover:text-[#6E6E6E]"}`}>
                         {item.icon}
                       </span>
                       <span className="truncate">{item.label}</span>
                       {item.badge && item.badge > 0 && (
                         <span className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center ${
                           isActive(item.href)
-                            ? "bg-emerald-500/20 text-emerald-300"
-                            : "bg-red-500/15 text-red-400"
+                            ? "bg-emerald-500/20 text-emerald-700"
+                            : "bg-red-500/15 text-red-700"
                         }`}
                           style={!isActive(item.href) ? { boxShadow: '0 0 8px rgba(239, 68, 68, 0.2)' } : {}}
                         >
@@ -498,14 +498,14 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar, user }) => {
               alt=""
               className="h-9 w-9 rounded-full object-cover ring-2 ring-emerald-500/20"
             />
-            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-[#080C15]"
+            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-[#E3DFD3]"
               style={{ boxShadow: '0 0 6px rgba(16, 185, 129, 0.6)' }}
             ></span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-slate-200 truncate">{user.name}</p>
+            <p className="text-xs font-semibold text-[#262626] truncate">{user.name}</p>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md text-emerald-400"
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md text-emerald-700"
                 style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.15)' }}
               >
                 {user.role}

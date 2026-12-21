@@ -267,7 +267,7 @@ export function UserPresence({
               displayUsers.map(user => (
                 <div 
                   key={user.id} 
-                  className="flex items-center justify-between rounded-md bg-gray-50 dark:bg-gray-800 p-2"
+                  className="flex items-center justify-between rounded-md bg-gray-50 dark:bg-white/70 p-2"
                 >
                   <div className="flex items-center space-x-3">
                     <div className="relative">

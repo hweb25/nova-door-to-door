@@ -273,12 +273,12 @@ const PostalCodeSearch: React.FC = () => {
                     <TooltipTrigger asChild>
                       <div className="flex items-center">
                         {dataSource === 'canada_post_api' ? (
-                          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800 flex items-center gap-1">
+                          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-700 dark:border-green-800 flex items-center gap-1">
                             <Check className="h-3 w-3" />
                             Canada Post API
                           </Badge>
                         ) : dataSource === 'fallback_data' ? (
-                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800 flex items-center gap-1">
+                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-700 dark:border-amber-800 flex items-center gap-1">
                             <Info className="h-3 w-3" />
                             Fallback Data
                           </Badge>
@@ -350,7 +350,7 @@ const PostalCodeSearch: React.FC = () => {
 
         {importComplete && (
           <Alert variant="default" className="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900">
-            <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
+            <Check className="h-5 w-5 text-green-600 dark:text-green-700" />
             <AlertTitle>Import successful</AlertTitle>
             <AlertDescription>
               Successfully imported {addresses.length} addresses. You can now view and manage them in the address manager.

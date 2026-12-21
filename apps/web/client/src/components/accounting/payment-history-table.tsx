@@ -48,7 +48,7 @@ const paymentMethodsConfig = {
   transfer: { label: "Bank Transfer", color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300" },
   square: { label: "Square", color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300" },
   check: { label: "Check", color: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300" },
-  other: { label: "Other", color: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300" }
+  other: { label: "Other", color: "bg-gray-100 text-gray-800 dark:bg-white/70 dark:text-[#6E6E6E]" }
 };
 
 const PaymentHistoryTable: React.FC<PaymentHistoryTableProps> = ({ 

@@ -355,7 +355,7 @@ export function MobileCompanionSimulator() {
             
             <div className="bg-gray-50 rounded-lg p-3">
               <h3 className="font-medium text-sm mb-2">Activity Log</h3>
-              <div className="bg-black text-green-400 font-mono text-[10px] p-2 rounded h-32 overflow-y-auto">
+              <div className="bg-black text-green-700 font-mono text-[10px] p-2 rounded h-32 overflow-y-auto">
                 {logMessages.map((msg, i) => (
                   <div key={i}>
                     [{new Date().toLocaleTimeString()}] {msg}

@@ -95,7 +95,7 @@ const WalletManagement: React.FC = () => {
         </CardHeader>
         <CardContent>
           {/* Barre de recherche et tri - Version visible améliorée */}
-          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg mb-6">
+          <div className="bg-gray-50 dark:bg-white/70 p-4 rounded-lg mb-6">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />

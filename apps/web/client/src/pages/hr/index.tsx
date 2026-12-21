@@ -74,10 +74,10 @@ export default function HRDashboard() {
   const pipeline = hrData?.pipeline || DEMO_PIPELINE;
 
   const statCards = [
-    { label: 'Total Agents', value: stats.totalAgents, icon: Users, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-    { label: 'Candidats actifs', value: stats.activeCandidates, icon: UserPlus, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-    { label: 'Formation en cours', value: stats.trainingInProgress, icon: GraduationCap, color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
-    { label: 'Postes ouverts', value: stats.openPositions, icon: Briefcase, color: 'text-amber-400', bg: 'bg-amber-500/10' },
+    { label: 'Total Agents', value: stats.totalAgents, icon: Users, color: 'text-emerald-700', bg: 'bg-emerald-500/10' },
+    { label: 'Candidats actifs', value: stats.activeCandidates, icon: UserPlus, color: 'text-blue-700', bg: 'bg-blue-500/10' },
+    { label: 'Formation en cours', value: stats.trainingInProgress, icon: GraduationCap, color: 'text-indigo-700', bg: 'bg-indigo-500/10' },
+    { label: 'Postes ouverts', value: stats.openPositions, icon: Briefcase, color: 'text-amber-700', bg: 'bg-amber-500/10' },
   ];
 
   return (
@@ -104,7 +104,7 @@ export default function HRDashboard() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {statCards.map((stat) => (
-            <Card key={stat.label} className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card key={stat.label} className="border-[#E3DFD3] bg-white/70">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -123,7 +123,7 @@ export default function HRDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Recent Hires */}
           <div className="lg:col-span-2">
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-[#E3DFD3] bg-white/70">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-lg">Embauches récentes</CardTitle>
@@ -138,7 +138,7 @@ export default function HRDashboard() {
               <CardContent>
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-[#1E293B]">
+                    <TableRow className="border-[#E3DFD3]">
                       <TableHead>Nom</TableHead>
                       <TableHead>Poste</TableHead>
                       <TableHead>Département</TableHead>
@@ -148,10 +148,10 @@ export default function HRDashboard() {
                   </TableHeader>
                   <TableBody>
                     {recentHires.map((hire: any) => (
-                      <TableRow key={hire.id} className="border-[#1E293B]">
+                      <TableRow key={hire.id} className="border-[#E3DFD3]">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">
+                            <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-700 text-xs font-bold">
                               {hire.name.split(' ').map((n: string) => n[0]).join('')}
                             </div>
                             {hire.name}
@@ -162,9 +162,9 @@ export default function HRDashboard() {
                         <TableCell className="text-muted-foreground">{hire.hireDate}</TableCell>
                         <TableCell>
                           <Badge variant={hire.status === 'Actif' ? 'default' : 'secondary'} className={
-                            hire.status === 'Actif' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
-                            hire.status === 'Formation' ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30' :
-                            'bg-amber-500/20 text-amber-400 border-amber-500/30'
+                            hire.status === 'Actif' ? 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30' :
+                            hire.status === 'Formation' ? 'bg-indigo-500/20 text-indigo-700 border-indigo-500/30' :
+                            'bg-amber-500/20 text-amber-700 border-amber-500/30'
                           }>
                             {hire.status}
                           </Badge>
@@ -179,7 +179,7 @@ export default function HRDashboard() {
 
           {/* Pipeline Summary */}
           <div>
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-[#E3DFD3] bg-white/70">
               <CardHeader>
                 <CardTitle className="text-lg">Pipeline recrutement</CardTitle>
                 <CardDescription>Résumé par étape</CardDescription>
@@ -191,15 +191,15 @@ export default function HRDashboard() {
                       <div className={`w-3 h-3 rounded-full ${stage.color}`} />
                       <span className="text-sm">{stage.stage}</span>
                     </div>
-                    <Badge variant="outline" className="border-[#334155]">
+                    <Badge variant="outline" className="border-[#E3DFD3]">
                       {stage.count}
                     </Badge>
                   </div>
                 ))}
-                <div className="pt-3 border-t border-[#1E293B]">
+                <div className="pt-3 border-t border-[#E3DFD3]">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Taux de conversion</span>
-                    <span className="font-semibold text-emerald-400">
+                    <span className="font-semibold text-emerald-700">
                       {pipeline.length > 0 ? Math.round((pipeline.find((s: any) => s.stage === 'Embauché')?.count || 0) / Math.max(pipeline.reduce((a: number, b: any) => a + b.count, 0), 1) * 100) : 0}%
                     </span>
                   </div>
@@ -215,17 +215,17 @@ export default function HRDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {QUICK_LINKS.map((link) => (
               <Link key={link.href} href={link.href}>
-                <Card className="border-[#1E293B] bg-[#0F172A]/50 hover:bg-[#1E293B]/50 transition-colors cursor-pointer group">
+                <Card className="border-[#E3DFD3] bg-white/70 hover:bg-[#FBEFB8]/50 transition-colors cursor-pointer group">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
                       <div className="p-2 rounded-lg bg-emerald-500/10">
-                        <link.icon className="h-5 w-5 text-emerald-400" />
+                        <link.icon className="h-5 w-5 text-emerald-700" />
                       </div>
                       <div className="flex-1">
                         <p className="font-medium text-sm">{link.label}</p>
                         <p className="text-xs text-muted-foreground">{link.description}</p>
                       </div>
-                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-emerald-700 transition-colors" />
                     </div>
                   </CardContent>
                 </Card>

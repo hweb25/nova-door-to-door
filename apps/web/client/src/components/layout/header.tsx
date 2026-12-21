@@ -82,7 +82,7 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, user }) => {
         <div className="flex items-center justify-between px-4 h-14">
           <div className="flex items-center">
             <button id="mobile-menu-button" className="mr-3 p-1.5 rounded-xl hover:bg-white/[0.05] transition-all duration-300" onClick={toggleSidebar}>
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
@@ -100,14 +100,14 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, user }) => {
               <DropdownMenuTrigger className="p-2 rounded-xl hover:bg-white/[0.05] transition-all duration-300">
                 <Globe className="h-4 w-4 text-slate-400" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-[#1A1F2E] border-white/10">
-                <DropdownMenuItem onClick={() => changeLanguage('en')} className="text-slate-200 hover:bg-white/[0.05]">
+              <DropdownMenuContent align="end" className="bg-white/70 border-white/10">
+                <DropdownMenuItem onClick={() => changeLanguage('en')} className="text-[#262626] hover:bg-white/[0.05]">
                   {t("settings.english")}
-                  {i18n.language === 'en' && <span className="ml-2 text-emerald-400">&#10003;</span>}
+                  {i18n.language === 'en' && <span className="ml-2 text-emerald-700">&#10003;</span>}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => changeLanguage('fr')} className="text-slate-200 hover:bg-white/[0.05]">
+                <DropdownMenuItem onClick={() => changeLanguage('fr')} className="text-[#262626] hover:bg-white/[0.05]">
                   {t("settings.french")}
-                  {i18n.language === 'fr' && <span className="ml-2 text-emerald-400">&#10003;</span>}
+                  {i18n.language === 'fr' && <span className="ml-2 text-emerald-700">&#10003;</span>}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -128,7 +128,7 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, user }) => {
             </div>
             <input
               type="search"
-              className="w-full py-2.5 pl-10 pr-4 rounded-xl text-sm text-slate-200 placeholder-slate-500 outline-none transition-all duration-300"
+              className="w-full py-2.5 pl-10 pr-4 rounded-xl text-sm text-[#262626] placeholder-slate-500 outline-none transition-all duration-300"
               placeholder={t("common.search")}
               style={{
                 background: 'rgba(255,255,255,0.04)',
@@ -162,7 +162,7 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, user }) => {
             {breadcrumbs.map((crumb, i) => (
               <React.Fragment key={i}>
                 <ChevronRight className="h-3 w-3 text-slate-600" />
-                <span className={i === breadcrumbs.length - 1 ? "text-slate-200 font-medium" : "text-slate-400"}>
+                <span className={i === breadcrumbs.length - 1 ? "text-[#262626] font-medium" : "text-slate-400"}>
                   {crumb.label}
                 </span>
               </React.Fragment>
@@ -178,7 +178,7 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, user }) => {
             </div>
             <input
               type="search"
-              className="w-full py-2 pl-10 pr-4 rounded-xl text-sm text-slate-200 placeholder-slate-500 outline-none transition-all duration-300"
+              className="w-full py-2 pl-10 pr-4 rounded-xl text-sm text-[#262626] placeholder-slate-500 outline-none transition-all duration-300"
               placeholder={t("common.search")}
               style={{
                 background: 'rgba(255,255,255,0.04)',
@@ -197,17 +197,17 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, user }) => {
 
           {/* Language Selector */}
           <DropdownMenu>
-            <DropdownMenuTrigger className="p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/[0.05] transition-all duration-300">
+            <DropdownMenuTrigger className="p-2 rounded-xl text-slate-400 hover:text-[#262626] hover:bg-white/[0.05] transition-all duration-300">
               <Globe className="h-4 w-4" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-[#1A1F2E] border-white/10">
-              <DropdownMenuItem onClick={() => changeLanguage('en')} className="text-slate-200 hover:bg-white/[0.05]">
+            <DropdownMenuContent align="end" className="bg-white/70 border-white/10">
+              <DropdownMenuItem onClick={() => changeLanguage('en')} className="text-[#262626] hover:bg-white/[0.05]">
                 {t("settings.english")}
-                {i18n.language === 'en' && <span className="ml-2 text-emerald-400">&#10003;</span>}
+                {i18n.language === 'en' && <span className="ml-2 text-emerald-700">&#10003;</span>}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => changeLanguage('fr')} className="text-slate-200 hover:bg-white/[0.05]">
+              <DropdownMenuItem onClick={() => changeLanguage('fr')} className="text-[#262626] hover:bg-white/[0.05]">
                 {t("settings.french")}
-                {i18n.language === 'fr' && <span className="ml-2 text-emerald-400">&#10003;</span>}
+                {i18n.language === 'fr' && <span className="ml-2 text-emerald-700">&#10003;</span>}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -222,12 +222,12 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, user }) => {
                 <a
                   href="/downloads/download-instructions.html"
                   target="_blank"
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/[0.05] transition-all duration-300"
+                  className="p-2 rounded-xl text-slate-400 hover:text-[#262626] hover:bg-white/[0.05] transition-all duration-300"
                 >
                   <Smartphone className="h-4 w-4" />
                 </a>
               </TooltipTrigger>
-              <TooltipContent className="bg-[#1A1F2E] border-white/10 text-slate-200">
+              <TooltipContent className="bg-white/70 border-white/10 text-[#262626]">
                 <p>{t("common.downloadCollectorApp")}</p>
               </TooltipContent>
             </Tooltip>

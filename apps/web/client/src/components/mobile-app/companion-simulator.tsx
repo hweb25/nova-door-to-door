@@ -39,7 +39,7 @@ export function MobileCompanionSimulator() {
   return (
     <div className="mx-auto max-w-sm">
       {/* Outer phone frame */}
-      <div className="bg-gray-800 p-4 rounded-[3rem] shadow-2xl">
+      <div className="bg-white/70 p-4 rounded-[3rem] shadow-2xl">
         {/* Phone status bar */}
         <div className="bg-black text-white rounded-t-2xl flex justify-between items-center px-6 py-2 text-xs">
           <span>9:41</span>

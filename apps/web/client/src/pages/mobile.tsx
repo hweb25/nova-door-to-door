@@ -24,7 +24,7 @@ export default function MobilePage() {
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
           Application Mobile AZIRM
         </h1>
-        <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+        <p className="text-lg text-gray-600 dark:text-[#6E6E6E] max-w-2xl mx-auto">
           Téléchargez l'application mobile AZIRM pour les collecteurs de terrain. 
           Gérez vos donations, suivez vos performances et synchronisez vos données en temps réel.
         </p>
@@ -114,7 +114,7 @@ export default function MobilePage() {
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <h3 className="font-semibold text-lg">Pour les Collecteurs</h3>
-              <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+              <ul className="space-y-2 text-sm text-gray-600 dark:text-[#6E6E6E]">
                 <li>• Enregistrement des donations en temps réel</li>
                 <li>• Suivi GPS et géolocalisation</li>
                 <li>• Gestion du portefeuille personnel</li>
@@ -126,7 +126,7 @@ export default function MobilePage() {
             
             <div className="space-y-4">
               <h3 className="font-semibold text-lg">Synchronisation</h3>
-              <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+              <ul className="space-y-2 text-sm text-gray-600 dark:text-[#6E6E6E]">
                 <li>• Synchronisation automatique avec le serveur</li>
                 <li>• Sauvegarde locale des données</li>
                 <li>• Connexion sécurisée</li>
@@ -148,7 +148,7 @@ export default function MobilePage() {
           <div className="space-y-6">
             <div>
               <h3 className="font-semibold mb-2">Android</h3>
-              <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-gray-300">
+              <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-[#6E6E6E]">
                 <li>Téléchargez le fichier APK en utilisant le QR code ou le lien direct</li>
                 <li>Activez "Sources inconnues" dans Paramètres &gt; Sécurité</li>
                 <li>Ouvrez le fichier APK téléchargé</li>
@@ -159,7 +159,7 @@ export default function MobilePage() {
             
             <div>
               <h3 className="font-semibold mb-2">iOS</h3>
-              <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-gray-300">
+              <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-[#6E6E6E]">
                 <li>Scannez le QR code avec l'appareil photo</li>
                 <li>Ouvrez le lien dans Safari</li>
                 <li>Installez l'application via Expo Go</li>
@@ -176,7 +176,7 @@ export default function MobilePage() {
         <CardContent className="pt-6">
           <div className="text-center space-y-2">
             <h3 className="font-semibold">Besoin d'aide ?</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-300">
+            <p className="text-sm text-gray-600 dark:text-[#6E6E6E]">
               Contactez l'équipe technique AZIRM pour toute assistance avec l'installation 
               ou l'utilisation de l'application mobile.
             </p>

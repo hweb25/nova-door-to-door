@@ -135,7 +135,7 @@ const CollectorTracking: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-[#262626] flex items-center gap-2">
               <Signal className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
               Suivi en Temps Réel
             </h1>
@@ -218,7 +218,7 @@ const CollectorTracking: React.FC = () => {
                 />
 
                 {/* Live indicator */}
-                <div className="absolute top-3 left-3 z-[1000] bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-lg shadow-lg px-3 py-2 flex items-center gap-2">
+                <div className="absolute top-3 left-3 z-[1000] bg-white/95 dark:bg-white/80 backdrop-blur-sm rounded-lg shadow-lg px-3 py-2 flex items-center gap-2">
                   <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
                   <span className="text-xs font-medium">EN DIRECT</span>
                   <span className="text-xs text-muted-foreground">• {filteredCollectors.length} collecteurs</span>
@@ -234,7 +234,7 @@ const CollectorTracking: React.FC = () => {
                         <motion.div
                           initial={{ y: 20, opacity: 0 }}
                           animate={{ y: 0, opacity: 1 }}
-                          className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-lg shadow-lg p-3 max-w-md"
+                          className="bg-white/95 dark:bg-white/80 backdrop-blur-sm rounded-lg shadow-lg p-3 max-w-md"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -303,7 +303,7 @@ const CollectorTracking: React.FC = () => {
                         initial={{ opacity: 0, x: 10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.03 }}
-                        className={`px-3 py-2 border-b border-gray-100 dark:border-gray-800 cursor-pointer transition-all hover:bg-gray-50 dark:hover:bg-gray-800/50 ${
+                        className={`px-3 py-2 border-b border-gray-100 dark:border-gray-800 cursor-pointer transition-all hover:bg-gray-50 dark:hover:bg-white/70 ${
                           selectedCollector === collector.collector_id
                             ? 'bg-primary/5 border-l-2 border-l-primary'
                             : ''

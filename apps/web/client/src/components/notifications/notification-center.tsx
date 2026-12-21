@@ -291,7 +291,7 @@ function NotificationsList({
               strokeWidth="1" 
               strokeLinecap="round" 
               strokeLinejoin="round" 
-              className="mx-auto mb-4 text-gray-300"
+              className="mx-auto mb-4 text-[#6E6E6E]"
             >
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>

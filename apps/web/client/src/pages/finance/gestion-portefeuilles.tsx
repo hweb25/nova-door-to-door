@@ -86,7 +86,7 @@ const GestionPortefeuilles: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* Barre de recherche */}
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                  <label className="text-sm font-medium text-blue-700 dark:text-blue-700">
                     Rechercher par nom de collecteur
                   </label>
                   <div className="relative">
@@ -95,11 +95,11 @@ const GestionPortefeuilles: React.FC = () => {
                       placeholder="Tapez le nom du collecteur..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 bg-white dark:bg-gray-800 border-blue-300 focus:border-blue-500"
+                      className="pl-10 bg-white dark:bg-white/70 border-blue-300 focus:border-blue-500"
                     />
                   </div>
                   {searchTerm && (
-                    <div className="text-sm text-blue-600 dark:text-blue-400">
+                    <div className="text-sm text-blue-600 dark:text-blue-700">
                       Résultats trouvés: {filteredAndSortedData.length}
                     </div>
                   )}
@@ -107,11 +107,11 @@ const GestionPortefeuilles: React.FC = () => {
 
                 {/* Sélecteur de tri */}
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                  <label className="text-sm font-medium text-blue-700 dark:text-blue-700">
                     Trier par Total Collected
                   </label>
                   <Select value={sortOrder} onValueChange={(value: "asc" | "desc") => setSortOrder(value)}>
-                    <SelectTrigger className="bg-white dark:bg-gray-800 border-blue-300">
+                    <SelectTrigger className="bg-white dark:bg-white/70 border-blue-300">
                       <ArrowUpDown className="w-4 h-4 mr-2" />
                       <SelectValue />
                     </SelectTrigger>

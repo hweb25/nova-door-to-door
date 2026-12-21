@@ -215,7 +215,7 @@ export function CollaborationCenter() {
                   expandedUsers ? (
                     <div className="w-full space-y-2">
                       {activeUsers.map(user => (
-                        <div key={user.id} className="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded-md">
+                        <div key={user.id} className="flex items-center justify-between bg-gray-50 dark:bg-white/70 p-2 rounded-md">
                           <div className="flex items-center space-x-2">
                             <div className="relative">
                               <Avatar className="h-8 w-8">
@@ -296,7 +296,7 @@ export function CollaborationCenter() {
                   (expandedActivities ? recentActivities : recentActivities.slice(0, 3)).map(activity => (
                     <div 
                       key={activity.id} 
-                      className="bg-gray-50 dark:bg-gray-800 p-2 rounded-md"
+                      className="bg-gray-50 dark:bg-white/70 p-2 rounded-md"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">

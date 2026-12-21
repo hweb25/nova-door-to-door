@@ -115,7 +115,7 @@ const DonorCsvImport: React.FC = () => {
             <div className="flex items-center justify-center w-full">
               <label
                 htmlFor="csv-file"
-                className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-white/70 border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                   <Upload className="w-8 h-8 mb-2 text-gray-500 dark:text-gray-400" />
@@ -183,7 +183,7 @@ const DonorCsvImport: React.FC = () => {
                   {result.errors.slice(0, 5).map((err, index) => (
                     <div key={index} className="pb-2 mb-2 border-b border-gray-200 dark:border-gray-800">
                       <p className="text-red-500">{err.error}</p>
-                      <pre className="text-xs mt-1 bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
+                      <pre className="text-xs mt-1 bg-gray-100 dark:bg-white/70 p-2 rounded overflow-x-auto">
                         {JSON.stringify(err.record, null, 2)}
                       </pre>
                     </div>

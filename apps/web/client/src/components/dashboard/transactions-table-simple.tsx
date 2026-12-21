@@ -34,7 +34,7 @@ const TransactionsTableSimple: React.FC = () => {
   return (
     <div className="overflow-x-auto">
       <Table>
-        <TableHeader className="bg-gray-50/70 dark:bg-gray-800/40">
+        <TableHeader className="bg-gray-50/70 dark:bg-white/70">
           <TableRow className="border-gray-100 dark:border-gray-800">
             <TableHead className="text-xs font-medium text-gray-500 dark:text-gray-400 py-3 sm:py-4">Donor</TableHead>
             <TableHead className="text-xs font-medium text-gray-500 dark:text-gray-400 hidden sm:table-cell">Agent</TableHead>
@@ -71,8 +71,8 @@ const TransactionsTableSimple: React.FC = () => {
                   key={`${transaction.id}-${index}`}
                   className={`
                     border-t border-gray-100 dark:border-gray-800 text-sm 
-                    hover:bg-gray-50/60 dark:hover:bg-gray-800/30 transition-colors duration-150
-                    ${index % 2 === 0 ? 'bg-white/70 dark:bg-gray-900/70' : 'bg-gray-50/30 dark:bg-gray-800/10'}
+                    hover:bg-gray-50/60 dark:hover:bg-white/70 transition-colors duration-150
+                    ${index % 2 === 0 ? 'bg-white/70 dark:bg-white/80' : 'bg-gray-50/30 dark:bg-white/70'}
                   `}
                 >
                   <TableCell className="py-2 sm:py-3">
@@ -81,7 +81,7 @@ const TransactionsTableSimple: React.FC = () => {
                         {initials}
                       </div>
                       <div className="ml-2 sm:ml-3 min-w-0">
-                        <p className="font-medium text-gray-800 dark:text-gray-200 text-sm truncate">
+                        <p className="font-medium text-gray-800 dark:text-[#262626] text-sm truncate">
                           {transaction.donor_name || "Donateur anonyme"}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate sm:hidden">{transaction.collector_name || "Collecteur inconnu"}</p>
@@ -89,13 +89,13 @@ const TransactionsTableSimple: React.FC = () => {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-gray-700 dark:text-gray-300 hidden sm:table-cell">
+                  <TableCell className="text-gray-700 dark:text-[#6E6E6E] hidden sm:table-cell">
                     {transaction.collector_name || "Unknown"}
                   </TableCell>
-                  <TableCell className="font-semibold text-gray-800 dark:text-gray-200 text-sm">
+                  <TableCell className="font-semibold text-gray-800 dark:text-[#262626] text-sm">
                     ${parseFloat(transaction.amount).toFixed(2)}
                   </TableCell>
-                  <TableCell className="text-gray-700 dark:text-gray-300 hidden md:table-cell text-sm">
+                  <TableCell className="text-gray-700 dark:text-[#6E6E6E] hidden md:table-cell text-sm">
                     {transaction.payment_method || "Non spécifié"}
                   </TableCell>
                   <TableCell className="text-gray-500 dark:text-gray-400 hidden lg:table-cell text-xs">
@@ -104,10 +104,10 @@ const TransactionsTableSimple: React.FC = () => {
                   <TableCell>
                     <Badge className={`text-xs px-2.5 py-1 transition-all duration-200 ${
                       transaction.status === "validé" 
-                        ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800/30" 
+                        ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-700 border border-green-200 dark:border-green-800/30" 
                         : transaction.status === "en attente"
-                        ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800/30"
-                        : "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 border border-gray-200 dark:border-gray-800/30"
+                        ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-700 border border-amber-200 dark:border-amber-800/30"
+                        : "bg-gray-100 text-gray-800 dark:bg-white/80 dark:text-gray-400 border border-gray-200 dark:border-gray-800/30"
                     } rounded-full shadow-sm`}>
                       {transaction.status ? transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1) : "En attente"}
                     </Badge>

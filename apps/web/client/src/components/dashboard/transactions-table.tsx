@@ -63,13 +63,13 @@ const TransactionsTable: React.FC<TransactionTableProps> = ({
     <Card className="glass-card overflow-hidden border-none shadow-md hover:shadow-lg transition-all duration-300">
       <CardHeader className="p-5 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-white/90 to-gray-50/90 dark:from-gray-900/90 dark:to-gray-800/90">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-          <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Recent Transactions</h2>
+          <h2 className="text-lg font-semibold text-gray-800 dark:text-[#262626]">Recent Transactions</h2>
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
               <Input
                 type="text"
                 placeholder="Search transactions"
-                className="pl-10 pr-4 py-2 text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-lg shadow-sm focus:ring-primary/20 focus:border-primary transition-all duration-200"
+                className="pl-10 pr-4 py-2 text-sm bg-white dark:bg-white/70 border-gray-200 dark:border-gray-700 rounded-lg shadow-sm focus:ring-primary/20 focus:border-primary transition-all duration-200"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -85,7 +85,7 @@ const TransactionsTable: React.FC<TransactionTableProps> = ({
 
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader className="bg-gray-50/70 dark:bg-gray-800/40">
+          <TableHeader className="bg-gray-50/70 dark:bg-white/70">
             <TableRow className="border-gray-100 dark:border-gray-800">
               <TableHead className="text-xs font-medium text-gray-500 dark:text-gray-400 py-4">Donor</TableHead>
               <TableHead className="text-xs font-medium text-gray-500 dark:text-gray-400">Agent</TableHead>
@@ -122,8 +122,8 @@ const TransactionsTable: React.FC<TransactionTableProps> = ({
                     key={transaction.id} 
                     className={`
                       border-t border-gray-100 dark:border-gray-800 text-sm 
-                      hover:bg-gray-50/60 dark:hover:bg-gray-800/30 transition-colors duration-150
-                      ${index % 2 === 0 ? 'bg-white/70 dark:bg-gray-900/70' : 'bg-gray-50/30 dark:bg-gray-800/10'}
+                      hover:bg-gray-50/60 dark:hover:bg-white/70 transition-colors duration-150
+                      ${index % 2 === 0 ? 'bg-white/70 dark:bg-white/80' : 'bg-gray-50/30 dark:bg-white/70'}
                     `}
                   >
                     <TableCell className="py-3">
@@ -132,20 +132,20 @@ const TransactionsTable: React.FC<TransactionTableProps> = ({
                           {initials}
                         </div>
                         <div className="ml-3">
-                          <p className="font-medium text-gray-800 dark:text-gray-200">
+                          <p className="font-medium text-gray-800 dark:text-[#262626]">
                             {transaction.donor_name || "Donateur anonyme"}
                           </p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">{transaction.donor_email || "Non renseigné"}</p>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-gray-700 dark:text-gray-300">
+                    <TableCell className="text-gray-700 dark:text-[#6E6E6E]">
                       {transaction.collector_name || "Unknown"}
                     </TableCell>
-                    <TableCell className="font-semibold text-gray-800 dark:text-gray-200">
+                    <TableCell className="font-semibold text-gray-800 dark:text-[#262626]">
                       CAD ${parseFloat(transaction.amount).toFixed(2)}
                     </TableCell>
-                    <TableCell className="text-gray-700 dark:text-gray-300">
+                    <TableCell className="text-gray-700 dark:text-[#6E6E6E]">
                       {transaction.payment_method || "Non spécifié"}
                     </TableCell>
                     <TableCell className="text-gray-500 dark:text-gray-400">
@@ -154,10 +154,10 @@ const TransactionsTable: React.FC<TransactionTableProps> = ({
                     <TableCell>
                       <Badge className={`text-xs px-2.5 py-1 transition-all duration-200 ${
                         transaction.status === "completed" 
-                          ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800/30" 
+                          ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-700 border border-green-200 dark:border-green-800/30" 
                           : transaction.status === "pending"
-                          ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800/30"
-                          : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800/30"
+                          ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-700 border border-amber-200 dark:border-amber-800/30"
+                          : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-700 border border-red-200 dark:border-red-800/30"
                       } rounded-full shadow-sm`}>
                         {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
                       </Badge>
@@ -181,7 +181,7 @@ const TransactionsTable: React.FC<TransactionTableProps> = ({
       </div>
 
       {showPagination && (data?.length > 0 || page > 1) && (
-        <CardFooter className="p-5 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white/60 dark:bg-gray-900/60 backdrop-blur-sm">
+        <CardFooter className="p-5 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white/60 dark:bg-white/80 backdrop-blur-sm">
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Showing {filteredTransactions?.length || 0} of {/* Total count would come from API */} 143 transactions
           </p>

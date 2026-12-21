@@ -310,7 +310,7 @@ export function SendNotificationDialog({ onSent, children }: SendNotificationDia
                     {allRecipients.map(user => (
                       <div 
                         key={user.id} 
-                        className="flex items-center space-x-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
+                        className="flex items-center space-x-2 p-2 hover:bg-gray-100 dark:hover:bg-white/70 rounded-md"
                       >
                         <Checkbox 
                           id={`user-${user.id}`}

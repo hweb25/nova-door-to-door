@@ -37,7 +37,7 @@ const AccountingDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">
+        <h1 className="text-3xl font-bold text-gray-800 dark:text-[#262626]">
           {t('accounting.accountingDashboard') || "Accounting Dashboard"}
         </h1>
         <p className="text-gray-600 dark:text-gray-400 mt-1">
@@ -104,7 +104,7 @@ const AccountingDashboard: React.FC = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="rounded-md border overflow-hidden bg-gray-50 dark:bg-gray-900 p-4">
+                <div className="rounded-md border overflow-hidden bg-gray-50 dark:bg-white/80 p-4">
                   <pre className="text-xs overflow-x-auto">
                     {`donorName,donorEmail,donorAddress,donorPhone,amount,collectorId,status,notes
 "John Doe","john@example.com","123 Main St, Anytown, QC","555-123-4567","100.00","1","pending","First time donor"

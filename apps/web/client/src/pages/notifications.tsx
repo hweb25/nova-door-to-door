@@ -75,7 +75,7 @@ export default function NotificationsPage() {
                       strokeWidth="1" 
                       strokeLinecap="round" 
                       strokeLinejoin="round" 
-                      className="mx-auto mb-4 text-gray-300"
+                      className="mx-auto mb-4 text-[#6E6E6E]"
                     >
                       <path d="M12 8v4l3 3"/>
                       <circle cx="12" cy="12" r="10"/>

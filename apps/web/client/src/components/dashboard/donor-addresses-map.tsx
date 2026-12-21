@@ -134,7 +134,7 @@ const DonorAddressesMap: React.FC = () => {
             <div className="bg-primary/10 p-1.5 rounded">
               <Home className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
-            <h2 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-100">Adresses des Donateurs</h2>
+            <h2 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-[#262626]">Adresses des Donateurs</h2>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <AddDonorAddressDialog />
@@ -166,7 +166,7 @@ const DonorAddressesMap: React.FC = () => {
           </div>
           <div className="flex items-center gap-1">
             <Filter className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500 dark:text-gray-400" />
-            <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">Filtrer:</span>
+            <span className="text-xs sm:text-sm text-gray-600 dark:text-[#6E6E6E]">Filtrer:</span>
           </div>
           <div className="flex gap-1 sm:gap-2 flex-wrap">
             <Button
@@ -181,7 +181,7 @@ const DonorAddressesMap: React.FC = () => {
               variant={selectedStatus === 'non visité' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setSelectedStatus('non visité')}
-              className="text-xs h-7 px-2 sm:px-3 bg-red-50 hover:bg-red-100 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800"
+              className="text-xs h-7 px-2 sm:px-3 bg-red-50 hover:bg-red-100 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-700 dark:border-red-800"
             >
               <span className="hidden sm:inline">Non visité </span><span className="sm:hidden">Non </span>({statusCounts['non visité']})
             </Button>
@@ -189,7 +189,7 @@ const DonorAddressesMap: React.FC = () => {
               variant={selectedStatus === 'visité et accepté' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setSelectedStatus('visité et accepté')}
-              className="text-xs h-7 px-2 sm:px-3 bg-green-50 hover:bg-green-100 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
+              className="text-xs h-7 px-2 sm:px-3 bg-green-50 hover:bg-green-100 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-700 dark:border-green-800"
             >
               <span className="hidden sm:inline">Accepté </span><span className="sm:hidden">✓ </span>({statusCounts['visité et accepté']})
             </Button>
@@ -197,7 +197,7 @@ const DonorAddressesMap: React.FC = () => {
               variant={selectedStatus === 'visité et refusé' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setSelectedStatus('visité et refusé')}
-              className="text-xs h-7 px-2 sm:px-3 bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800"
+              className="text-xs h-7 px-2 sm:px-3 bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-700 dark:border-orange-800"
             >
               <span className="hidden sm:inline">Refusé </span><span className="sm:hidden">✗ </span>({statusCounts['visité et refusé']})
             </Button>
@@ -205,7 +205,7 @@ const DonorAddressesMap: React.FC = () => {
               variant={selectedStatus === 'absent' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setSelectedStatus('absent')}
-              className="text-xs h-7 px-2 sm:px-3 bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-700"
+              className="text-xs h-7 px-2 sm:px-3 bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200 dark:bg-white/80 dark:text-gray-400 dark:border-gray-700"
             >
               <span className="hidden sm:inline">Absent </span><span className="sm:hidden">- </span>({statusCounts['absent']})
             </Button>
@@ -216,14 +216,14 @@ const DonorAddressesMap: React.FC = () => {
       <CardContent className="p-3 sm:p-6">
         <div className="h-[300px] sm:h-[450px] relative rounded-2xl overflow-hidden shadow-md border border-gray-100 dark:border-gray-800">
           {isLoading ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-gray-800/50">
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-white/70">
               <div className="flex flex-col items-center justify-center space-y-3">
                 <div className="animate-spin h-10 w-10 border-4 border-indigo-100 dark:border-indigo-900/40 border-t-indigo-600 dark:border-t-indigo-500 rounded-full"></div>
                 <p className="text-gray-500 dark:text-gray-400">Chargement des adresses...</p>
               </div>
             </div>
           ) : addressMarkers.length === 0 ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-gray-800/50">
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-white/70">
               <div className="flex flex-col items-center justify-center space-y-3">
                 <Home className="h-12 w-12 text-gray-400" />
                 <p className="text-gray-500 dark:text-gray-400">Aucune adresse de donateur trouvée</p>
@@ -232,8 +232,8 @@ const DonorAddressesMap: React.FC = () => {
             </div>
           ) : (
             <div className="relative h-full w-full group">
-              <div className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-gray-800/90 rounded-lg shadow-md px-3 py-2 backdrop-blur-sm border border-gray-100 dark:border-gray-700 opacity-90 group-hover:opacity-100 transition-opacity duration-200">
-                <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+              <div className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-white/70 rounded-lg shadow-md px-3 py-2 backdrop-blur-sm border border-gray-100 dark:border-gray-700 opacity-90 group-hover:opacity-100 transition-opacity duration-200">
+                <p className="text-xs font-medium text-gray-700 dark:text-[#6E6E6E]">
                   {addressMarkers.length} adresses • {collectorMarkers.length} collecteurs
                 </p>
               </div>

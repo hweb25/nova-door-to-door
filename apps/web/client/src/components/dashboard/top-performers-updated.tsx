@@ -164,19 +164,19 @@ const TopPerformers: React.FC = () => {
   };
   
   return (
-    <Card className="overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+    <Card className="overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-white/80 dark:bg-white/80 backdrop-blur-sm">
       <CardHeader className="p-5 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-indigo-50/60 via-white/80 to-white/70 dark:from-indigo-900/40 dark:via-gray-900/80 dark:to-gray-800/70">
         <div className="flex justify-between items-center">
           <div className="flex items-center">
             <div className="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-600/20 flex items-center justify-center mr-3 shadow-inner">
-              <Medal className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+              <Medal className="h-6 w-6 text-indigo-600 dark:text-indigo-700" />
             </div>
-            <h2 className="text-lg font-semibold text-indigo-700 dark:text-indigo-300">
+            <h2 className="text-lg font-semibold text-indigo-700 dark:text-indigo-700">
               Top Performers
             </h2>
           </div>
           
-          <Badge variant="outline" className="bg-indigo-50/80 text-indigo-700 border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800/50 backdrop-blur-sm font-medium">
+          <Badge variant="outline" className="bg-indigo-50/80 text-indigo-700 border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-700 dark:border-indigo-800/50 backdrop-blur-sm font-medium">
             Weekly Stats
           </Badge>
         </div>
@@ -188,14 +188,14 @@ const TopPerformers: React.FC = () => {
             <TabsList className="w-full rounded-none bg-gradient-to-r from-white/80 to-indigo-50/80 dark:from-gray-900/80 dark:to-indigo-900/20 backdrop-blur-sm p-0 h-auto">
               <TabsTrigger 
                 value="agents" 
-                className="flex items-center py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-indigo-500 data-[state=active]:text-indigo-700 dark:data-[state=active]:text-indigo-400 rounded-none data-[state=active]:shadow-none bg-transparent transition-all duration-200"
+                className="flex items-center py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-indigo-500 data-[state=active]:text-indigo-700 dark:data-[state=active]:text-indigo-700 rounded-none data-[state=active]:shadow-none bg-transparent transition-all duration-200"
               >
                 <Users className="h-4 w-4 mr-2" />
                 Top Agents
               </TabsTrigger>
               <TabsTrigger 
                 value="bureaus" 
-                className="flex items-center py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-indigo-500 data-[state=active]:text-indigo-700 dark:data-[state=active]:text-indigo-400 rounded-none data-[state=active]:shadow-none bg-transparent transition-all duration-200"
+                className="flex items-center py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-indigo-500 data-[state=active]:text-indigo-700 dark:data-[state=active]:text-indigo-700 rounded-none data-[state=active]:shadow-none bg-transparent transition-all duration-200"
               >
                 <Building2 className="h-4 w-4 mr-2" />
                 Top Bureaus
@@ -239,18 +239,18 @@ const TopPerformers: React.FC = () => {
                             />
                             {index < 3 && (
                               <div className="absolute -top-1 -right-1 h-6 w-6 rounded-full bg-indigo-100 dark:bg-indigo-800 flex items-center justify-center shadow-sm border border-white dark:border-gray-700">
-                                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-300">{index + 1}</span>
+                                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-700">{index + 1}</span>
                               </div>
                             )}
                           </div>
                         ) : (
                           <div className="h-12 w-12 rounded-full bg-indigo-100 dark:bg-indigo-800/50 mr-3 flex items-center justify-center">
-                            <Users className="h-6 w-6 text-indigo-500 dark:text-indigo-400" />
+                            <Users className="h-6 w-6 text-indigo-500 dark:text-indigo-700" />
                           </div>
                         )}
                         
                         <div className="truncate">
-                          <p className="font-medium text-gray-900 dark:text-gray-100">{agent.name}</p>
+                          <p className="font-medium text-gray-900 dark:text-[#262626]">{agent.name}</p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">
                             {agent.rank || "Agent"} • {agent.donationCount} donations
                           </p>
@@ -258,10 +258,10 @@ const TopPerformers: React.FC = () => {
                       </div>
                       
                       <div className="flex flex-col items-end ml-4">
-                        <span className="font-semibold text-gray-900 dark:text-gray-100">
+                        <span className="font-semibold text-gray-900 dark:text-[#262626]">
                           CAD {agent.donationAmount?.toLocaleString()}
                         </span>
-                        <div className="flex items-center text-xs px-2 py-0.5 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400">
+                        <div className="flex items-center text-xs px-2 py-0.5 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-700">
                           <TrendingUp className="h-3 w-3 mr-1" />
                           {agent.score} pts
                         </div>
@@ -299,17 +299,17 @@ const TopPerformers: React.FC = () => {
                       <div className="flex items-center flex-1 min-w-0">
                         <div className="relative">
                           <div className="h-12 w-12 rounded-full bg-indigo-100 dark:bg-indigo-800/50 mr-3 flex items-center justify-center border-2 border-indigo-100 dark:border-indigo-800 shadow-sm">
-                            <Building2 className="h-6 w-6 text-indigo-500 dark:text-indigo-400" />
+                            <Building2 className="h-6 w-6 text-indigo-500 dark:text-indigo-700" />
                           </div>
                           {index < 3 && (
                             <div className="absolute -top-1 -right-1 h-6 w-6 rounded-full bg-indigo-100 dark:bg-indigo-800 flex items-center justify-center shadow-sm border border-white dark:border-gray-700">
-                              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-300">{index + 1}</span>
+                              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-700">{index + 1}</span>
                             </div>
                           )}
                         </div>
                         
                         <div className="truncate">
-                          <p className="font-medium text-gray-900 dark:text-gray-100">{bureau.name}</p>
+                          <p className="font-medium text-gray-900 dark:text-[#262626]">{bureau.name}</p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">
                             {bureau.bureau} • {bureau.donationCount} donations
                           </p>
@@ -317,10 +317,10 @@ const TopPerformers: React.FC = () => {
                       </div>
                       
                       <div className="flex flex-col items-end ml-4">
-                        <span className="font-semibold text-gray-900 dark:text-gray-100">
+                        <span className="font-semibold text-gray-900 dark:text-[#262626]">
                           CAD {bureau.donationAmount?.toLocaleString()}
                         </span>
-                        <div className="flex items-center text-xs px-2 py-0.5 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400">
+                        <div className="flex items-center text-xs px-2 py-0.5 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-700">
                           <TrendingUp className="h-3 w-3 mr-1" />
                           {bureau.score} pts
                         </div>

@@ -565,7 +565,7 @@ const ChargesSection = () => {
           ) : (
             <div className="text-center py-8">
               <Receipt className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">Aucune charge</h3>
+              <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-[#262626]">Aucune charge</h3>
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Aucune charge n'a été enregistrée pour le moment.</p>
               <Button onClick={handleAddCharge} className="mt-4" variant="outline">
                 <Plus className="w-4 h-4 mr-2" />

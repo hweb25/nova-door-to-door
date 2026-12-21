@@ -249,7 +249,7 @@ const NotificationList: React.FC = () => {
                   ))
                 ) : (
                   <div className="text-center py-12 text-gray-500">
-                    <Bell className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                    <Bell className="h-12 w-12 mx-auto mb-3 text-[#6E6E6E]" />
                     <p className="text-lg font-medium">No notifications</p>
                     <p className="text-sm">{filter === "unread" ? "You've read all notifications" : "You don't have any notifications yet"}</p>
                   </div>
@@ -357,7 +357,7 @@ const NotificationList: React.FC = () => {
                   </div>
                 ) : (
                   <div className="text-center text-gray-500 py-4">
-                    <Users className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                    <Users className="h-8 w-8 mx-auto mb-2 text-[#6E6E6E]" />
                     <p>No users available</p>
                   </div>
                 )}

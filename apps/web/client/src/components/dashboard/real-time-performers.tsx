@@ -166,18 +166,18 @@ const RealTimePerformers: React.FC = () => {
                             />
                             {index < 3 && (
                               <div className="absolute -top-1 -right-1 h-5 w-5 sm:h-6 sm:w-6 rounded-full bg-indigo-100 dark:bg-indigo-800 flex items-center justify-center shadow-sm border border-white dark:border-gray-700">
-                                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-300">{index + 1}</span>
+                                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-700">{index + 1}</span>
                               </div>
                             )}
                           </div>
                         ) : (
                           <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-indigo-100 dark:bg-indigo-800/50 mr-2 sm:mr-3 flex items-center justify-center">
-                            <Users className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-500 dark:text-indigo-400" />
+                            <Users className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-500 dark:text-indigo-700" />
                           </div>
                         )}
                         
                         <div className="truncate">
-                          <p className="font-medium text-gray-900 dark:text-gray-100 text-sm sm:text-base">{agent.name}</p>
+                          <p className="font-medium text-gray-900 dark:text-[#262626] text-sm sm:text-base">{agent.name}</p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">
                             <span className="hidden sm:inline">{agent.rank || 'Representative'} • </span>
                             {agent.donationCount} don<span className="hidden xs:inline">ations</span>
@@ -186,10 +186,10 @@ const RealTimePerformers: React.FC = () => {
                       </div>
                       
                       <div className="flex flex-col items-end ml-2 sm:ml-4">
-                        <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm sm:text-lg">
+                        <span className="font-semibold text-gray-900 dark:text-[#262626] text-sm sm:text-lg">
                           ${(agent.donationAmount || 0).toLocaleString()}
                         </span>
-                        <div className="flex items-center text-xs px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
+                        <div className="flex items-center text-xs px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-700">
                           <TrendingUp className="h-3 w-3 mr-1" />
                           <span className="hidden xs:inline">Total </span>collecté
                         </div>
@@ -249,7 +249,7 @@ const RealTimePerformers: React.FC = () => {
                         </div>
                         
                         <div className="truncate">
-                          <p className="font-medium text-gray-900 dark:text-gray-100 text-sm sm:text-base">
+                          <p className="font-medium text-gray-900 dark:text-[#262626] text-sm sm:text-base">
                             {bureau.name}
                           </p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -259,10 +259,10 @@ const RealTimePerformers: React.FC = () => {
                       </div>
                       
                       <div className="flex flex-col items-end ml-2 sm:ml-4">
-                        <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm sm:text-base">
+                        <span className="font-semibold text-gray-900 dark:text-[#262626] text-sm sm:text-base">
                           ${(bureau.totalAmount || 0).toLocaleString()}
                         </span>
-                        <div className="flex items-center text-xs px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
+                        <div className="flex items-center text-xs px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-700">
                           <TrendingUp className="h-3 w-3 mr-1" />
                           <span className="hidden xs:inline">${(bureau.averagePerAgent || 0).toLocaleString()}/</span>agent
                         </div>

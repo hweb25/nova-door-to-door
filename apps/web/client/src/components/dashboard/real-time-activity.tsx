@@ -314,21 +314,21 @@ const RealTimeActivityMonitor: React.FC = () => {
       case 'donation':
         return (
           <div key={event.id} className="flex items-start space-x-3 p-3 bg-gradient-to-r from-white/80 to-white/30 dark:from-gray-800/80 dark:to-gray-800/30 rounded-lg border border-green-100 dark:border-green-900/20 hover:shadow-md transition-all duration-200">
-            <div className="h-9 w-9 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400 flex-shrink-0">
+            <div className="h-9 w-9 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-700 flex-shrink-0">
               <DollarSign className="h-5 w-5" />
             </div>
 
             <div className="flex-1 min-w-0">
               <div className="flex justify-between items-start">
-                <p className="font-medium text-gray-900 dark:text-gray-100 truncate">
+                <p className="font-medium text-gray-900 dark:text-[#262626] truncate">
                   {event.data.donor?.name}
                 </p>
                 <Badge 
                   variant="outline" 
                   className={`ml-2 ${
                     event.data.status === 'completed' 
-                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border-green-200 dark:border-green-800' 
-                      : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800'
+                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-700 border-green-200 dark:border-green-800' 
+                      : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-700 border-amber-200 dark:border-amber-800'
                   }`}
                 >
                   {event.data.status === 'completed' ? 'Complété' : 'En attente'}
@@ -337,7 +337,7 @@ const RealTimeActivityMonitor: React.FC = () => {
 
               <div className="flex items-center text-sm">
                 <span className="text-gray-500 dark:text-gray-400">Don de </span>
-                <span className="font-semibold mx-1 text-gray-900 dark:text-gray-100">${event.data.amount?.toLocaleString()}</span>
+                <span className="font-semibold mx-1 text-gray-900 dark:text-[#262626]">${event.data.amount?.toLocaleString()}</span>
                 <ArrowRight className="h-3 w-3 mx-1 text-gray-400" />
                 <span className="text-primary truncate">{event.data.agent?.name}</span>
               </div>
@@ -355,7 +355,7 @@ const RealTimeActivityMonitor: React.FC = () => {
         const isLogin = event.type === 'agent_login';
         return (
           <div key={event.id} className="flex items-start space-x-3 p-3 bg-gradient-to-r from-white/80 to-white/30 dark:from-gray-800/80 dark:to-gray-800/30 rounded-lg border border-gray-100 dark:border-gray-700/20 hover:shadow-md transition-all duration-200">
-            <div className={`h-9 w-9 rounded-full ${isLogin ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'} flex items-center justify-center flex-shrink-0`}>
+            <div className={`h-9 w-9 rounded-full ${isLogin ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-700' : 'bg-gray-100 dark:bg-white/70 text-gray-600 dark:text-gray-400'} flex items-center justify-center flex-shrink-0`}>
               <Users className="h-5 w-5" />
             </div>
 
@@ -371,7 +371,7 @@ const RealTimeActivityMonitor: React.FC = () => {
                   ) : (
                     <div className="h-5 w-5 rounded-full bg-gray-200 dark:bg-gray-700 mr-2" />
                   )}
-                  <p className="font-medium text-gray-900 dark:text-gray-100 truncate">
+                  <p className="font-medium text-gray-900 dark:text-[#262626] truncate">
                     {event.data.agent?.name}
                   </p>
                 </div>
@@ -380,8 +380,8 @@ const RealTimeActivityMonitor: React.FC = () => {
                   variant="outline" 
                   className={`ml-2 ${
                     isLogin 
-                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800' 
-                      : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border-gray-200 dark:border-gray-700'
+                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-700 border-blue-200 dark:border-blue-800' 
+                      : 'bg-gray-100 text-gray-700 dark:bg-white/70 dark:text-[#6E6E6E] border-gray-200 dark:border-gray-700'
                   }`}
                 >
                   {isLogin ? 'En ligne' : 'Hors ligne'}
@@ -403,13 +403,13 @@ const RealTimeActivityMonitor: React.FC = () => {
       case 'agent_location':
         return (
           <div key={event.id} className="flex items-start space-x-3 p-3 bg-gradient-to-r from-white/80 to-white/30 dark:from-gray-800/80 dark:to-gray-800/30 rounded-lg border border-purple-100 dark:border-purple-900/20 hover:shadow-md transition-all duration-200">
-            <div className="h-9 w-9 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0">
+            <div className="h-9 w-9 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-700 flex items-center justify-center flex-shrink-0">
               <Activity className="h-5 w-5" />
             </div>
 
             <div className="flex-1 min-w-0">
               <div className="flex justify-between items-start">
-                <p className="font-medium text-gray-900 dark:text-gray-100 truncate">
+                <p className="font-medium text-gray-900 dark:text-[#262626] truncate">
                   {event.data.agent?.name}
                 </p>
 
@@ -417,10 +417,10 @@ const RealTimeActivityMonitor: React.FC = () => {
                   variant="outline" 
                   className={`ml-2 ${
                     event.data.status === 'collected' 
-                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border-green-200 dark:border-green-800' 
+                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-700 border-green-200 dark:border-green-800' 
                       : event.data.status === 'refused'
-                      ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800'
-                      : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800'
+                      ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-700 border-red-200 dark:border-red-800'
+                      : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-700 border-amber-200 dark:border-amber-800'
                   }`}
                 >
                   {event.data.status ? event.data.status.charAt(0).toUpperCase() + event.data.status.slice(1) : 'Updated'}
@@ -468,7 +468,7 @@ const RealTimeActivityMonitor: React.FC = () => {
               <Activity className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Activité en Temps Réel</h2>
+              <h2 className="text-lg font-semibold text-gray-800 dark:text-[#262626]">Activité en Temps Réel</h2>
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 {isConnected ? 
                   <span className="flex items-center">
@@ -485,12 +485,12 @@ const RealTimeActivityMonitor: React.FC = () => {
           </div>
 
           <div className="flex space-x-2 sm:space-x-4">
-            <div className="flex items-center rounded-full bg-white dark:bg-gray-800 px-3 py-1.5 shadow-sm border border-gray-100 dark:border-gray-700">
+            <div className="flex items-center rounded-full bg-white dark:bg-white/70 px-3 py-1.5 shadow-sm border border-gray-100 dark:border-gray-700">
               <DollarSign className="h-4 w-4 text-green-500 mr-1" />
               <span className="text-xs font-semibold">{stats.donationsLastHour} dons</span>
             </div>
 
-            <div className="flex items-center rounded-full bg-white dark:bg-gray-800 px-3 py-1.5 shadow-sm border border-gray-100 dark:border-gray-700">
+            <div className="flex items-center rounded-full bg-white dark:bg-white/70 px-3 py-1.5 shadow-sm border border-gray-100 dark:border-gray-700">
               <Users className="h-4 w-4 text-blue-500 mr-1" />
               <span className="text-xs font-semibold">{stats.totalActiveAgents} agents actifs</span>
             </div>
@@ -501,7 +501,7 @@ const RealTimeActivityMonitor: React.FC = () => {
       <CardContent className="p-0">
         <div className="relative">
           {/* Status summary bar */}
-          <div className="flex items-center justify-between px-5 py-3 bg-white/60 dark:bg-gray-800/60 border-b border-gray-100 dark:border-gray-800 backdrop-blur-sm">
+          <div className="flex items-center justify-between px-5 py-3 bg-white/60 dark:bg-white/70 border-b border-gray-100 dark:border-gray-800 backdrop-blur-sm">
             <div className="flex items-center">
               <BarChart2 className="h-4 w-4 text-primary mr-2" />
               <span className="text-sm font-medium">Fil d'activité</span>
@@ -534,14 +534,14 @@ const RealTimeActivityMonitor: React.FC = () => {
               activityEvents.map(event => renderEvent(event))
             ) : (
               <div className="flex flex-col items-center justify-center p-8 text-gray-500 dark:text-gray-400">
-                <AlertCircle className="h-12 w-12 mb-2 text-gray-300 dark:text-gray-600" />
+                <AlertCircle className="h-12 w-12 mb-2 text-[#6E6E6E] dark:text-gray-600" />
                 <p className="text-sm">Aucune activité récente</p>
               </div>
             )}
           </div>
 
           {/* Connection status indicator */}
-          <div className="border-t border-gray-100 dark:border-gray-800 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm px-4 py-2.5 flex justify-between items-center">
+          <div className="border-t border-gray-100 dark:border-gray-800 bg-white/70 dark:bg-white/70 backdrop-blur-sm px-4 py-2.5 flex justify-between items-center">
             <div className="flex items-center">
               <div className={`h-2 w-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-amber-500'} mr-2 ${isConnected ? 'animate-pulse' : ''}`}></div>
               <span className="text-xs text-gray-500 dark:text-gray-400">

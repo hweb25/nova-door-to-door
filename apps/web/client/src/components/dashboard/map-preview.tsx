@@ -167,7 +167,7 @@ const MapPreview: React.FC = () => {
     <Card className="glass-card overflow-hidden border border-gray-100 dark:border-gray-800 shadow-md hover:shadow-lg transition-all duration-300 mx-auto rounded-xl max-w-[1600px]">
       <CardHeader className="p-5 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-white/90 to-gray-50/90 dark:from-gray-900/90 dark:to-gray-800/90">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Positions des Agents en Direct</h2>
+          <h2 className="text-lg font-semibold text-gray-800 dark:text-[#262626]">Positions des Agents en Direct</h2>
           <Link
             href="/map"
             className="text-sm text-primary hover:text-primary/80 hover:bg-primary/5 px-3 py-1.5 rounded-full transition-all duration-200 flex items-center group"
@@ -189,7 +189,7 @@ const MapPreview: React.FC = () => {
       <CardContent className="p-6">
         <div className="h-[450px] relative rounded-2xl overflow-hidden shadow-md border border-gray-100 dark:border-gray-800">
           {isLoading ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-gray-800/50">
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-white/70">
               <div className="flex flex-col items-center justify-center space-y-3">
                 <div className="animate-spin h-10 w-10 border-4 border-indigo-100 dark:border-indigo-900/40 border-t-indigo-600 dark:border-t-indigo-500 rounded-full"></div>
                 <p className="text-gray-500 dark:text-gray-400">Chargement de la carte...</p>
@@ -197,8 +197,8 @@ const MapPreview: React.FC = () => {
             </div>
           ) : (
             <div className="relative h-full w-full group">
-              <div className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-gray-800/90 rounded-lg shadow-md px-3 py-2 backdrop-blur-sm border border-gray-100 dark:border-gray-700 opacity-90 group-hover:opacity-100 transition-opacity duration-200">
-                <p className="text-xs font-medium text-gray-700 dark:text-gray-300">{locations.length} agents affichés</p>
+              <div className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-white/70 rounded-lg shadow-md px-3 py-2 backdrop-blur-sm border border-gray-100 dark:border-gray-700 opacity-90 group-hover:opacity-100 transition-opacity duration-200">
+                <p className="text-xs font-medium text-gray-700 dark:text-[#6E6E6E]">{locations.length} agents affichés</p>
               </div>
               
               <GoogleMapsComponent 
@@ -220,18 +220,18 @@ const MapPreview: React.FC = () => {
           )}
         </div>
         
-        <div className="mt-4 p-3 bg-white/50 dark:bg-gray-800/30 rounded-xl border border-gray-100 dark:border-gray-800 flex flex-wrap justify-around gap-2">
-          <div className="flex items-center px-3 py-2 rounded-lg bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="mt-4 p-3 bg-white/50 dark:bg-white/70 rounded-xl border border-gray-100 dark:border-gray-800 flex flex-wrap justify-around gap-2">
+          <div className="flex items-center px-3 py-2 rounded-lg bg-white dark:bg-white/70 shadow-sm border border-gray-100 dark:border-gray-700">
             <span className="h-4 w-4 bg-gradient-to-br from-green-400 to-green-600 rounded-full shadow-inner flex-shrink-0"></span>
-            <span className="ml-2 text-sm font-medium">Collecté <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-md ml-1 text-xs">{statusCounts.collected}</span></span>
+            <span className="ml-2 text-sm font-medium">Collecté <span className="px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-700 rounded-md ml-1 text-xs">{statusCounts.collected}</span></span>
           </div>
-          <div className="flex items-center px-3 py-2 rounded-lg bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div className="flex items-center px-3 py-2 rounded-lg bg-white dark:bg-white/70 shadow-sm border border-gray-100 dark:border-gray-700">
             <span className="h-4 w-4 bg-gradient-to-br from-red-400 to-red-600 rounded-full shadow-inner flex-shrink-0"></span>
-            <span className="ml-2 text-sm font-medium">Refusé <span className="px-1.5 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-md ml-1 text-xs">{statusCounts.refused}</span></span>
+            <span className="ml-2 text-sm font-medium">Refusé <span className="px-1.5 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-700 rounded-md ml-1 text-xs">{statusCounts.refused}</span></span>
           </div>
-          <div className="flex items-center px-3 py-2 rounded-lg bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div className="flex items-center px-3 py-2 rounded-lg bg-white dark:bg-white/70 shadow-sm border border-gray-100 dark:border-gray-700">
             <span className="h-4 w-4 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full shadow-inner flex-shrink-0"></span>
-            <span className="ml-2 text-sm font-medium">Absent <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-md ml-1 text-xs">{statusCounts.absent}</span></span>
+            <span className="ml-2 text-sm font-medium">Absent <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-700 rounded-md ml-1 text-xs">{statusCounts.absent}</span></span>
           </div>
         </div>
       </CardContent>

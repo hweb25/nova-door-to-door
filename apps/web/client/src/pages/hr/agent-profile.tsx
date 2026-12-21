@@ -107,13 +107,13 @@ const DEMO_AGENT = {
 };
 
 const LEVEL_COLORS: Record<string, string> = {
-  'CEO': 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  'VP': 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30',
-  'Directeur': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  'Manager': 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
-  'Superviseur': 'bg-teal-500/20 text-teal-400 border-teal-500/30',
-  'Chef d’équipe': 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  'Agent': 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+  'CEO': 'bg-purple-500/20 text-purple-700 border-purple-500/30',
+  'VP': 'bg-indigo-500/20 text-indigo-700 border-indigo-500/30',
+  'Directeur': 'bg-blue-500/20 text-blue-700 border-blue-500/30',
+  'Manager': 'bg-cyan-500/20 text-cyan-700 border-cyan-500/30',
+  'Superviseur': 'bg-teal-500/20 text-teal-700 border-teal-500/30',
+  'Chef d’équipe': 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30',
+  'Agent': 'bg-slate-500/20 text-[#6E6E6E] border-slate-500/30',
 };
 
 export default function AgentProfilePage() {
@@ -164,7 +164,7 @@ export default function AgentProfilePage() {
         </Link>
 
         {/* Profile Header */}
-        <Card className="border-[#1E293B] bg-[#0F172A]/50">
+        <Card className="border-[#E3DFD3] bg-white/70">
           <CardContent className="p-6">
             <div className="flex flex-col md:flex-row items-start gap-6">
               {/* Avatar */}
@@ -181,7 +181,7 @@ export default function AgentProfilePage() {
                 <div className="flex items-center gap-3 flex-wrap">
                   <h1 className="text-2xl font-bold">{agent.first_name} {agent.last_name}</h1>
                   <Badge className={levelColor}>{agent.hierarchy_level}</Badge>
-                  <Badge variant="outline" className={agent.status === 'active' ? 'border-emerald-500/30 text-emerald-400' : 'border-red-500/30 text-red-400'}>
+                  <Badge variant="outline" className={agent.status === 'active' ? 'border-emerald-500/30 text-emerald-700' : 'border-red-500/30 text-red-700'}>
                     {agent.status === 'active' ? 'Actif' : 'Inactif'}
                   </Badge>
                 </div>
@@ -217,7 +217,7 @@ export default function AgentProfilePage() {
           {/* Profil Tab */}
           <TabsContent value="profil" className="mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="border-[#1E293B] bg-[#0F172A]/50">
+              <Card className="border-[#E3DFD3] bg-white/70">
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2"><User className="h-4 w-4" /> Informations personnelles</CardTitle>
                 </CardHeader>
@@ -230,7 +230,7 @@ export default function AgentProfilePage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-[#1E293B] bg-[#0F172A]/50">
+              <Card className="border-[#E3DFD3] bg-white/70">
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2"><Briefcase className="h-4 w-4" /> Informations emploi</CardTitle>
                 </CardHeader>
@@ -248,20 +248,20 @@ export default function AgentProfilePage() {
           {/* Performance Tab */}
           <TabsContent value="performance" className="mt-6 space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <StatCard label="Total dons collectés" value={`${(agent.totalDonations || 0).toLocaleString('fr-CA')} $`} icon={<DollarSign className="h-5 w-5" />} color="text-emerald-400" bg="bg-emerald-500/10" />
-              <StatCard label="Commission cumulée" value={`${(agent.commission || 0).toLocaleString('fr-CA')} $`} icon={<DollarSign className="h-5 w-5" />} color="text-blue-400" bg="bg-blue-500/10" />
-              <StatCard label="Heures travaillées" value={`${agent.hoursWorked || 0}h`} icon={<Clock className="h-5 w-5" />} color="text-indigo-400" bg="bg-indigo-500/10" />
-              <StatCard label="Évaluation" value={`${agent.rating || 0} / 5`} icon={<Star className="h-5 w-5" />} color="text-amber-400" bg="bg-amber-500/10" />
+              <StatCard label="Total dons collectés" value={`${(agent.totalDonations || 0).toLocaleString('fr-CA')} $`} icon={<DollarSign className="h-5 w-5" />} color="text-emerald-700" bg="bg-emerald-500/10" />
+              <StatCard label="Commission cumulée" value={`${(agent.commission || 0).toLocaleString('fr-CA')} $`} icon={<DollarSign className="h-5 w-5" />} color="text-blue-700" bg="bg-blue-500/10" />
+              <StatCard label="Heures travaillées" value={`${agent.hoursWorked || 0}h`} icon={<Clock className="h-5 w-5" />} color="text-indigo-700" bg="bg-indigo-500/10" />
+              <StatCard label="Évaluation" value={`${agent.rating || 0} / 5`} icon={<Star className="h-5 w-5" />} color="text-amber-700" bg="bg-amber-500/10" />
             </div>
 
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-[#E3DFD3] bg-white/70">
               <CardHeader>
                 <CardTitle className="text-base">Activité récente</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {(agent.recentActivity || []).map((activity: any, i: number) => (
-                    <div key={i} className="flex items-start gap-3 pb-3 border-b border-[#1E293B] last:border-0">
+                    <div key={i} className="flex items-start gap-3 pb-3 border-b border-[#E3DFD3] last:border-0">
                       <div className="w-2 h-2 mt-2 rounded-full bg-emerald-500 shrink-0" />
                       <div>
                         <p className="text-sm font-medium">{activity.action}</p>
@@ -277,22 +277,22 @@ export default function AgentProfilePage() {
 
           {/* Formation Tab */}
           <TabsContent value="formation" className="mt-6">
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-[#E3DFD3] bg-white/70">
               <CardHeader>
                 <CardTitle className="text-base">Inscriptions aux formations</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {(agent.trainings || []).map((training: any) => (
-                    <div key={training.id} className="p-4 rounded-lg border border-[#1E293B] bg-[#0F172A]/30 space-y-3">
+                    <div key={training.id} className="p-4 rounded-lg border border-[#E3DFD3] bg-white/70 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <GraduationCap className="h-4 w-4 text-indigo-400" />
+                          <GraduationCap className="h-4 w-4 text-indigo-700" />
                           <span className="font-medium">{training.name}</span>
                         </div>
                         <Badge className={
-                          training.status === 'complété' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
-                          'bg-indigo-500/20 text-indigo-400 border-indigo-500/30'
+                          training.status === 'complété' ? 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30' :
+                          'bg-indigo-500/20 text-indigo-700 border-indigo-500/30'
                         }>
                           {training.status}
                         </Badge>
@@ -313,14 +313,14 @@ export default function AgentProfilePage() {
 
           {/* Affectations Tab */}
           <TabsContent value="affectations" className="mt-6">
-            <Card className="border-[#1E293B] bg-[#0F172A]/50">
+            <Card className="border-[#E3DFD3] bg-white/70">
               <CardHeader>
                 <CardTitle className="text-base">Historique des affectations</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-[#1E293B]">
+                    <TableRow className="border-[#E3DFD3]">
                       <TableHead>Entreprise</TableHead>
                       <TableHead>Date début</TableHead>
                       <TableHead>Date fin</TableHead>
@@ -329,7 +329,7 @@ export default function AgentProfilePage() {
                   </TableHeader>
                   <TableBody>
                     {(agent.assignments || []).map((a: any) => (
-                      <TableRow key={a.id} className="border-[#1E293B]">
+                      <TableRow key={a.id} className="border-[#E3DFD3]">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <Building2 className="h-4 w-4 text-muted-foreground" />
@@ -340,8 +340,8 @@ export default function AgentProfilePage() {
                         <TableCell>{a.endDate || '-'}</TableCell>
                         <TableCell>
                           <Badge className={
-                            a.status === 'Actif' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
-                            'bg-slate-500/20 text-slate-300 border-slate-500/30'
+                            a.status === 'Actif' ? 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30' :
+                            'bg-slate-500/20 text-[#6E6E6E] border-slate-500/30'
                           }>
                             {a.status}
                           </Badge>
@@ -418,7 +418,7 @@ function InfoRow({ label, value, icon }: { label: string; value: string; icon: R
 
 function StatCard({ label, value, icon, color, bg }: { label: string; value: string; icon: React.ReactNode; color: string; bg: string }) {
   return (
-    <Card className="border-[#1E293B] bg-[#0F172A]/50">
+    <Card className="border-[#E3DFD3] bg-white/70">
       <CardContent className="p-5">
         <div className="flex items-center justify-between">
           <div>

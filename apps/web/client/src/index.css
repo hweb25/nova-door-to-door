@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -710,14 +710,14 @@
   }
 
   thead th {
-    background: rgba(255, 255, 255, 0.03) !important;
-    border-bottom: 1px solid var(--nova-glass-border) !important;
-    font-weight: 600;
+    background: transparent !important;
+    border-bottom: 1px dashed rgba(38, 38, 38, 0.2) !important;
+    font-weight: 400;
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #94A3B8 !important;
-    padding: 12px 16px !important;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: #6E6E6E !important;
+    padding: 12px 16px 12px 0 !important;
   }
 
   tbody tr {
@@ -906,3 +906,87 @@
     color: #F8FAFC;
   }
 }
+
+/* ═══ Nova — yellow & white theme ═══
+   One light palette for the whole portal: a grey-to-butter canvas,
+   translucent white surfaces, ink for emphasis and signal yellow. */
+:root, .light, .dark {
+  --background: 45 20% 95%;
+  --foreground: 0 0% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 15%;
+  --primary: 47 94% 63%;
+  --primary-foreground: 0 0% 15%;
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 100%;
+  --accent: 49 89% 88%;
+  --accent-foreground: 0 0% 15%;
+  --muted: 40 22% 93%;
+  --muted-foreground: 0 0% 43%;
+  --destructive: 4 74% 52%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 142 45% 42%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 15%;
+  --border: 40 14% 87%;
+  --input: 40 14% 87%;
+  --ring: 47 94% 50%;
+  --radius: 1.25rem;
+  --chart-1: 47 94% 63%;
+  --chart-2: 0 0% 15%;
+  --chart-3: 40 14% 70%;
+  --chart-4: 262 60% 75%;
+  --chart-5: 142 45% 55%;
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 0 0% 15%;
+  --sidebar-primary: 0 0% 15%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 49 89% 88%;
+  --sidebar-accent-foreground: 0 0% 15%;
+  --sidebar-border: 40 14% 87%;
+  --sidebar-ring: 47 94% 50%;
+  --nova-glass-bg: rgba(255, 255, 255, 0.72);
+  --nova-glass-border: rgba(255, 255, 255, 0.9);
+  --nova-gradient-start: #E4E5E8;
+  --nova-gradient-end: #F4E9C1;
+  --nova-ink: #262626;
+  --nova-yellow: #F9D54A;
+  --nova-butter: #FBEFB8;
+  color-scheme: light;
+}
+
+html, body, h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background:
+    radial-gradient(120% 90% at 100% 100%, #F6E7A6 0%, rgba(246, 231, 166, 0) 55%),
+    linear-gradient(160deg, var(--nova-gradient-start) 0%, #EEEBE2 55%, var(--nova-gradient-end) 100%);
+  background-attachment: fixed;
+  color: hsl(var(--foreground));
+}
+
+h1, h2, h3 { font-weight: 400; letter-spacing: -0.01em; }
+
+/* Surfaces from older pages that hard-coded the dark palette */
+.nova-surface {
+  background: var(--nova-glass-bg);
+  border: 1px solid var(--nova-glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--nova-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+html { background: #EEECE5; min-height: 100%; }

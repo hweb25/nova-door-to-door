@@ -30,13 +30,13 @@ interface OrgNode {
 }
 
 const LEVEL_COLORS: Record<string, { bg: string; text: string; border: string; dot: string }> = {
-  'CEO': { bg: 'bg-purple-500/15', text: 'text-purple-400', border: 'border-purple-500/40', dot: 'bg-purple-500' },
-  'VP': { bg: 'bg-indigo-500/15', text: 'text-indigo-400', border: 'border-indigo-500/40', dot: 'bg-indigo-500' },
-  'Directeur': { bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/40', dot: 'bg-blue-500' },
-  'Manager': { bg: 'bg-cyan-500/15', text: 'text-cyan-400', border: 'border-cyan-500/40', dot: 'bg-cyan-500' },
-  'Superviseur': { bg: 'bg-teal-500/15', text: 'text-teal-400', border: 'border-teal-500/40', dot: 'bg-teal-500' },
-  'Chef d’équipe': { bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/40', dot: 'bg-emerald-500' },
-  'Agent': { bg: 'bg-slate-500/15', text: 'text-slate-300', border: 'border-slate-500/40', dot: 'bg-slate-400' },
+  'CEO': { bg: 'bg-purple-500/15', text: 'text-purple-700', border: 'border-purple-500/40', dot: 'bg-purple-500' },
+  'VP': { bg: 'bg-indigo-500/15', text: 'text-indigo-700', border: 'border-indigo-500/40', dot: 'bg-indigo-500' },
+  'Directeur': { bg: 'bg-blue-500/15', text: 'text-blue-700', border: 'border-blue-500/40', dot: 'bg-blue-500' },
+  'Manager': { bg: 'bg-cyan-500/15', text: 'text-cyan-700', border: 'border-cyan-500/40', dot: 'bg-cyan-500' },
+  'Superviseur': { bg: 'bg-teal-500/15', text: 'text-teal-700', border: 'border-teal-500/40', dot: 'bg-teal-500' },
+  'Chef d’équipe': { bg: 'bg-emerald-500/15', text: 'text-emerald-700', border: 'border-emerald-500/40', dot: 'bg-emerald-500' },
+  'Agent': { bg: 'bg-slate-500/15', text: 'text-[#6E6E6E]', border: 'border-slate-500/40', dot: 'bg-slate-400' },
 };
 
 const DEMO_ORG: OrgNode = {
@@ -236,15 +236,15 @@ function OrgTreeNode({ node, onSelect, depth = 0 }: { node: OrgNode; onSelect: (
       {/* Children */}
       {hasChildren && expanded && (
         <>
-          <div className="w-px h-4 bg-[#334155]" />
+          <div className="w-px h-4 bg-[#EDEAE0]" />
           <div className="flex gap-4 relative">
             {/* Horizontal connector line */}
             {node.children!.length > 1 && (
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px bg-[#334155]" style={{ width: `calc(100% - 160px)` }} />
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px bg-[#EDEAE0]" style={{ width: `calc(100% - 160px)` }} />
             )}
             {node.children!.map((child, i) => (
               <div key={child.id} className="flex flex-col items-center">
-                <div className="w-px h-4 bg-[#334155]" />
+                <div className="w-px h-4 bg-[#EDEAE0]" />
                 <OrgTreeNode node={child} onSelect={onSelect} depth={depth + 1} />
               </div>
             ))}
@@ -297,7 +297,7 @@ export default function OrganigramPage() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Org Chart */}
           <div className="lg:col-span-3">
-            <Card className="border-[#1E293B] bg-[#0F172A]/50 overflow-x-auto">
+            <Card className="border-[#E3DFD3] bg-white/70 overflow-x-auto">
               <CardContent className="p-6">
                 <div className="flex justify-center min-w-[800px]">
                   <OrgTreeNode node={orgTree} onSelect={setSelectedNode} />
@@ -308,7 +308,7 @@ export default function OrganigramPage() {
 
           {/* Detail Panel */}
           <div>
-            <Card className="border-[#1E293B] bg-[#0F172A]/50 sticky top-6">
+            <Card className="border-[#E3DFD3] bg-white/70 sticky top-6">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
                   <User className="h-4 w-4" />
@@ -319,7 +319,7 @@ export default function OrganigramPage() {
                 {selectedNode ? (
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-12 h-12 rounded-full ${LEVEL_COLORS[selectedNode.level]?.bg || 'bg-slate-500/15'} border ${LEVEL_COLORS[selectedNode.level]?.border || 'border-slate-500/40'} flex items-center justify-center ${LEVEL_COLORS[selectedNode.level]?.text || 'text-slate-300'} font-bold`}>
+                      <div className={`w-12 h-12 rounded-full ${LEVEL_COLORS[selectedNode.level]?.bg || 'bg-slate-500/15'} border ${LEVEL_COLORS[selectedNode.level]?.border || 'border-slate-500/40'} flex items-center justify-center ${LEVEL_COLORS[selectedNode.level]?.text || 'text-[#6E6E6E]'} font-bold`}>
                         {selectedNode.name.split(' ').map(n => n[0]).join('')}
                       </div>
                       <div>
@@ -327,7 +327,7 @@ export default function OrganigramPage() {
                         <p className="text-sm text-muted-foreground">{selectedNode.title}</p>
                       </div>
                     </div>
-                    <Separator className="bg-[#1E293B]" />
+                    <Separator className="bg-[#F4F2EC]" />
                     <div className="space-y-3 text-sm">
                       <div className="flex items-center gap-2">
                         <Network className="h-4 w-4 text-muted-foreground" />

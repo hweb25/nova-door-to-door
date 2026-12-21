@@ -202,7 +202,7 @@ export function ActivityFeed({ maxItems = 10, height = '400px', title = 'Activit
                   className="flex items-start space-x-3 border-b border-gray-100 dark:border-gray-800 pb-3"
                 >
                   <div className="flex-shrink-0 mt-1">
-                    <div className={`p-2 rounded-full bg-gray-100 dark:bg-gray-800 
+                    <div className={`p-2 rounded-full bg-gray-100 dark:bg-white/70 
                       ${activity.actionType === 'create' ? 'text-green-500' : ''}
                       ${activity.actionType === 'update' ? 'text-blue-500' : ''}
                       ${activity.actionType === 'delete' ? 'text-red-500' : ''}
@@ -238,7 +238,7 @@ export function ActivityFeed({ maxItems = 10, height = '400px', title = 'Activit
                       )}
                     </p>
                     {activity.details && Object.keys(activity.details).length > 0 && (
-                      <div className="mt-1 text-xs p-1 bg-gray-50 dark:bg-gray-800 rounded">
+                      <div className="mt-1 text-xs p-1 bg-gray-50 dark:bg-white/70 rounded">
                         {Object.entries(activity.details).map(([key, value]) => (
                           <div key={key} className="grid grid-cols-2 gap-1">
                             <span className="text-gray-500">{key}:</span>

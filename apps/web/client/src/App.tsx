@@ -146,7 +146,7 @@ function App() {
         }}
       >
         <QueryClientProvider client={queryClient}>
-          <ThemeProvider defaultTheme="dark" storageKey="nova-ui-theme">
+          <ThemeProvider defaultTheme="light" storageKey="nova-ui-theme-light">
             <SimpleAuthProvider>
               <AppContent />
               <AnimatedToaster />

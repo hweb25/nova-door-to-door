@@ -23,7 +23,7 @@ const PostalCodeSearchPage: React.FC = () => {
                 </Button>
               </Link>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-800 dark:text-gray-100">
+            <h1 className="text-3xl font-bold tracking-tight text-gray-800 dark:text-[#262626]">
               {t('addresses.import.title', 'Address Management')}
             </h1>
             <p className="text-gray-500 dark:text-gray-400 mt-1">

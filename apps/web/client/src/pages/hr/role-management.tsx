@@ -36,13 +36,13 @@ interface UserAtLevel {
 }
 
 const DEMO_LEVELS: HierarchyLevel[] = [
-  { rank: 1, name: 'CEO', permissions: ['Accès total', 'Gestion financière', 'Stratégie'], color: 'text-purple-400', userCount: 1 },
-  { rank: 2, name: 'VP', permissions: ['Gestion équipes', 'Rapports', 'Recrutement'], color: 'text-indigo-400', userCount: 2 },
-  { rank: 3, name: 'Directeur', permissions: ['Gestion régionale', 'Rapports', 'Formation'], color: 'text-blue-400', userCount: 3 },
-  { rank: 4, name: 'Manager', permissions: ['Gestion équipe', 'Performance', 'Planification'], color: 'text-cyan-400', userCount: 4 },
-  { rank: 5, name: 'Superviseur', permissions: ['Suivi terrain', 'Coaching', 'Évaluations'], color: 'text-teal-400', userCount: 6 },
-  { rank: 6, name: 'Chef d’équipe', permissions: ['Coordination', 'Mentorat', 'Rapports équipe'], color: 'text-emerald-400', userCount: 8 },
-  { rank: 7, name: 'Agent', permissions: ['Collecte', 'Saisie données', 'Auto-évaluation'], color: 'text-slate-300', userCount: 58 },
+  { rank: 1, name: 'CEO', permissions: ['Accès total', 'Gestion financière', 'Stratégie'], color: 'text-purple-700', userCount: 1 },
+  { rank: 2, name: 'VP', permissions: ['Gestion équipes', 'Rapports', 'Recrutement'], color: 'text-indigo-700', userCount: 2 },
+  { rank: 3, name: 'Directeur', permissions: ['Gestion régionale', 'Rapports', 'Formation'], color: 'text-blue-700', userCount: 3 },
+  { rank: 4, name: 'Manager', permissions: ['Gestion équipe', 'Performance', 'Planification'], color: 'text-cyan-700', userCount: 4 },
+  { rank: 5, name: 'Superviseur', permissions: ['Suivi terrain', 'Coaching', 'Évaluations'], color: 'text-teal-700', userCount: 6 },
+  { rank: 6, name: 'Chef d’équipe', permissions: ['Coordination', 'Mentorat', 'Rapports équipe'], color: 'text-emerald-700', userCount: 8 },
+  { rank: 7, name: 'Agent', permissions: ['Collecte', 'Saisie données', 'Auto-évaluation'], color: 'text-[#6E6E6E]', userCount: 58 },
 ];
 
 const DEMO_USERS: UserAtLevel[] = [
@@ -108,15 +108,15 @@ export default function RoleManagementPage() {
         </div>
 
         {/* Hierarchy Levels Table */}
-        <Card className="border-[#1E293B] bg-[#0F172A]/50">
+        <Card className="border-[#E3DFD3] bg-white/70">
           <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2"><Crown className="h-5 w-5 text-amber-400" /> Niveaux hiérarchiques</CardTitle>
+            <CardTitle className="text-lg flex items-center gap-2"><Crown className="h-5 w-5 text-amber-700" /> Niveaux hiérarchiques</CardTitle>
             <CardDescription>Structure des rôles et permissions associées</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
-                <TableRow className="border-[#1E293B]">
+                <TableRow className="border-[#E3DFD3]">
                   <TableHead className="w-16">Rang</TableHead>
                   <TableHead>Niveau</TableHead>
                   <TableHead>Permissions</TableHead>
@@ -127,9 +127,9 @@ export default function RoleManagementPage() {
               <TableBody>
                 {levels.map((level: HierarchyLevel) => (
                   <React.Fragment key={level.rank}>
-                    <TableRow className="border-[#1E293B] hover:bg-[#1E293B]/30">
+                    <TableRow className="border-[#E3DFD3] hover:bg-[#FBEFB8]/50">
                       <TableCell>
-                        <div className="w-8 h-8 rounded-lg bg-[#1E293B] flex items-center justify-center font-bold text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-[#F4F2EC] flex items-center justify-center font-bold text-sm">
                           {level.rank}
                         </div>
                       </TableCell>
@@ -142,7 +142,7 @@ export default function RoleManagementPage() {
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           {level.permissions.map((perm: string) => (
-                            <Badge key={perm} variant="outline" className="text-[10px] border-[#334155]">
+                            <Badge key={perm} variant="outline" className="text-[10px] border-[#E3DFD3]">
                               {perm}
                             </Badge>
                           ))}
@@ -164,9 +164,9 @@ export default function RoleManagementPage() {
                       </TableCell>
                     </TableRow>
                     {expandedLevel === level.name && (
-                      <TableRow className="border-[#1E293B]">
+                      <TableRow className="border-[#E3DFD3]">
                         <TableCell colSpan={5} className="p-0">
-                          <div className="bg-[#0F172A]/80 p-4 border-t border-[#1E293B]">
+                          <div className="bg-white/70 p-4 border-t border-[#E3DFD3]">
                             <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
                               <Users className="h-4 w-4" />
                               Utilisateurs au niveau {level.name}
@@ -174,8 +174,8 @@ export default function RoleManagementPage() {
                             {getUsersByLevel(level.name).length > 0 ? (
                               <div className="space-y-2">
                                 {getUsersByLevel(level.name).map(user => (
-                                  <div key={user.id} className="flex items-center gap-3 p-2 rounded-lg bg-[#1E293B]/40">
-                                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-[10px] font-bold">
+                                  <div key={user.id} className="flex items-center gap-3 p-2 rounded-lg bg-[#F4F2EC]">
+                                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-700 text-[10px] font-bold">
                                       {user.name.split(' ').map(n => n[0]).join('')}
                                     </div>
                                     <div className="flex-1">
