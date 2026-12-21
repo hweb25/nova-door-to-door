@@ -126,7 +126,7 @@ export default function RouteScreen() {
     const { data, error } = await supabase
       .from('donor_addresses')
       .select('*')
-      .eq('collector_id', userId)
+      .eq('collector_id', user?.collectorId ?? -1)
       .order('id', { ascending: true });
 
     if (!error && data && data.length > 0) {
