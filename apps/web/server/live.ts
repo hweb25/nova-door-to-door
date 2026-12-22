@@ -16,7 +16,7 @@ export function registerLiveRoute(app: Express) {
 
       const [collectorsQ, usersQ, bureauQ, donationsQ, visitsQ] = await Promise.all([
         supabase.from("collectors").select(
-          "id, user_id, full_name, name, bureau_id, status, is_on_tour, tour_started_at, last_location_lat, last_location_lng, last_location_timestamp, last_location_accuracy, last_location_heading, last_location_speed, battery_level",
+          "id, user_id, full_name, name, bureau_id, status, is_on_tour, tour_started_at, last_location_lat, last_location_lng, last_location_timestamp, last_location_accuracy, last_location_heading, last_location_speed, battery_level, work_status, work_status_since",
         ),
         supabase.from("users").select("id, full_name, username, profile_image, phone_number"),
         supabase.from("bureau").select("id, name"),
@@ -52,6 +52,8 @@ export function registerLiveRoute(app: Express) {
             heading: c.last_location_heading,
             speed: c.last_location_speed,
             battery: c.battery_level,
+            work: c.work_status || "off",
+            workSince: c.work_status_since,
             lastSeen: c.last_location_timestamp,
             todayAmount: dons.reduce((s: number, d: any) => s + Number(d.amount || 0), 0),
             todayDonations: dons.length,

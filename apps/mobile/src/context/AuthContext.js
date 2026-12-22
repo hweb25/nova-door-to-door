@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../supabase';
 import { stopTour } from '../services/liveTracking';
+import { ensureStarted, stopWork } from '../services/workTime';
 
 const AuthContext = createContext({});
 
@@ -22,7 +23,7 @@ export const AuthProvider = ({ children }) => {
     try {
       await AsyncStorage.setItem('userSession', JSON.stringify(sessionData));
     } catch (error) {
-      console.error('❌ Erreur sauvegarde session:', error);
+      console.error('Erreur sauvegarde session:', error);
     }
   };
 
@@ -31,7 +32,7 @@ export const AuthProvider = ({ children }) => {
       const savedSession = await AsyncStorage.getItem('userSession');
       return savedSession ? JSON.parse(savedSession) : null;
     } catch (error) {
-      console.error('❌ Erreur récupération session:', error);
+      console.error('Erreur récupération session:', error);
       return null;
     }
   };
@@ -42,7 +43,7 @@ export const AuthProvider = ({ children }) => {
       await AsyncStorage.removeItem('session'); // au cas où ancien format
       setUser(null);
     } catch (error) {
-      console.error('❌ Erreur clear session:', error);
+      console.error('Erreur clear session:', error);
     }
   };
 
@@ -101,16 +102,18 @@ export const AuthProvider = ({ children }) => {
           if (savedSession) await clearSession();
         } else if (savedSession?.user) {
           setUser(savedSession.user);
+          ensureStarted(savedSession.user?.collectorId).catch(() => {});
           setLoginStartTime(savedSession.loginStart || null);
         } else {
           const profile = await loadAgentProfile(session.user);
           const now = Date.now();
           await saveSession({ user: profile, loginStart: now });
           setUser(profile);
+          ensureStarted(profile?.collectorId).catch(() => {});
           setLoginStartTime(now);
         }
       } catch (err) {
-        console.error('❌ Erreur init auth:', err);
+        console.error('Erreur init auth:', err);
         await supabase.auth.signOut();
         await clearSession();
       } finally {
@@ -152,12 +155,13 @@ export const AuthProvider = ({ children }) => {
       await saveSession({ user: completeUser, loginStart: now });
 
       setUser(completeUser);
+      ensureStarted(completeUser?.collectorId).catch(() => {});
       setLoginStartTime(now);
-      console.log('✅ Connexion réussie :', getUserName(completeUser));
+      console.log('Connexion réussie :', getUserName(completeUser));
 
       return { auth: { user: completeUser }, profile: completeUser };
     } catch (err) {
-      console.error('❌ Login error:', err.message);
+      console.error('Login error:', err.message);
       throw err;
     } finally {
       setIsLoading(false);
@@ -168,6 +172,7 @@ export const AuthProvider = ({ children }) => {
     setIsLoading(true);
     try {
       await stopTour(user?.collectorId).catch(() => {});
+      await stopWork(user?.collectorId).catch(() => {});
       const now = Date.now();
       const currentUserName = getUserName(user);
 
@@ -194,7 +199,7 @@ export const AuthProvider = ({ children }) => {
             .eq('id', user.collectorId);
 
         if (updateError) {
-          console.error('❌ Erreur update hours_served:', updateError);
+          console.error('Erreur update hours_served:', updateError);
         } else {
           console.log(`⏱️ Session : ${h}h ${m}m ${s}s → Total: ${updated.toFixed(2)}h`);
         }
@@ -203,11 +208,11 @@ export const AuthProvider = ({ children }) => {
       setLoginStartTime(null);
       await clearSession();
       const { error } = await supabase.auth.signOut();
-      if (error) console.error('❌ Supabase signOut:', error);
+      if (error) console.error('Supabase signOut:', error);
 
-      console.log('👋 Déconnexion réussie pour :', currentUserName);
+      console.log('Déconnexion réussie pour :', currentUserName);
     } catch (err) {
-      console.error('❌ Logout error:', err);
+      console.error('Logout error:', err);
       await clearSession();
     } finally {
       setIsLoading(false);
@@ -223,7 +228,7 @@ export const AuthProvider = ({ children }) => {
       if (error) throw error;
       Alert.alert('Email envoyé', 'Vérifie ta boîte mail.');
     } catch (err) {
-      console.error('❌ Reset error:', err);
+      console.error('Reset error:', err);
       Alert.alert('Erreur', 'Échec envoi email');
     } finally {
       setIsLoading(false);
@@ -252,7 +257,7 @@ export const AuthProvider = ({ children }) => {
 
       return data;
     } catch (err) {
-      console.error('❌ Update collector:', err);
+      console.error('Update collector:', err);
       throw err;
     }
   };
@@ -275,7 +280,7 @@ export const AuthProvider = ({ children }) => {
 
       return updatedUser;
     } catch (err) {
-      console.error('❌ Update profile:', err);
+      console.error('Update profile:', err);
       throw err;
     }
   };

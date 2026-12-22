@@ -20,6 +20,8 @@ type Agent = {
   heading: number | null;
   speed: number | null;
   battery: number | null;
+  work: "off" | "working" | "break";
+  workSince: string | null;
   lastSeen: string | null;
   todayAmount: number;
   todayDonations: number;
@@ -41,6 +43,7 @@ function ago(iso: string | null, now: number) {
 }
 
 function statusOf(a: Agent) {
+  if (a.work === "break") return { label: "En pause", tone: "stale" as const };
   if (a.live) return { label: "En direct", tone: "live" as const };
   if (a.onTour) return { label: "Signal perdu", tone: "stale" as const };
   return { label: "Hors tournée", tone: "off" as const };

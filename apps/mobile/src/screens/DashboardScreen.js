@@ -12,6 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import { COLORS } from '../theme';
 import { useCompany, kindOf } from '../services/company';
 import { CountUp, Dots, Press } from '../components/ui';
+import DutyCard from '../components/DutyCard';
 
 const { width } = Dimensions.get('window');
 
@@ -21,8 +22,6 @@ export default function DashboardScreen() {
   const [collectorId, setCollectorId] = useState(null);
   const [totalDonations, setTotalDonations] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
-  const [hoursServed, setHoursServed] = useState(0);
-  const [realTimeHMS, setRealTimeHMS] = useState('0 h 00');
   const [topAgents, setTopAgents] = useState([]);
   const [recentTransactions, setRecentTransactions] = useState([]);
   const [userProfileImage, setUserProfileImage] = useState(null);
@@ -33,28 +32,11 @@ export default function DashboardScreen() {
   const company = useCompany(user?.collectorId);
   const K = kindOf(company);
   const dailyGoal = Number(company?.daily_goal) || (K.money ? 500 : 5);
-  const timerRef = useRef(null);
-  const loginStartTimeRef = useRef(Date.now());
 
   useEffect(() => {
     if (user?.id) fetchDashboardData();
   }, [user]);
 
-  useEffect(() => {
-    const tick = () => setRealTimeHMS(formatHMS(hoursServed + (Date.now() - loginStartTimeRef.current) / 3600000));
-    tick();
-    timerRef.current = setInterval(tick, 30000);
-    return () => clearInterval(timerRef.current);
-  }, [hoursServed]);
-
-  function formatHMS(decimalHours) {
-    if (!decimalHours || isNaN(decimalHours)) return '0 h 00';
-    const totalSeconds = Math.floor(decimalHours * 3600);
-    const h = Math.floor(totalSeconds / 3600);
-    const m = Math.floor((totalSeconds % 3600) / 60);
-    const s = totalSeconds % 60;
-    return `${h} h ${String(m).padStart(2, '0')}`;
-  }
 
   async function fetchDashboardData() {
     try {
@@ -74,7 +56,6 @@ export default function DashboardScreen() {
       if (collectorError) throw collectorError;
 
       setCollectorId(collector.id);
-      setHoursServed(Number(collector.hours_served || 0));
 
       const [{ data: donationsData }, { data: recentData }, { data: rawDonations }] = await Promise.all([
         supabase.from('donations').select('amount, created_at, status').eq('collector_id', collector.id).neq('status', 'failed'),
@@ -213,11 +194,9 @@ export default function DashboardScreen() {
               <CountUp value={todayAmount} style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit />
               <Text style={styles.statLabel}>$ aujourd'hui</Text>
             </View>
-            <View style={styles.stat}>
-              <Text style={[styles.statValue, { fontSize: 22, marginTop: 14 }]} numberOfLines={1} adjustsFontSizeToFit>{realTimeHMS}</Text>
-              <Text style={styles.statLabel}>En service</Text>
-            </View>
           </View>
+
+          <DutyCard collectorId={user?.collectorId} />
 
           {/* Dark card: total + dot matrix of today's goal */}
           <View style={styles.darkCard}>
