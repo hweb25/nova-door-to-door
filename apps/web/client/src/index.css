@@ -717,7 +717,7 @@
     letter-spacing: 0;
     white-space: nowrap;
     color: #6E6E6E !important;
-    padding: 12px 16px 12px 0 !important;
+    padding: 14px 16px !important;
   }
 
   tbody tr {
@@ -725,7 +725,7 @@
   }
 
   tbody tr:hover {
-    background: rgba(16, 185, 129, 0.04) !important;
+    background: rgba(255, 255, 255, 0.7) !important;
   }
 
   tbody td {

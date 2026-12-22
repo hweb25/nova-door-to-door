@@ -115,11 +115,11 @@ export function registerTeamRoutes(app: Express) {
     if (status === "dnk") query = query.eq("do_not_knock", true);
     else {
       query = query.eq("do_not_knock", false);
-      if (status === "todo") query = query.or("status.is.null,status.eq.non visité,status.eq.pending,status.eq.todo");
-      else if (status === "accepted") query = query.in("status", ["accepted", "accepté", "donated", "don"]);
-      else if (status === "refused") query = query.in("status", ["refused", "refusé"]);
-      else if (status === "absent") query = query.in("status", ["absent", "not_home"]);
-      else if (status === "later") query = query.not("callback_at", "is", null);
+      if (status === "todo") query = query.or("status.is.null,status.eq.non visité");
+      else if (status === "accepted") query = query.ilike("status", "%accept%");
+      else if (status === "refused") query = query.ilike("status", "%refus%");
+      else if (status === "absent") query = query.ilike("status", "%absent%");
+      else if (status === "later") query = query.or("status.ilike.%report%,status.ilike.%rappel%");
     }
     if (agent === "none") query = query.is("assigned_collector_id", null).is("collector_id", null);
     else if (/^\d+$/.test(agent)) query = query.or(`assigned_collector_id.eq.${agent},collector_id.eq.${agent}`);

@@ -21,23 +21,8 @@ type NavGroup = { label: string; href?: string; links?: NavLink[] };
 
 export const NAV: NavGroup[] = [
   { label: "Tableau de bord", href: "/dashboard" },
-  {
-    label: "Agents",
-    links: [
-      { href: "/collectors", label: "Agents actifs" },
-      { href: "/collector-tracking", label: "Suivi en temps réel" },
-      { href: "/performance", label: "Performance" },
-      { href: "/ranks", label: "Rangs" },
-    ],
-  },
-  {
-    label: "Adresses",
-    links: [
-      { href: "/donor-addresses", label: "Adresses donateurs" },
-      { href: "/address-assignment", label: "Assignation" },
-      { href: "/bulk-address-management", label: "Import en masse" },
-    ],
-  },
+  { label: "Agents", href: "/collectors" },
+  { label: "Adresses", href: "/donor-addresses" },
   {
     label: "Équipe",
     links: [
@@ -49,19 +34,14 @@ export const NAV: NavGroup[] = [
       { href: "/hr/roles", label: "Rôles" },
     ],
   },
-  {
-    label: "Finance",
-    links: [
-      { href: "/finance", label: "Dons et dépenses" },
-      { href: "/wallets", label: "Portefeuilles" },
-      { href: "/gestion-portefeuilles", label: "Gestion des portefeuilles" },
-    ],
-  },
+  { label: "Finance", href: "/finance" },
   { label: "En direct", href: "/live" },
   {
     label: "Plus",
     links: [
       { href: "/companies", label: "Entreprises" },
+      { href: "/performance", label: "Performance" },
+      { href: "/wallets", label: "Portefeuilles" },
       { href: "/analytics", label: "Analyses" },
       { href: "/campaigns", label: "Campagnes" },
       { href: "/documents", label: "Documents" },

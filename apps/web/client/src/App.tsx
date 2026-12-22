@@ -39,6 +39,9 @@ import { SimpleAuthProvider } from "@/hooks/use-simple-auth";
 
 // Import toutes les pages du portail
 import Collectors from "@/pages/collectors";
+import AgentsPage from "@/pages/office/agents";
+import AddressesPage from "@/pages/office/addresses";
+import LedgerPage from "@/pages/office/ledger";
 import Badges from "@/pages/badges";
 import Training from "@/pages/training";
 import Finance from "@/pages/finance";
@@ -87,12 +90,12 @@ function AppContent() {
       
       <SimpleProtectedRoute path="/dashboard" component={() => <Dashboard />} />
       <SimpleProtectedRoute path="/map" component={() => <Layout><Map /></Layout>} />
-      <SimpleProtectedRoute path="/collectors" component={() => <Collectors />} />
+      <SimpleProtectedRoute path="/collectors" component={() => <Layout><AgentsPage /></Layout>} />
       <SimpleProtectedRoute path="/collector-tracking" component={() => <Layout><LiveMap /></Layout>} />
       <SimpleProtectedRoute path="/live" component={() => <Layout><LiveMap /></Layout>} />
       <SimpleProtectedRoute path="/badges" component={() => <Badges />} />
       <SimpleProtectedRoute path="/training" component={() => <Training />} />
-      <SimpleProtectedRoute path="/finance" component={() => <Finance />} />
+      <SimpleProtectedRoute path="/finance" component={() => <Layout><LedgerPage /></Layout>} />
       <SimpleProtectedRoute path="/finance-advanced" component={() => <FinanceAdvanced />} />
       <SimpleProtectedRoute path="/analytics" component={() => <Analytics />} />
 
@@ -115,9 +118,9 @@ function AppContent() {
       <SimpleProtectedRoute path="/wallets" component={() => <Wallets />} />
       <SimpleProtectedRoute path="/wallet" component={() => <Wallets />} />
       <SimpleProtectedRoute path="/mlm" component={() => <MLM />} />
-      <SimpleProtectedRoute path="/donor-addresses" component={() => <DonorAddresses />} />
-      <SimpleProtectedRoute path="/address-assignment" component={() => <Layout><AddressAssignment /></Layout>} />
-      <SimpleProtectedRoute path="/bulk-address-management" component={() => <BulkAddressManagement />} />
+      <SimpleProtectedRoute path="/donor-addresses" component={() => <Layout><AddressesPage /></Layout>} />
+      <SimpleProtectedRoute path="/address-assignment" component={() => <Layout><AddressesPage /></Layout>} />
+      <SimpleProtectedRoute path="/bulk-address-management" component={() => <Layout><AddressesPage /></Layout>} />
       <SimpleProtectedRoute path="/gestion-portefeuilles" component={() => <GestionPortefeuilles />} />
       <SimpleProtectedRoute path="/finance/gestion-portefeuilles" component={() => <GestionPortefeuilles />} />
       <SimpleProtectedRoute path="/companies" component={() => <Layout><Companies /></Layout>} />
