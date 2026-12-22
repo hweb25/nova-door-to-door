@@ -42,7 +42,7 @@ const MainTabs = () => {
             return (
               <View style={styles.missionIconContainer}>
                 <LinearGradient
-                  colors={focused ? ['#F9D54A', '#F3C93A'] : ['#FFFFFF', '#FFFFFF']}
+                  colors={['#F9D54A', '#F3C93A']}
                   style={styles.missionIconGradient}
                 >
                   <Ionicons name="map" size={24} color="#262626" />
@@ -151,8 +151,8 @@ const styles = StyleSheet.create({
     borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: '#0F172A',
+    borderWidth: 4,
+    borderColor: '#262626',
     shadowColor: '#F9D54A',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,

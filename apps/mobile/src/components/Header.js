@@ -25,7 +25,7 @@ export default function Header() {
     <View style={styles.header}>
       <View style={styles.titleContainer}>
         <FontAwesome5 name="hand-holding-heart" size={18} color="#0059E4" style={styles.logo} />
-        <Text style={styles.title}>AZIRM Collector</Text>
+        <Text style={styles.title}>Nova</Text>
       </View>
 
       <View style={styles.actionsContainer}>

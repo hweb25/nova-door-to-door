@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AZIRM Collector",
+    "name": "Nova",
     "slug": "azirm",
     "icon": "./icon.png",
     "version": "2.0.0",
@@ -27,7 +27,8 @@
         "android.permission.INTERNET"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#262626"
       },
       "package": "com.azirm.collector",
       "config": {
@@ -43,14 +44,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow AZIRM Collector to access your camera to take photos of donation visits"
+          "cameraPermission": "Allow Nova to access your camera to take photos of donation visits"
         }
       ],
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow AZIRM Collector to use your location to track your collection route",
-          "locationAlwaysPermission": "Allow AZIRM Collector to use your location for collecting route data"
+          "locationAlwaysAndWhenInUsePermission": "Allow Nova to use your location to track your collection route",
+          "locationAlwaysPermission": "Allow Nova to use your location for collecting route data"
         }
       ],
       "expo-font"
@@ -60,6 +61,11 @@
         "projectId": "24282212-f5c4-4140-bc58-393e58e778b0"
       }
     },
-    "owner": "hweb"
+    "owner": "hweb",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#262626"
+    }
   }
 }

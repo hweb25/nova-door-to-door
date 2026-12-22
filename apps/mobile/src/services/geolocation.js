@@ -19,7 +19,7 @@ export const requestLocationPermissions = async () => {
     if (foregroundStatus !== 'granted') {
       Alert.alert(
         'Location Permissions Required',
-        'AZIRM Collector needs access to your location for tracking your collection route.',
+        'Nova needs access to your location for tracking your collection route.',
         [{ text: 'OK' }]
       );
       return false;
