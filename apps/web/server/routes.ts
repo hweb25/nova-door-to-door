@@ -6,6 +6,7 @@ import { setupSimpleAuth } from "./simple-auth";
 import { registerOverviewRoute } from "./overview";
 import { registerLiveRoute } from "./live";
 import { registerCompanyRoutes } from "./companies";
+import { registerTeamRoutes } from "./team";
 import { supabase } from "./supabase";
 import { storage } from "./storage-supabase-direct";
 import * as fs from "fs";
@@ -514,6 +515,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerOverviewRoute(app);
   registerLiveRoute(app);
   registerCompanyRoutes(app);
+  registerTeamRoutes(app);
 
   // Dashboard stats endpoint - Supabase only
   app.get("/api/dashboard/summary", async (req, res) => {

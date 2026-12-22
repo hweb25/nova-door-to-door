@@ -5,7 +5,7 @@ const KINDS = ["donation", "sale", "subscription", "lead"] as const;
 const MANAGERS = ["admin", "super_admin", "manager", "supervisor", "director"];
 
 // Only managers may change companies, products and assignments.
-async function requireManager(req: Request, res: Response, next: NextFunction) {
+export async function requireManager(req: Request, res: Response, next: NextFunction) {
   const authId = (req as any).user?.id;
   if (!authId) return res.status(401).json({ error: "Connexion requise" });
   const { data } = await supabase.from("users").select("role").eq("auth_id", authId).maybeSingle();
