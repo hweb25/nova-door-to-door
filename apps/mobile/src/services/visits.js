@@ -37,14 +37,21 @@ const isDuplicate = (e) => e?.code === '23505';
 async function send(v) {
   if (v.donation) {
     const d = v.donation;
-    const method = PAYMENTS.find((p) => p.key === d.method) || PAYMENTS[0];
+    const kind = d.kind || 'donation';
+    const method = d.method ? (PAYMENTS.find((p) => p.key === d.method) || PAYMENTS[0]) : null;
+    // Leads are prospects, not money; subscriptions are signed contracts.
+    const status = kind === 'lead' ? 'pending' : method ? method.status : 'completed';
     const { error } = await supabase.from('donations').insert([{
       client_ref: v.ref,
       address_id: v.addressId || null,
       collector_id: v.collectorId,
-      amount: d.amount,
-      payment_method: method.label,
-      status: method.status,
+      company_id: d.companyId ?? null,
+      kind,
+      items: d.items?.length ? d.items : null,
+      appointment_at: d.appointmentAt || null,
+      amount: d.amount || 0,
+      payment_method: method ? method.label : null,
+      status,
       donor_name: d.donorName || null,
       donor_email: d.donorEmail || null,
       donor_phone: d.donorPhone || null,

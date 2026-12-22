@@ -120,7 +120,7 @@ function AppContent() {
       <SimpleProtectedRoute path="/bulk-address-management" component={() => <BulkAddressManagement />} />
       <SimpleProtectedRoute path="/gestion-portefeuilles" component={() => <GestionPortefeuilles />} />
       <SimpleProtectedRoute path="/finance/gestion-portefeuilles" component={() => <GestionPortefeuilles />} />
-      <SimpleProtectedRoute path="/companies" component={() => <Companies />} />
+      <SimpleProtectedRoute path="/companies" component={() => <Layout><Companies /></Layout>} />
 
       {/* HR System Routes */}
       <SimpleProtectedRoute path="/hr" component={() => <HRDashboard />} />

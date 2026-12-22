@@ -16,6 +16,7 @@ import {
   loadHistory, callbackPresets, formatWhen,
 } from '../services/visits';
 import { startTour, stopTour, isOnTour } from '../services/liveTracking';
+import { useCompany, kindOf, appointmentPresets } from '../services/company';
 
 const INK = COLORS.ink;
 const YELLOW = COLORS.yellow;
@@ -57,6 +58,7 @@ export default function RouteScreen() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const collectorId = user?.collectorId;
+  const company = useCompany(collectorId);
 
   const [missions, setMissions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -401,6 +403,7 @@ export default function RouteScreen() {
         visible={visitOpen}
         address={sel}
         collectorId={collectorId}
+        company={company}
         me={me}
         onClose={() => setVisitOpen(false)}
         onSaved={async (res) => { await afterSave(res); }}
@@ -410,6 +413,7 @@ export default function RouteScreen() {
         visible={freeOpen}
         address={null}
         collectorId={collectorId}
+        company={company}
         me={me}
         onClose={() => setFreeOpen(false)}
         onSaved={afterSave}
@@ -461,11 +465,19 @@ export default function RouteScreen() {
 }
 
 // ---------------- Visit modal ----------------
-function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNext }) {
+function VisitModal({ visible, address, collectorId, company, me, onClose, onSaved, onNext }) {
   const free = !address;
+  const K = kindOf(company);
+  const kind = company?.kind || 'donation';
+  const products = company?.products || [];
+  const quickAmounts = company?.settings?.quick_amounts || QUICK_AMOUNTS;
+
   const [outcome, setOutcome] = useState(free ? 'accepted' : null);
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('cash');
+  const [cart, setCart] = useState({});
+  const [pick, setPick] = useState(null);
+  const [appt, setAppt] = useState(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -474,23 +486,42 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState(null);
   const presets = useMemo(callbackPresets, [visible]);
+  const apptPresets = useMemo(appointmentPresets, [visible]);
 
   useEffect(() => {
     if (visible) {
-      setOutcome(free ? 'accepted' : null); setAmount(''); setMethod('cash'); setName(address?.full_name || '');
-      setPhone(''); setEmail(''); setNotes(''); setCallback(null); setSaving(false); setResult(null);
+      setOutcome(free ? 'accepted' : null); setAmount(''); setMethod('cash'); setCart({}); setPick(null); setAppt(null);
+      setName(address?.full_name || ''); setPhone(address?.phone_number || ''); setEmail('');
+      setNotes(''); setCallback(null); setSaving(false); setResult(null);
     }
   }, [visible]);
 
-  const value = parseFloat(String(amount).replace(',', '.'));
-  const needsAmount = outcome === 'accepted';
+  const deal = outcome === 'accepted';
+  const cartItems = products.filter((p) => cart[p.id] > 0).map((p) => ({ product_id: p.id, name: p.name, price: Number(p.price), qty: cart[p.id], unit: p.unit }));
+  const picked = products.find((p) => p.id === pick);
+  const total =
+    kind === 'sale' ? cartItems.reduce((s, i) => s + i.price * i.qty, 0)
+    : kind === 'subscription' ? Number(picked?.price || 0)
+    : kind === 'lead' ? 0
+    : parseFloat(String(amount).replace(',', '.')) || 0;
+
   const emailOk = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const canSave = !!outcome && !saving && (!needsAmount || value > 0) && emailOk && (!free || name.trim());
+  const customerOk = !K.needsCustomer || (name.trim() && phone.trim().length >= 7);
+  const dealOk =
+    kind === 'sale' ? total > 0
+    : kind === 'subscription' ? !!picked
+    : kind === 'lead' ? !!appt
+    : total > 0;
+  const canSave = !!outcome && !saving && emailOk && (!deal || (dealOk && customerOk)) && (!free || name.trim());
+
+  const setQty = (id, d) => { tap(); setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] || 0) + d) })); };
 
   const save = async () => {
     if (!collectorId) { Alert.alert('Profil incomplet', "Votre compte n'est lié à aucun agent. Contactez votre bureau."); return; }
     setSaving(true);
     try {
+      const items = kind === 'sale' ? cartItems
+        : picked ? [{ product_id: picked.id, name: picked.name, price: Number(picked.price), qty: 1, unit: picked.unit }] : null;
       const res = await saveVisit({
         addressId: address?.id ?? null,
         visitCount: address?.count || 0,
@@ -499,8 +530,11 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
         notes: notes.trim(),
         callbackAt: (outcome === 'absent' || outcome === 'later') ? callback?.toISOString() ?? null : null,
         lat: me?.latitude, lng: me?.longitude,
-        donation: needsAmount ? {
-          amount: Math.round(value * 100) / 100, method,
+        donation: deal ? {
+          kind, companyId: company?.id ?? null, items,
+          amount: Math.round(total * 100) / 100,
+          method: K.payments ? method : null,
+          appointmentAt: kind === 'lead' ? appt?.toISOString() : null,
           donorName: name.trim(), donorPhone: phone.trim(), donorEmail: email.trim(),
         } : null,
       });
@@ -509,13 +543,28 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
       await onSaved(res);
     } catch (e) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-      Alert.alert("Visite non enregistrée", e?.message || 'Réessayez dans un instant.');
+      Alert.alert('Visite non enregistrée', e?.message || 'Réessayez dans un instant.');
     } finally {
       setSaving(false);
     }
   };
 
   const pay = PAYMENTS.find((p) => p.key === method);
+  const successTitle = !deal ? 'Visite enregistrée'
+    : kind === 'lead' ? 'Rendez-vous noté'
+    : kind === 'subscription' ? 'Inscription enregistrée'
+    : `${money(total)} enregistré`;
+  const successText = result?.queued
+    ? 'Pas de réseau : la visite est gardée sur le téléphone et partira automatiquement.'
+    : deal && kind === 'lead' ? `${formatWhen(appt?.toISOString())} · ${name.trim()}`
+    : deal && kind === 'subscription' ? `${picked?.name} · ${money(total)}/mois`
+    : deal && K.payments && pay?.status === 'pending' ? 'Le virement restera « en attente » jusqu’à sa réception par le bureau.'
+    : callback ? `Rappel prévu ${formatWhen(callback.toISOString())}.` : 'Merci, c’est noté.';
+  const buttonText = saving ? 'Enregistrement…'
+    : !deal ? 'Enregistrer'
+    : K.money && total > 0 ? `${K.verb} · ${money(total)}`
+    : K.verb;
+  const outcomes = { ...OUTCOMES, accepted: { ...OUTCOMES.accepted, label: K.yes, hint: K.yesHint } };
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -525,16 +574,8 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
           {result ? (
             <View style={{ alignItems: 'center', paddingVertical: 24 }}>
               <View style={s.successCircle}><Ionicons name="checkmark" size={40} color={INK} /></View>
-              <Text style={s.successTitle}>
-                {needsAmount ? `${money(value)} enregistré` : 'Visite enregistrée'}
-              </Text>
-              <Text style={[s.muted, { textAlign: 'center', marginTop: 6, maxWidth: 280 }]}>
-                {result.queued
-                  ? "Pas de réseau : la visite est gardée sur le téléphone et partira automatiquement."
-                  : needsAmount && pay?.status === 'pending'
-                    ? 'Le virement apparaîtra comme « en attente » jusqu’à sa réception par le bureau.'
-                    : callback ? `Rappel prévu ${formatWhen(callback.toISOString())}.` : 'Merci, c’est noté.'}
-              </Text>
+              <Text style={s.successTitle}>{successTitle}</Text>
+              <Text style={[s.muted, { textAlign: 'center', marginTop: 6, maxWidth: 280 }]}>{successText}</Text>
               <TouchableOpacity style={[s.primaryBtn, { alignSelf: 'stretch', marginTop: 24 }]} onPress={onNext}>
                 <Text style={s.primaryText}>{free ? 'Terminer' : 'Porte suivante'}</Text>
                 <View style={s.primaryDot}><Ionicons name="arrow-forward" size={18} color={INK} style={{ transform: [{ rotate: '-45deg' }] }} /></View>
@@ -544,8 +585,8 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
             <>
               <View style={s.modalHead}>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.modalTitle}>{free ? 'Don hors adresse' : 'Résultat de la visite'}</Text>
-                  {!free && <Text style={s.muted} numberOfLines={1}>{address?.address}</Text>}
+                  <Text style={s.modalTitle}>{free ? K.title : 'Résultat de la visite'}</Text>
+                  <Text style={s.muted} numberOfLines={1}>{free ? company?.name || '' : address?.address}</Text>
                 </View>
                 <TouchableOpacity onPress={onClose} style={s.closeBtn} accessibilityLabel="Annuler"><Ionicons name="close" size={18} color={INK} /></TouchableOpacity>
               </View>
@@ -553,7 +594,7 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
               <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
                 {!free && (
                   <View style={s.outcomeGrid}>
-                    {Object.entries(OUTCOMES).map(([k, o]) => {
+                    {Object.entries(outcomes).map(([k, o]) => {
                       const on = outcome === k;
                       return (
                         <TouchableOpacity key={k} style={[s.outcome, on && (k === 'accepted' ? s.outcomeYes : s.outcomeOn)]} onPress={() => { tap(); setOutcome(k); }}>
@@ -568,22 +609,15 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
                   </View>
                 )}
 
-                {needsAmount && (
+                {deal && kind === 'donation' && (
                   <>
                     <View style={s.amountRow}>
-                      <TextInput
-                        style={s.amountInput}
-                        value={amount}
-                        onChangeText={(t) => setAmount(t.replace(/[^0-9.,]/g, ''))}
-                        placeholder="0"
-                        placeholderTextColor="#C9C5B9"
-                        keyboardType="decimal-pad"
-                        accessibilityLabel="Montant du don"
-                      />
+                      <TextInput style={s.amountInput} value={amount} onChangeText={(t) => setAmount(t.replace(/[^0-9.,]/g, ''))}
+                        placeholder="0" placeholderTextColor="#C9C5B9" keyboardType="decimal-pad" accessibilityLabel="Montant" />
                       <Text style={s.amountCur}>$</Text>
                     </View>
                     <View style={s.quickRow}>
-                      {QUICK_AMOUNTS.map((a) => {
+                      {quickAmounts.map((a) => {
                         const on = String(a) === amount;
                         return (
                           <TouchableOpacity key={a} style={[s.quick, on && s.quickOn]} onPress={() => { tap(); setAmount(String(a)); }}>
@@ -592,7 +626,78 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
                         );
                       })}
                     </View>
+                  </>
+                )}
 
+                {deal && kind === 'sale' && (
+                  <>
+                    <Text style={s.sectionLabel}>Produits</Text>
+                    {products.map((p) => {
+                      const q = cart[p.id] || 0;
+                      return (
+                        <View key={p.id} style={[s.prodRow, q > 0 && s.prodRowOn]}>
+                          <View style={{ flex: 1 }}>
+                            <Text style={s.prodName}>{p.name}</Text>
+                            <Text style={s.muted}>{money(p.price)}{p.unit === 'mois' ? ' / mois' : ''}{p.description ? ` · ${p.description}` : ''}</Text>
+                          </View>
+                          <View style={s.stepper}>
+                            <TouchableOpacity style={s.stepBtn} onPress={() => setQty(p.id, -1)} disabled={!q} accessibilityLabel={`Retirer ${p.name}`}>
+                              <Ionicons name="remove" size={16} color={q ? INK : '#C9C5B9'} />
+                            </TouchableOpacity>
+                            <Text style={s.stepQty}>{q}</Text>
+                            <TouchableOpacity style={[s.stepBtn, { backgroundColor: YELLOW }]} onPress={() => setQty(p.id, 1)} accessibilityLabel={`Ajouter ${p.name}`}>
+                              <Ionicons name="add" size={16} color={INK} />
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      );
+                    })}
+                    {!products.length && <Text style={s.note}>Aucun produit n’est configuré pour {company?.name}. Contactez votre bureau.</Text>}
+                    <View style={s.totalRow}>
+                      <Text style={s.totalLabel}>Total</Text>
+                      <Text style={s.totalValue}>{money(total)}</Text>
+                    </View>
+                  </>
+                )}
+
+                {deal && (kind === 'subscription' || kind === 'lead') && (
+                  <>
+                    <Text style={s.sectionLabel}>{kind === 'subscription' ? 'Forfait choisi' : 'Intérêt'}</Text>
+                    {products.map((p) => {
+                      const on = pick === p.id;
+                      return (
+                        <TouchableOpacity key={p.id} style={[s.prodRow, on && s.prodRowDark]} onPress={() => { tap(); setPick(on ? null : p.id); }}>
+                          <View style={{ flex: 1 }}>
+                            <Text style={[s.prodName, on && { color: '#FFF' }]}>{p.name}</Text>
+                            {p.description ? <Text style={[s.muted, on && { color: 'rgba(255,255,255,0.6)' }]}>{p.description}</Text> : null}
+                          </View>
+                          {kind === 'subscription' && <Text style={[s.prodPrice, on && { color: YELLOW }]}>{money(p.price)}<Text style={s.prodUnit}>/mois</Text></Text>}
+                          {on && kind === 'lead' && <Ionicons name="checkmark-circle" size={22} color={YELLOW} />}
+                        </TouchableOpacity>
+                      );
+                    })}
+                    {!products.length && <Text style={s.note}>Aucune offre n’est configurée pour {company?.name}. Contactez votre bureau.</Text>}
+                  </>
+                )}
+
+                {deal && kind === 'lead' && (
+                  <>
+                    <Text style={s.sectionLabel}>Rendez-vous</Text>
+                    <View style={s.quickRow}>
+                      {apptPresets.map((p) => {
+                        const on = appt && appt.getTime() === p.date.getTime();
+                        return (
+                          <TouchableOpacity key={p.key} style={[s.cbChip, on && s.quickOn]} onPress={() => { tap(); setAppt(on ? null : p.date); }}>
+                            <Text style={[s.cbText, on && { color: YELLOW }]}>{p.label}</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </>
+                )}
+
+                {deal && K.payments && (
+                  <>
                     <Text style={s.sectionLabel}>Paiement</Text>
                     <View style={s.payGrid}>
                       {PAYMENTS.map((p) => {
@@ -605,13 +710,20 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
                         );
                       })}
                     </View>
-                    {method === 'card' && <Text style={s.note}>Encaissez d’abord sur le terminal du bureau, puis confirmez ici.</Text>}
-                    {method === 'transfer' && <Text style={s.note}>Le don restera « en attente » jusqu’à réception du virement.</Text>}
+                    {method === 'card' && <Text style={s.note}>Encaissez d’abord sur le terminal, puis confirmez ici.</Text>}
+                    {method === 'transfer' && <Text style={s.note}>Restera « en attente » jusqu’à réception du virement.</Text>}
+                  </>
+                )}
 
-                    <Text style={s.sectionLabel}>Donateur</Text>
-                    <Field value={name} onChangeText={setName} placeholder={free ? 'Nom du donateur (obligatoire)' : 'Nom du donateur'} autoCapitalize="words" />
-                    <Field value={phone} onChangeText={setPhone} placeholder="Téléphone (pour le reçu)" keyboardType="phone-pad" />
-                    <Field value={email} onChangeText={setEmail} placeholder="Email (pour le reçu)" keyboardType="email-address" autoCapitalize="none" invalid={!emailOk} />
+                {deal && (
+                  <>
+                    <Text style={s.sectionLabel}>{kind === 'donation' ? 'Donateur' : 'Client'}</Text>
+                    <Field value={name} onChangeText={setName} autoCapitalize="words"
+                      placeholder={K.needsCustomer || free ? 'Nom complet (obligatoire)' : 'Nom (facultatif)'} />
+                    <Field value={phone} onChangeText={setPhone} keyboardType="phone-pad"
+                      placeholder={K.needsCustomer ? 'Téléphone (obligatoire)' : 'Téléphone (pour le reçu)'} />
+                    <Field value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" invalid={!emailOk}
+                      placeholder={kind === 'subscription' ? 'Email (pour le contrat)' : 'Email (pour le reçu)'} />
                   </>
                 )}
 
@@ -634,20 +746,14 @@ function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNex
                 {outcome && (
                   <>
                     <Text style={s.sectionLabel}>Note</Text>
-                    <Field
-                      value={notes}
-                      onChangeText={setNotes}
-                      placeholder={outcome === 'refused' ? 'Raison (déjà donateur, pas intéressé…)' : 'Ex. : chien, sonner deux fois, 2e étage'}
-                      multiline
-                    />
+                    <Field value={notes} onChangeText={setNotes} multiline
+                      placeholder={outcome === 'refused' ? 'Raison (déjà client, pas intéressé…)' : 'Ex. : chien, sonner deux fois, 2e étage'} />
                   </>
                 )}
               </ScrollView>
 
               <TouchableOpacity style={[s.primaryBtn, !canSave && { opacity: 0.45 }]} disabled={!canSave} onPress={save}>
-                <Text style={s.primaryText}>
-                  {saving ? 'Enregistrement…' : needsAmount && value > 0 ? `Confirmer ${money(value)}` : 'Enregistrer'}
-                </Text>
+                <Text style={s.primaryText} numberOfLines={1}>{buttonText}</Text>
                 <View style={s.primaryDot}>
                   {saving ? <ActivityIndicator color={INK} size="small" /> : <Ionicons name="checkmark" size={18} color={INK} />}
                 </View>
@@ -784,6 +890,18 @@ const s = StyleSheet.create({
   cbChip: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, justifyContent: 'center' },
   cbText: { fontSize: 14, color: INK },
   field: { height: 50, borderRadius: 25, borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.bgSurface, paddingHorizontal: 18, fontSize: 15, color: INK, marginBottom: 8 },
+  prodRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, padding: 14, marginBottom: 8 },
+  prodRowOn: { borderColor: YELLOW, backgroundColor: COLORS.butter },
+  prodRowDark: { backgroundColor: INK, borderColor: INK },
+  prodName: { fontSize: 15, color: INK },
+  prodPrice: { fontSize: 18, fontWeight: '300', color: INK },
+  prodUnit: { fontSize: 12 },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  stepBtn: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: COLORS.line, alignItems: 'center', justifyContent: 'center' },
+  stepQty: { fontSize: 16, color: INK, minWidth: 16, textAlign: 'center' },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6, paddingHorizontal: 6 },
+  totalLabel: { fontSize: 14, color: COLORS.textMuted },
+  totalValue: { fontSize: 32, fontWeight: '200', color: INK },
   successCircle: { width: 88, height: 88, borderRadius: 44, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
   successTitle: { fontSize: 28, fontWeight: '200', color: INK, marginTop: 18, letterSpacing: -0.5 },
 
