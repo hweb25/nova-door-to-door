@@ -2,11 +2,12 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { MAPLIBRE_JS, MAPLIBRE_CSS } from './maplibreAssets';
 
-const HTML = `<!DOCTYPE html><html><head>
+const TEMPLATE = `<!DOCTYPE html><html><head>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>__MLCSS__</style>
+<script>__MLJS__</script>
 <style>
   html,body,#map{margin:0;height:100%;width:100%;background:#EEECE5}
   .m{width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;
@@ -23,7 +24,12 @@ const HTML = `<!DOCTYPE html><html><head>
 </style></head><body><div id="map"></div><script>
   const post = (o) => window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify(o));
   let map, markers = {}, meMarker = null;
+  window.onerror = (m) => post({ type: 'error', message: String(m).slice(0, 120) });
   try {
+    if (typeof maplibregl === 'undefined') throw new Error('moteur de carte absent');
+    if (!maplibregl.supported || !maplibregl.supported()) { /* v4 has no supported(); WebGL is checked below */ }
+    const probe = document.createElement('canvas');
+    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('WebGL indisponible');
     map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/positron',
       center: [-73.5673, 45.5017], zoom: 11, attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false });
     map.on('load', () => {
@@ -68,10 +74,19 @@ const HTML = `<!DOCTYPE html><html><head>
   window.fly = (p, z, offsetY) => map.easeTo({ center: [p.lng, p.lat], zoom: z || 16, offset: [0, offsetY || 0], duration: 600 });
 </script></body></html>`;
 
+// Inline the engine with a function replacer so `$` sequences in the library are kept verbatim.
+const HTML = TEMPLATE.replace('__MLCSS__', () => MAPLIBRE_CSS).replace('__MLJS__', () => MAPLIBRE_JS.replace(/<\/script/gi, '<\\/script'));
+
 const NovaMap = forwardRef(function NovaMap({ markers, me, route, onMarkerPress, style }, ref) {
   const web = useRef(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [reason, setReason] = useState('');
+  useEffect(() => {
+    if (ready) return undefined;
+    const t = setTimeout(() => { if (!ready) { setFailed(true); setReason((r) => r || 'délai dépassé'); } }, 15000);
+    return () => clearTimeout(t);
+  }, [ready]);
   const run = (js) => web.current?.injectJavaScript(`try{${js}}catch(e){};true;`);
 
   useImperativeHandle(ref, () => ({
@@ -100,20 +115,23 @@ const NovaMap = forwardRef(function NovaMap({ markers, me, route, onMarkerPress,
         originWhitelist={['*']}
         javaScriptEnabled
         domStorageEnabled
+        mixedContentMode="always"
+        androidLayerType="hardware"
+        onRenderProcessGone={() => { setReady(false); setFailed(true); setReason('moteur de rendu redémarré'); }}
         setSupportMultipleWindows={false}
         overScrollMode="never"
         style={{ backgroundColor: '#EEECE5' }}
         onMessage={(e) => {
           let msg; try { msg = JSON.parse(e.nativeEvent.data); } catch { return; }
           if (msg.type === 'ready') { setReady(true); setFailed(false); }
-          if (msg.type === 'error' && !ready) setFailed(true);
+          if (msg.type === 'error' && !ready) { setFailed(true); setReason(msg.message || ''); }
           if (msg.type === 'press') onMarkerPress?.(msg.id);
         }}
         onError={() => setFailed(true)}
       />
       {failed && !ready && (
         <View style={s.fallback} pointerEvents="none">
-          <Text style={s.fallbackText}>Carte indisponible sans réseau. La liste et « Prochaine porte » fonctionnent toujours.</Text>
+          <Text style={s.fallbackText}>Carte indisponible{reason ? ` (${reason})` : ''}. La liste et « Prochaine porte » fonctionnent toujours.</Text>
         </View>
       )}
     </View>
