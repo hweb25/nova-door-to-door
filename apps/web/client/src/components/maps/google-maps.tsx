@@ -316,17 +316,14 @@ const FallbackMap: React.FC<{
     return L.divIcon({ html: svg, className: 'custom-marker-icon', iconSize: [28, 38], iconAnchor: [14, 38], popupAnchor: [0, -38] });
   };
 
-  // Use CartoDB dark tiles for better look
-  const isDark = document.documentElement.classList.contains('dark');
-  const tileUrl = isDark
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  // OpenStreetMap tiles: free, no API key (attribution required).
+  const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   return (
     <>
       <style>{`.custom-marker-icon { background: transparent !important; border: none !important; } .leaflet-container { width: 100%; height: 100%; border-radius: 0.75rem; z-index: 1; }`}</style>
       <MapContainer center={[center.lat, center.lng]} zoom={zoom} style={{ width: '100%', height: '100%', borderRadius: '0.75rem' }} scrollWheelZoom={true}>
-        <TileLayer attribution='&copy; <a href="https://carto.com">CARTO</a>' url={tileUrl} />
+        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url={tileUrl} maxZoom={19} />
         {(polygons || []).map((poly: any, idx: number) => (
           <LPolygon key={idx} positions={poly.paths.map((p: any) => [p.lat, p.lng])} pathOptions={{ fillColor: poly.options?.fillColor || '#3b82f6', color: poly.options?.strokeColor || '#2563eb', fillOpacity: poly.options?.fillOpacity ?? 0.3, opacity: poly.options?.strokeOpacity ?? 0.8, weight: poly.options?.strokeWeight ?? 2 }} />
         ))}
