@@ -11,7 +11,12 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.azirm.collector"
+      "bundleIdentifier": "com.azirm.collector",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "location"
+        ]
+      }
     },
     "android": {
       "permissions": [
@@ -24,7 +29,11 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.NFC",
-        "android.permission.INTERNET"
+        "android.permission.INTERNET",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE_LOCATION"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -50,8 +59,10 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow Nova to use your location to track your collection route",
-          "locationAlwaysPermission": "Allow Nova to use your location for collecting route data"
+          "locationAlwaysAndWhenInUsePermission": "Nova partage votre position avec votre bureau pendant la tournée, même écran éteint.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "locationWhenInUsePermission": "Nova utilise votre position pour vous guider vers les adresses de votre tournée."
         }
       ],
       "expo-font"

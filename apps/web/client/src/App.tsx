@@ -43,7 +43,7 @@ import Badges from "@/pages/badges";
 import Training from "@/pages/training";
 import Finance from "@/pages/finance";
 import FinanceAdvanced from "@/pages/finance-advanced";
-import CollectorTracking from "@/pages/collector-tracking";
+import LiveMap from "@/pages/live-map";
 import Analytics from "@/pages/analytics";
 
 import Gamification from "@/pages/gamification";
@@ -88,7 +88,8 @@ function AppContent() {
       <SimpleProtectedRoute path="/dashboard" component={() => <Dashboard />} />
       <SimpleProtectedRoute path="/map" component={() => <Layout><Map /></Layout>} />
       <SimpleProtectedRoute path="/collectors" component={() => <Collectors />} />
-      <SimpleProtectedRoute path="/collector-tracking" component={() => <CollectorTracking />} />
+      <SimpleProtectedRoute path="/collector-tracking" component={() => <Layout><LiveMap /></Layout>} />
+      <SimpleProtectedRoute path="/live" component={() => <Layout><LiveMap /></Layout>} />
       <SimpleProtectedRoute path="/badges" component={() => <Badges />} />
       <SimpleProtectedRoute path="/training" component={() => <Training />} />
       <SimpleProtectedRoute path="/finance" component={() => <Finance />} />

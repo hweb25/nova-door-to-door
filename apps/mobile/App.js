@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "./src/context/AuthContext";
 import { ConnectivityProvider } from "./src/context/ConnectivityContext";
 import AppNavigator from "./src/navigation/AppNavigator";
+import "./src/services/liveTracking"; // registers the background location task
 import Toast from "react-native-toast-message";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";

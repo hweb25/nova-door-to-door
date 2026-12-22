@@ -15,6 +15,7 @@ import {
   OUTCOMES, PAYMENTS, outcomeOf, saveVisit, flushQueue, pendingCount,
   loadHistory, callbackPresets, formatWhen,
 } from '../services/visits';
+import { startTour, stopTour, isOnTour } from '../services/liveTracking';
 
 const INK = COLORS.ink;
 const YELLOW = COLORS.yellow;
@@ -69,10 +70,12 @@ export default function RouteScreen() {
   const [freeOpen, setFreeOpen] = useState(false);
   const [queued, setQueued] = useState(0);
   const [today, setToday] = useState({ count: 0, amount: 0 });
+  const [live, setLive] = useState(false);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const pulse = useRef(new Animated.Value(0)).current;
 
   const mapRef = useRef(null);
   const watchRef = useRef(null);
-  const lastPing = useRef(0);
   const centered = useRef(false);
   const sheetAnim = useRef(new Animated.Value(0)).current;
 
@@ -115,6 +118,32 @@ export default function RouteScreen() {
     return () => { sub.remove(); clearInterval(timer); };
   }, [refresh, sync]);
 
+  // ---------- Live tour ----------
+  useEffect(() => { isOnTour().then(setLive); }, []);
+  useEffect(() => {
+    if (!live) return;
+    const loop = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 1400, useNativeDriver: true }));
+    loop.start();
+    return () => { loop.stop(); pulse.setValue(0); };
+  }, [live]);
+
+  const toggleLive = async () => {
+    if (!collectorId || liveBusy) return;
+    tap();
+    if (live) {
+      Alert.alert('Terminer la tournée ?', 'Votre position ne sera plus partagée avec le bureau.', [
+        { text: 'Continuer', style: 'cancel' },
+        { text: 'Terminer', style: 'destructive', onPress: async () => { setLiveBusy(true); await stopTour(collectorId); setLive(false); setLiveBusy(false); } },
+      ]);
+      return;
+    }
+    setLiveBusy(true);
+    const res = await startTour(collectorId).catch((e) => ({ ok: false, reason: e?.message }));
+    setLiveBusy(false);
+    if (res.ok) { setLive(true); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); }
+    else Alert.alert('Suivi non démarré', res.reason || 'Réessayez.', [{ text: 'OK' }, { text: 'Réglages', onPress: () => Linking.openSettings() }]);
+  };
+
   // ---------- Location ----------
   useEffect(() => {
     let cancelled = false;
@@ -125,18 +154,6 @@ export default function RouteScreen() {
         { accuracy: Location.Accuracy.High, timeInterval: 4000, distanceInterval: 5 },
         ({ coords }) => {
           setMe({ latitude: coords.latitude, longitude: coords.longitude });
-          const now = Date.now();
-          if (collectorId && now - lastPing.current > 30000) {
-            lastPing.current = now;
-            const ts = new Date().toISOString();
-            supabase.from('collector_locations').insert([{
-              collector_id: collectorId, latitude: String(coords.latitude), longitude: String(coords.longitude),
-              accuracy: coords.accuracy ?? null, status: 'active', timestamp: ts,
-            }]).then(() => {});
-            supabase.from('collectors').update({
-              last_location_lat: coords.latitude, last_location_lng: coords.longitude, last_location_timestamp: ts,
-            }).eq('id', collectorId).then(() => {});
-          }
         },
       );
     })();
@@ -236,17 +253,25 @@ export default function RouteScreen() {
           <View>
             <Text style={s.headerTitle}>Ma tournée</Text>
             <Text style={s.headerSub}>{done} sur {counts.all} portes · {money(today.amount)} aujourd'hui</Text>
+            {queued > 0 && (
+              <TouchableOpacity onPress={sync} style={s.queueBadge} accessibilityLabel="Envoyer les visites en attente">
+                <Ionicons name="cloud-upload-outline" size={13} color={INK} />
+                <Text style={s.queueText}>{queued} visite{queued > 1 ? 's' : ''} en attente d’envoi</Text>
+              </TouchableOpacity>
+            )}
           </View>
-          {queued > 0 ? (
-            <TouchableOpacity style={s.queueBadge} onPress={sync} accessibilityLabel="Envoyer les visites en attente">
-              <Ionicons name="cloud-upload-outline" size={14} color={INK} />
-              <Text style={s.queueText}>{queued} en attente</Text>
-            </TouchableOpacity>
-          ) : (
-            <View style={s.donutWrap}>
-              <Text style={s.donutText}>{Math.round(progress * 100)}%</Text>
-            </View>
-          )}
+          <TouchableOpacity style={[s.livePill, live && s.livePillOn]} onPress={toggleLive} disabled={liveBusy}
+            accessibilityLabel={live ? 'Terminer la tournée' : 'Démarrer la tournée'}>
+            {liveBusy ? <ActivityIndicator size="small" color={live ? '#FFF' : INK} /> : (
+              <>
+                <View style={s.liveDotWrap}>
+                  {live && <Animated.View style={[s.liveHalo, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 2.6] }) }] }]} />}
+                  <View style={[s.liveDot, { backgroundColor: live ? '#4ADE80' : INK }]} />
+                </View>
+                <Text style={[s.liveText, live && { color: '#FFF' }]}>{live ? 'En direct' : 'Démarrer'}</Text>
+              </>
+            )}
+          </TouchableOpacity>
         </View>
         <View style={s.segBar}>
           <View style={[s.seg, { flex: counts.accepted || 0.0001, backgroundColor: YELLOW }]} />
@@ -678,7 +703,13 @@ const s = StyleSheet.create({
   headerSub: { fontSize: 13, color: COLORS.textMuted, marginTop: 2 },
   donutWrap: { height: 36, minWidth: 56, paddingHorizontal: 12, borderRadius: 18, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
   donutText: { fontSize: 14, color: INK, fontWeight: '500' },
-  queueBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: COLORS.butter },
+  queueBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: COLORS.butter, marginTop: 6 },
+  livePill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: YELLOW, minWidth: 104, justifyContent: 'center' },
+  livePillOn: { backgroundColor: INK },
+  liveDotWrap: { width: 10, height: 10, alignItems: 'center', justifyContent: 'center' },
+  liveDot: { width: 10, height: 10, borderRadius: 5 },
+  liveHalo: { position: 'absolute', width: 10, height: 10, borderRadius: 5, backgroundColor: '#4ADE80' },
+  liveText: { fontSize: 14, color: INK, fontWeight: '500' },
   queueText: { fontSize: 12, color: INK },
   segBar: { flexDirection: 'row', gap: 3, height: 8, marginTop: 12 },
   seg: { borderRadius: 4 },

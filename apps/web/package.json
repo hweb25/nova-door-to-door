@@ -98,6 +98,7 @@
     "jszip": "^3.10.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.453.0",
+    "maplibre-gl": "^4.7.1",
     "markdown-it": "^14.1.0",
     "memoizee": "^0.4.17",
     "moment": "^2.30.1",

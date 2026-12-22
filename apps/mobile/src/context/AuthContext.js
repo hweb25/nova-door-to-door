@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../supabase';
+import { stopTour } from '../services/liveTracking';
 
 const AuthContext = createContext({});
 
@@ -166,6 +167,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     setIsLoading(true);
     try {
+      await stopTour(user?.collectorId).catch(() => {});
       const now = Date.now();
       const currentUserName = getUserName(user);
 

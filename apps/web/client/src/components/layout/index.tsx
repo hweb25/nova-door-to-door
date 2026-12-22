@@ -57,7 +57,7 @@ export const NAV: NavGroup[] = [
       { href: "/gestion-portefeuilles", label: "Gestion des portefeuilles" },
     ],
   },
-  { label: "Carte", href: "/map" },
+  { label: "En direct", href: "/live" },
   {
     label: "Plus",
     links: [
