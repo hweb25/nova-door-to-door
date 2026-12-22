@@ -14,7 +14,7 @@ export function registerLiveRoute(app: Express) {
       start.setHours(0, 0, 0, 0);
       const since = start.toISOString();
 
-      const [collectorsQ, usersQ, bureauQ, donationsQ, visitsQ] = await Promise.all([
+      const [collectorsQ, usersQ, bureauQ, donationsQ, visitsQ, alertsQ] = await Promise.all([
         supabase.from("collectors").select(
           "id, user_id, full_name, name, bureau_id, status, is_on_tour, tour_started_at, last_location_lat, last_location_lng, last_location_timestamp, last_location_accuracy, last_location_heading, last_location_speed, battery_level, work_status, work_status_since",
         ),
@@ -22,6 +22,8 @@ export function registerLiveRoute(app: Express) {
         supabase.from("bureau").select("id, name"),
         supabase.from("donations").select("collector_id, amount, status").gte("created_at", since),
         supabase.from("address_visits").select("collector_id, outcome").gte("created_at", since),
+        supabase.from("safety_alerts").select("id, collector_id, latitude, longitude, accuracy, created_at")
+          .is("resolved_at", null).gte("created_at", new Date(Date.now() - 24 * 3600e3).toISOString()).order("created_at", { ascending: false }),
       ]);
       if (collectorsQ.error) throw collectorsQ.error;
 
@@ -62,12 +64,26 @@ export function registerLiveRoute(app: Express) {
         })
         .sort((a: any, b: any) => Number(b.live) - Number(a.live) || Number(b.onTour) - Number(a.onTour) || (b.lastSeen || "").localeCompare(a.lastSeen || ""));
 
+      const alerts = (alertsQ.data || []).map((a: any) => {
+        const ag: any = agents.find((x: any) => x.id === a.collector_id);
+        return { id: a.id, agentId: a.collector_id, name: ag?.name || `Agent ${a.collector_id}`, phone: ag?.phone || null,
+          lat: a.latitude, lng: a.longitude, accuracy: a.accuracy, at: a.created_at };
+      });
       res.set("Cache-Control", "no-store");
-      res.json({ agents, serverTime: new Date().toISOString() });
+      res.json({ agents, alerts, serverTime: new Date().toISOString() });
     } catch (e) {
       console.error("live", e);
       res.status(500).json({ error: "Impossible de charger les positions" });
     }
+  });
+
+  app.post("/api/live/alerts/:id/resolve", async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) return res.status(400).json({ error: "Alerte invalide" });
+    const by = (req as any).user?.email || "bureau";
+    const { error } = await supabase.from("safety_alerts").update({ resolved_at: new Date().toISOString(), resolved_by: by }).eq("id", id);
+    if (error) return res.status(500).json({ error: "Impossible de clore l'alerte" });
+    res.json({ ok: true });
   });
 
   // Today's path for one agent.

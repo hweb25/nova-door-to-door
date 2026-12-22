@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { COLORS } from '../theme';
 import { useWorkClock, pauseWork, resumeWork, ensureStarted, BREAK_REASONS, reasonLabel, formatDuration } from '../services/workTime';
 
-export default function DutyCard({ collectorId }) {
+export default function DutyCard({ collectorId, onSummary }) {
   const w = useWorkClock(collectorId);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,6 +44,7 @@ export default function DutyCard({ collectorId }) {
           <Text style={s.label}>{w.status === 'working' ? 'En service aujourd’hui' : 'Hors service'}</Text>
           <Text style={s.value}>{formatDuration(w.worked)}</Text>
           {w.onBreak > 60000 && <Text style={s.sub}>Pauses : {formatDuration(w.onBreak)}</Text>}
+          {onSummary && <TouchableOpacity onPress={onSummary} hitSlop={8}><Text style={s.link}>Bilan du jour</Text></TouchableOpacity>}
         </View>
         {w.status === 'working' ? (
           <TouchableOpacity style={[s.outline, choosing && s.outlineOn]} disabled={busy} onPress={() => { anim(); setChoosing(!choosing); }} accessibilityLabel="Faire une pause">
@@ -76,6 +77,7 @@ const s = StyleSheet.create({
   label: { fontSize: 13, color: COLORS.textMuted },
   value: { fontSize: 34, fontWeight: '200', color: COLORS.ink, letterSpacing: -1, marginTop: 2 },
   sub: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
+  link: { fontSize: 13, color: COLORS.ink, textDecorationLine: 'underline', marginTop: 6 },
   foot: { fontSize: 12, color: COLORS.ink, opacity: 0.6, marginTop: 10 },
   outline: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 16, borderRadius: 21, borderWidth: 1, borderColor: 'rgba(38,38,38,0.3)' },
   outlineOn: { backgroundColor: COLORS.white },

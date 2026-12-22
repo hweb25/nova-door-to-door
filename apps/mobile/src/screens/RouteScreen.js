@@ -18,6 +18,8 @@ import {
 import { startTour, stopTour, isOnTour } from '../services/liveTracking';
 import { useCompany, kindOf, appointmentPresets } from '../services/company';
 import { PopIn } from '../components/ui';
+import DaySummary from '../components/DaySummary';
+import { raiseSafetyAlert, planRoute, receiptText, sendReceiptSms, sendReceiptEmail, markDoNotKnock } from '../services/field';
 
 const INK = COLORS.ink;
 const YELLOW = COLORS.yellow;
@@ -74,6 +76,8 @@ export default function RouteScreen() {
   const [queued, setQueued] = useState(0);
   const [today, setToday] = useState({ count: 0, amount: 0 });
   const [live, setLive] = useState(false);
+  const [routeOn, setRouteOn] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const pulse = useRef(new Animated.Value(0)).current;
 
@@ -87,8 +91,9 @@ export default function RouteScreen() {
     if (!collectorId) return;
     const { data, error } = await supabase
       .from('donor_addresses')
-      .select('id, address, city, postal_code, full_name, phone_number, status, count, notes, callback_at, last_visit_at, location_lat, location_lng, collector_id, assigned_collector_id')
+      .select('id, address, city, postal_code, full_name, phone_number, status, count, notes, callback_at, last_visit_at, location_lat, location_lng, collector_id, assigned_collector_id, do_not_knock')
       .or(`collector_id.eq.${collectorId},assigned_collector_id.eq.${collectorId}`)
+      .eq('do_not_knock', false)
       .order('id');
     if (error) { setLoadError("Impossible de charger vos adresses. Tirez pour réessayer."); return; }
     setLoadError(null);
@@ -136,7 +141,7 @@ export default function RouteScreen() {
     if (live) {
       Alert.alert('Terminer la tournée ?', 'Votre position ne sera plus partagée avec le bureau.', [
         { text: 'Continuer', style: 'cancel' },
-        { text: 'Terminer', style: 'destructive', onPress: async () => { setLiveBusy(true); await stopTour(collectorId); setLive(false); setLiveBusy(false); } },
+        { text: 'Terminer', style: 'destructive', onPress: async () => { setLiveBusy(true); await stopTour(collectorId); setLive(false); setLiveBusy(false); setSummaryOpen(true); } },
       ]);
       return;
     }
@@ -193,6 +198,13 @@ export default function RouteScreen() {
     due: callbackDue(m), active: selected?.id === m.id,
   })), [shown, selected]);
 
+  const plan = useMemo(() => {
+    if (!routeOn) return null;
+    const stops = enriched.filter((m) => m.coord && (m.kind === 'todo' || callbackDue(m))).map((m) => ({ ...m, due: callbackDue(m) }));
+    return planRoute(me, stops);
+  }, [routeOn, enriched, me]);
+  const routeLine = useMemo(() => (plan ? [...(me ? [me] : []), ...plan.order.map((m) => m.coord)] : []), [plan, me]);
+
   const done = counts.accepted + counts.refused + counts.absent + counts.later;
   const progress = counts.all ? done / counts.all : 0;
 
@@ -247,6 +259,7 @@ export default function RouteScreen() {
         ref={mapRef}
         me={me}
         markers={mapMarkers}
+        route={routeLine}
         onMarkerPress={(id) => { const m = enriched.find((x) => x.id === id); if (m) openSheet(m); }}
       />
 
@@ -307,7 +320,14 @@ export default function RouteScreen() {
         <RoundBtn icon="locate" label="Ma position" onPress={() => me && mapRef.current?.flyTo(me, 16, 0)} />
         <RoundBtn icon="scan-outline" label="Voir toutes les adresses" onPress={fitAll} />
         <RoundBtn icon="list" label="Liste des adresses" onPress={() => setListOpen(true)} />
+        <RoundBtn icon="git-branch-outline" label="Parcours optimisé" on={routeOn} onPress={() => { tap(); setRouteOn(!routeOn); if (!routeOn) setTimeout(fitAll, 50); }} />
+        <RoundBtn icon="shield" label="Alerte sécurité" danger onPress={() => raiseSafetyAlert(collectorId, me)} />
       </View>
+      {plan && plan.order.length > 0 && !sel && (
+        <View style={s.routePill} pointerEvents="none">
+          <Text style={s.routeText}>Parcours : {plan.order.length} porte{plan.order.length > 1 ? 's' : ''}, {(plan.meters / 1000).toFixed(1).replace('.', ',')} km, environ {plan.minutes >= 60 ? `${Math.floor(plan.minutes / 60)} h ${String(plan.minutes % 60).padStart(2, '0')}` : `${plan.minutes} min`}</Text>
+        </View>
+      )}
 
       {/* Bottom actions */}
       {!sel && (
@@ -405,6 +425,7 @@ export default function RouteScreen() {
         address={sel}
         collectorId={collectorId}
         company={company}
+        agentName={(user?.name || '').split(' ')[0]}
         me={me}
         onClose={() => setVisitOpen(false)}
         onSaved={async (res) => { await afterSave(res); }}
@@ -415,11 +436,13 @@ export default function RouteScreen() {
         address={null}
         collectorId={collectorId}
         company={company}
+        agentName={(user?.name || '').split(' ')[0]}
         me={me}
         onClose={() => setFreeOpen(false)}
         onSaved={afterSave}
         onNext={() => setFreeOpen(false)}
       />
+      <DaySummary visible={summaryOpen} onClose={() => setSummaryOpen(false)} collectorId={collectorId} company={company} firstName={(user?.name || '').split(' ')[0]} />
 
       {/* List view */}
       <Modal visible={listOpen} animationType="slide" onRequestClose={() => setListOpen(false)}>
@@ -466,7 +489,7 @@ export default function RouteScreen() {
 }
 
 // ---------------- Visit modal ----------------
-function VisitModal({ visible, address, collectorId, company, me, onClose, onSaved, onNext }) {
+function VisitModal({ visible, address, collectorId, company, me, agentName, onClose, onSaved, onNext }) {
   const free = !address;
   const K = kindOf(company);
   const kind = company?.kind || 'donation';
@@ -484,6 +507,7 @@ function VisitModal({ visible, address, collectorId, company, me, onClose, onSav
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
   const [callback, setCallback] = useState(null);
+  const [dnk, setDnk] = useState(false);
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState(null);
   const presets = useMemo(callbackPresets, [visible]);
@@ -493,7 +517,7 @@ function VisitModal({ visible, address, collectorId, company, me, onClose, onSav
     if (visible) {
       setOutcome(free ? 'accepted' : null); setAmount(''); setMethod('cash'); setCart({}); setPick(null); setAppt(null);
       setName(address?.full_name || ''); setPhone(address?.phone_number || ''); setEmail('');
-      setNotes(''); setCallback(null); setSaving(false); setResult(null);
+      setNotes(''); setCallback(null); setDnk(false); setSaving(false); setResult(null);
     }
   }, [visible]);
 
@@ -539,8 +563,9 @@ function VisitModal({ visible, address, collectorId, company, me, onClose, onSav
           donorName: name.trim(), donorPhone: phone.trim(), donorEmail: email.trim(),
         } : null,
       });
+      if (dnk && outcome === 'refused' && address?.id) await markDoNotKnock(address.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setResult(res);
+      setResult({ ...res, items: kind === 'sale' ? cartItems : picked ? [{ name: picked.name, qty: 1 }] : null, total, method: K.payments ? pay?.label : null });
       await onSaved(res);
     } catch (e) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
@@ -577,6 +602,20 @@ function VisitModal({ visible, address, collectorId, company, me, onClose, onSav
               <PopIn style={s.successCircle}><Ionicons name="checkmark" size={40} color={INK} /></PopIn>
               <Text style={s.successTitle}>{successTitle}</Text>
               <Text style={[s.muted, { textAlign: 'center', marginTop: 6, maxWidth: 280 }]}>{successText}</Text>
+              {deal && (phone.trim() || email.trim()) ? (
+                <View style={s.receiptRow}>
+                  {phone.trim() ? (
+                    <TouchableOpacity style={s.receiptBtn} onPress={() => sendReceiptSms(phone, receiptText({ company: company?.name, kind, amount: result.total, method: result.method, items: result.items, ref: result.ref, at: result.at, agent: agentName }))}>
+                      <Ionicons name="chatbubble-outline" size={16} color={INK} /><Text style={s.receiptText}>Reçu par SMS</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {email.trim() ? (
+                    <TouchableOpacity style={s.receiptBtn} onPress={() => sendReceiptEmail(email.trim(), `Votre reçu ${company?.name || 'Nova'}`, receiptText({ company: company?.name, kind, amount: result.total, method: result.method, items: result.items, ref: result.ref, at: result.at, agent: agentName }))}>
+                      <Ionicons name="mail-outline" size={16} color={INK} /><Text style={s.receiptText}>Reçu par email</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ) : null}
               <TouchableOpacity style={[s.primaryBtn, { alignSelf: 'stretch', marginTop: 24 }]} onPress={onNext}>
                 <Text style={s.primaryText}>{free ? 'Terminer' : 'Porte suivante'}</Text>
                 <View style={s.primaryDot}><Ionicons name="arrow-forward" size={18} color={INK} style={{ transform: [{ rotate: '-45deg' }] }} /></View>
@@ -744,6 +783,16 @@ function VisitModal({ visible, address, collectorId, company, me, onClose, onSav
                   </>
                 )}
 
+                {outcome === 'refused' && !free && (
+                  <TouchableOpacity style={s.dnkRow} onPress={() => { tap(); setDnk(!dnk); }} accessibilityRole="checkbox" accessibilityState={{ checked: dnk }}>
+                    <Ionicons name={dnk ? 'checkbox' : 'square-outline'} size={22} color={INK} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.dnkTitle}>Ne plus solliciter cette adresse</Text>
+                      <Text style={s.muted}>La personne l’a demandé. L’adresse sort de toutes les tournées.</Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
+
                 {outcome && (
                   <>
                     <Text style={s.sectionLabel}>Note</Text>
@@ -768,9 +817,9 @@ function VisitModal({ visible, address, collectorId, company, me, onClose, onSav
 }
 
 // ---------------- Small pieces ----------------
-const RoundBtn = ({ icon, onPress, label }) => (
-  <TouchableOpacity style={s.roundBtn} onPress={onPress} accessibilityLabel={label}>
-    <Ionicons name={icon} size={20} color={INK} />
+const RoundBtn = ({ icon, onPress, label, on, danger }) => (
+  <TouchableOpacity style={[s.roundBtn, on && { backgroundColor: INK }, danger && { backgroundColor: '#FCE8E6' }]} onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: !!on }}>
+    <Ionicons name={icon} size={20} color={danger ? '#B42318' : on ? YELLOW : INK} />
   </TouchableOpacity>
 );
 const Meta = ({ icon, text }) => (
@@ -810,6 +859,8 @@ const s = StyleSheet.create({
   headerSub: { fontSize: 13, color: COLORS.textMuted, marginTop: 2 },
   donutWrap: { height: 36, minWidth: 56, paddingHorizontal: 12, borderRadius: 18, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
   donutText: { fontSize: 14, color: INK, fontWeight: '500' },
+  routePill: { position: 'absolute', left: 16, right: 16, bottom: 172, alignItems: 'center' },
+  routeText: { backgroundColor: INK, color: '#FFF', fontSize: 13, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, overflow: 'hidden' },
   queueBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: COLORS.butter, marginTop: 6 },
   livePill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: YELLOW, minWidth: 104, justifyContent: 'center' },
   livePillOn: { backgroundColor: INK },
@@ -891,6 +942,11 @@ const s = StyleSheet.create({
   cbChip: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, justifyContent: 'center' },
   cbText: { fontSize: 14, color: INK },
   field: { height: 50, borderRadius: 25, borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.bgSurface, paddingHorizontal: 18, fontSize: 15, color: INK, marginBottom: 8 },
+  dnkRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', backgroundColor: COLORS.butter, borderRadius: 18, padding: 14, marginTop: 14 },
+  dnkTitle: { fontSize: 14, color: INK, marginBottom: 2 },
+  receiptRow: { flexDirection: 'row', gap: 10, marginTop: 20, alignSelf: 'stretch' },
+  receiptBtn: { flex: 1, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', height: 48, borderRadius: 24, borderWidth: 1, borderColor: COLORS.line },
+  receiptText: { fontSize: 14, color: INK },
   prodRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, padding: 14, marginBottom: 8 },
   prodRowOn: { borderColor: YELLOW, backgroundColor: COLORS.butter },
   prodRowDark: { backgroundColor: INK, borderColor: INK },

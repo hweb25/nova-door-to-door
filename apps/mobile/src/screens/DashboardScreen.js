@@ -13,6 +13,7 @@ import { COLORS } from '../theme';
 import { useCompany, kindOf } from '../services/company';
 import { CountUp, Dots, Press } from '../components/ui';
 import DutyCard from '../components/DutyCard';
+import DaySummary from '../components/DaySummary';
 
 const { width } = Dimensions.get('window');
 
@@ -22,6 +23,7 @@ export default function DashboardScreen() {
   const [collectorId, setCollectorId] = useState(null);
   const [totalDonations, setTotalDonations] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [topAgents, setTopAgents] = useState([]);
   const [recentTransactions, setRecentTransactions] = useState([]);
   const [userProfileImage, setUserProfileImage] = useState(null);
@@ -196,7 +198,7 @@ export default function DashboardScreen() {
             </View>
           </View>
 
-          <DutyCard collectorId={user?.collectorId} />
+          <DutyCard collectorId={user?.collectorId} onSummary={() => setSummaryOpen(true)} />
 
           {/* Dark card: total + dot matrix of today's goal */}
           <View style={styles.darkCard}>
@@ -283,6 +285,7 @@ export default function DashboardScreen() {
           </View>
         </ScrollView>
       </SafeAreaView>
+      <DaySummary visible={summaryOpen} onClose={() => setSummaryOpen(false)} collectorId={user?.collectorId} company={company} firstName={firstName} />
     </View>
   );
 }

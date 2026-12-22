@@ -26,7 +26,12 @@ const HTML = `<!DOCTYPE html><html><head>
   try {
     map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/positron',
       center: [-73.5673, 45.5017], zoom: 11, attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false });
-    map.on('load', () => post({ type: 'ready' }));
+    map.on('load', () => {
+      map.addSource('route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 8 } });
+      map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#262626', 'line-width': 4, 'line-dasharray': [0.1, 1.8] } });
+      post({ type: 'ready' });
+    });
     map.on('error', (e) => post({ type: 'error', message: String(e && e.error && e.error.message || 'map error') }));
   } catch (e) { post({ type: 'error', message: String(e) }); }
   window.setMarkers = (list) => {
@@ -56,10 +61,14 @@ const HTML = `<!DOCTYPE html><html><head>
     pts.forEach((p) => b.extend([p.lng, p.lat]));
     map.fitBounds(b, { padding: pad, maxZoom: 16, duration: 700 });
   };
+  window.setRoute = (pts) => {
+    const src = map.getSource('route'); if (!src) return;
+    src.setData({ type: 'FeatureCollection', features: pts.length > 1 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts.map((p) => [p.lng, p.lat]) } }] : [] });
+  };
   window.fly = (p, z, offsetY) => map.easeTo({ center: [p.lng, p.lat], zoom: z || 16, offset: [0, offsetY || 0], duration: 600 });
 </script></body></html>`;
 
-const NovaMap = forwardRef(function NovaMap({ markers, me, onMarkerPress, style }, ref) {
+const NovaMap = forwardRef(function NovaMap({ markers, me, route, onMarkerPress, style }, ref) {
   const web = useRef(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -74,6 +83,10 @@ const NovaMap = forwardRef(function NovaMap({ markers, me, onMarkerPress, style 
   useEffect(() => {
     if (ready) run(`setMarkers(${JSON.stringify(markers.map((m) => ({ id: m.id, lat: m.latitude, lng: m.longitude, kind: m.kind, due: !!m.due, active: !!m.active })))})`);
   }, [ready, markers]);
+
+  useEffect(() => {
+    if (ready) run(`setRoute(${JSON.stringify((route || []).map((p) => ({ lat: p.latitude, lng: p.longitude })))})`);
+  }, [ready, route]);
 
   useEffect(() => {
     if (ready && me) run(`setMe(${JSON.stringify({ lat: me.latitude, lng: me.longitude })})`);

@@ -4,6 +4,9 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Search, Phone, Crosshair, BatteryMedium, Gauge, Target, X, Maximize2 } from "lucide-react";
 import { Initials } from "@/components/layout";
+import { apiRequest } from "@/lib/queryClient";
+
+type Alert = { id: number; agentId: number; name: string; phone: string | null; lat: number | null; lng: number | null; accuracy: number | null; at: string };
 
 type Agent = {
   id: number;
@@ -67,12 +70,15 @@ function glide(marker: maplibregl.Marker, to: [number, number], ms = 1200) {
 }
 
 export default function LiveMap() {
-  const { data, isError, dataUpdatedAt } = useQuery<{ agents: Agent[] }>({
+  const { data, isError, dataUpdatedAt, refetch } = useQuery<{ agents: Agent[]; alerts: Alert[] }>({
     queryKey: ["/api/live"],
     refetchInterval: 4000,
     refetchIntervalInBackground: false,
   });
   const agents = data?.agents || [];
+  const alerts = data?.alerts || [];
+  const alertIds = new Set(alerts.map((a) => a.agentId));
+  const resolve = async (id: number) => { await apiRequest("POST", `/api/live/alerts/${id}/resolve`).catch(() => null); refetch(); };
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [q, setQ] = useState("");
   const [now, setNow] = useState(Date.now());
@@ -150,7 +156,7 @@ export default function LiveMap() {
       const el = mk.getElement();
       const st = statusOf(a).tone;
       el.setAttribute("aria-label", `${a.name}, ${statusOf(a).label}`);
-      el.dataset.tone = st;
+      el.dataset.tone = alertIds.has(a.id) ? "alert" : st;
       el.dataset.selected = String(a.id === selectedId);
       el.innerHTML = `<span class="halo"></span><span class="dot">${initialsOf(a.name)}</span>${a.id === selectedId ? `<span class="tag">${a.name.replace(/</g, "&lt;")}</span>` : ""}`;
     }
@@ -166,7 +172,7 @@ export default function LiveMap() {
         m.fitBounds(b, { padding: 80, maxZoom: 15, duration: 0 });
       }
     }
-  }, [agents, mapReady, selectedId]);
+  }, [agents, mapReady, selectedId, alerts]);
 
   // Trail of the selected agent.
   useEffect(() => {
@@ -212,6 +218,21 @@ export default function LiveMap() {
           <Stat label="Dons aujourd'hui" value={money(todayTotal)} cls="border border-[#262626]/30 text-[#262626]" />
         </div>
       </div>
+
+      {alerts.map((al) => (
+        <div key={al.id} role="alert" className="mt-5 flex flex-wrap items-center gap-4 rounded-[24px] bg-[#B42318] px-5 py-4 text-white">
+          <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" /><span className="relative inline-flex h-3 w-3 rounded-full bg-white" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-lg">Alerte sécurité : {al.name}</p>
+            <p className="text-sm text-white/75">Envoyée {ago(al.at, now)}{al.accuracy ? `, position à ±${Math.round(al.accuracy)} m` : ""}</p>
+          </div>
+          {al.lat != null && (
+            <button onClick={() => map.current?.easeTo({ center: [al.lng!, al.lat!], zoom: 17, duration: 700 })} className="h-11 rounded-full bg-white/15 px-5 text-sm hover:bg-white/25">Voir sur la carte</button>
+          )}
+          {al.phone && <a href={`tel:${al.phone}`} className="h-11 rounded-full bg-white px-5 text-sm text-[#B42318] flex items-center">Appeler</a>}
+          <button onClick={() => resolve(al.id)} className="h-11 rounded-full border border-white/40 px-5 text-sm hover:bg-white/10">Marquer comme réglée</button>
+        </div>
+      ))}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
         {/* Agents */}
@@ -341,6 +362,8 @@ const MARKER_CSS = `
 .nova-agent[data-tone=live] .dot{border-color:#F9D54A}
 .nova-agent[data-tone=stale] .dot{background:#6E6E6E}
 .nova-agent[data-tone=off] .dot{background:#B5B2A8;color:#262626}
+.nova-agent[data-tone=alert] .dot{background:#B42318;border-color:#fff}
+.nova-agent[data-tone=alert] .halo{background:rgba(180,35,24,.5);animation:nova-ping 1s cubic-bezier(0,0,.2,1) infinite}
 .nova-agent[data-selected=true] .dot{transform:scale(1.18)}
 .nova-agent .halo{position:absolute;inset:0;border-radius:50%;background:rgba(249,213,74,.45);opacity:0}
 .nova-agent[data-tone=live] .halo{animation:nova-ping 1.8s cubic-bezier(0,0,.2,1) infinite}

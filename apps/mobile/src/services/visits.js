@@ -101,13 +101,13 @@ export async function saveVisit(visit) {
   const v = { ref: newRef(), at: new Date().toISOString(), ...visit };
   try {
     await send(v);
-    return { queued: false };
+    return { queued: false, ref: v.ref, at: v.at };
   } catch (e) {
     if (!isNetworkError(e)) throw e;
     const q = await readQueue();
     q.push(v);
     await writeQueue(q);
-    return { queued: true };
+    return { queued: true, ref: v.ref, at: v.at };
   }
 }
 
