@@ -2,7 +2,6 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { WebSocketServer, WebSocket } from "ws";
-import { setupSimpleAuth } from "./simple-auth";
 import { registerOverviewRoute } from "./overview";
 import { registerLiveRoute } from "./live";
 import { registerCompanyRoutes } from "./companies";
@@ -42,7 +41,7 @@ declare module 'ws' {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Leaderboard endpoint - PUBLIC ACCESS (before auth middleware)
+  // Leaderboard endpoint
   app.get("/api/leaderboard", async (req, res) => {
     try {
       console.log('=== LEADERBOARD API CALLED - SUPABASE ONLY ===');
@@ -511,7 +510,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Donor addresses POST endpoints are defined after auth middleware (consolidated below)
 
   // Setup authentication AFTER public endpoints
-  setupSimpleAuth(app);
   registerOverviewRoute(app);
   registerLiveRoute(app);
   registerCompanyRoutes(app);
@@ -909,39 +907,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching collectors:', error);
       res.status(500).json({ error: 'Failed to fetch collectors' });
-    }
-  });
-
-  // Test Supabase connection
-  app.get("/api/test-supabase", async (req, res) => {
-    try {
-      console.log('=== TESTING SUPABASE CONNECTION ===');
-      
-      const { data: collectors, error: collectorsError } = await supabase
-        .from('collectors')
-        .select('*')
-        .limit(5);
-
-      const { data: users, error: usersError } = await supabase
-        .from('users')
-        .select('*')
-        .limit(5);
-
-      res.json({
-        collectors: {
-          count: collectors?.length || 0,
-          error: collectorsError,
-          data: collectors
-        },
-        users: {
-          count: users?.length || 0,
-          error: usersError,
-          data: users
-        }
-      });
-    } catch (error) {
-      console.error('Supabase test error:', error);
-      res.status(500).json({ error: 'Supabase test failed' });
     }
   });
 

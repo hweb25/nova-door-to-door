@@ -3,6 +3,7 @@ dotenv.config();
 
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import { setupSimpleAuth } from "./simple-auth";
 import { setupVite, serveStatic, log } from "./vite";
 import path from "path";
 import { supabase } from "./supabase";
@@ -235,6 +236,9 @@ app.use((req, res, next) => {
 
   next();
 });
+
+// Must stay ahead of every /api route: routes registered earlier skip the login check
+setupSimpleAuth(app);
 
 (async () => {
   // CSV Export endpoint - must be before Vite middleware

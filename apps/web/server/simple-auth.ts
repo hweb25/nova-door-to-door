@@ -25,29 +25,14 @@ declare global {
   }
 }
 
-// Public endpoints that don't require authentication
+// The only API endpoints reachable without a valid login
 const PUBLIC_PATHS = [
   "/auth/login",
   "/auth/logout",
-  "/leaderboard",
-  "/top-performers",
-  "/preview",
-  "/test-supabase",
-];
-
-// Paths that allow both authenticated and unauthenticated access
-const OPTIONAL_AUTH_PATHS = [
-  "/donor-addresses",
-  "/collectors",
-  "/dashboard/summary",
 ];
 
 function isPublicPath(path: string): boolean {
   return PUBLIC_PATHS.some(p => path === p || path.startsWith(p + "/"));
-}
-
-function isOptionalAuthPath(path: string): boolean {
-  return OPTIONAL_AUTH_PATHS.some(p => path === p || path.startsWith(p + "/"));
 }
 
 export function setupSimpleAuth(app: Express) {
@@ -143,12 +128,7 @@ export function setupSimpleAuth(app: Express) {
       }
     }
 
-    // For optional-auth paths, allow access even without valid token
-    if (isOptionalAuthPath(path)) {
-      return next();
-    }
-
-    // For all other paths, require authentication
+    // Everything else requires authentication
     if (!req.user) {
       return res.status(401).json({ message: "Authentication required" });
     }
