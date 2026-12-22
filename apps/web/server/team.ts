@@ -214,7 +214,7 @@ export function registerTeamRoutes(app: Express) {
       res.json({
         from: from.toISOString(),
         rows: rows.map((r: any) => ({ ...r, amount: Number(r.amount || 0), agent: names.get(r.collector_id) || "—" })),
-        agents: [...names.entries()].map(([id, name]) => ({ id, name })),
+        agents: Array.from(names.entries()).map(([id, name]) => ({ id, name })),
         companies: c.data || [],
       });
     } catch {
