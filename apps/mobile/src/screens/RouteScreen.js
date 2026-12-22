@@ -4,7 +4,7 @@ import {
   Animated, ScrollView, TextInput, FlatList, KeyboardAvoidingView, Platform, Alert, AppState,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import MapView, { Marker } from 'react-native-maps';
+import NovaMap from '../components/NovaMap';
 import * as Location from 'expo-location';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
@@ -168,6 +168,11 @@ export default function RouteScreen() {
     return enriched.filter(callbackDue).sort(byDist)[0] || enriched.filter((m) => m.kind === 'todo').sort(byDist)[0] || null;
   }, [enriched]);
 
+  const mapMarkers = useMemo(() => shown.filter((m) => m.coord).map((m) => ({
+    id: m.id, latitude: m.coord.latitude, longitude: m.coord.longitude, kind: m.kind,
+    due: callbackDue(m), active: selected?.id === m.id,
+  })), [shown, selected]);
+
   const done = counts.accepted + counts.refused + counts.absent + counts.later;
   const progress = counts.all ? done / counts.all : 0;
 
@@ -176,7 +181,7 @@ export default function RouteScreen() {
     const pts = enriched.map((m) => m.coord).filter(Boolean);
     if (me) pts.push(me);
     if (pts.length && mapRef.current) {
-      mapRef.current.fitToCoordinates(pts, { edgePadding: { top: 200, right: 60, bottom: 260, left: 60 }, animated: true });
+      mapRef.current.fit(pts);
     }
   }, [enriched, me]);
 
@@ -189,7 +194,7 @@ export default function RouteScreen() {
     setSelected(m);
     setHistory([]);
     Animated.spring(sheetAnim, { toValue: 1, useNativeDriver: true, damping: 18 }).start();
-    if (m.coord) mapRef.current?.animateToRegion({ ...m.coord, latitudeDelta: 0.004, longitudeDelta: 0.004 }, 450);
+    if (m.coord) mapRef.current?.flyTo(m.coord, 17, -140);
     setHistory(await loadHistory(m.id));
   };
   const closeSheet = () => Animated.timing(sheetAnim, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => setSelected(null));
@@ -218,29 +223,12 @@ export default function RouteScreen() {
 
   return (
     <View style={s.container}>
-      <MapView
+      <NovaMap
         ref={mapRef}
-        style={StyleSheet.absoluteFill}
-        showsUserLocation
-        showsMyLocationButton={false}
-        showsCompass={false}
-        toolbarEnabled={false}
-        customMapStyle={MAP_STYLE}
-        initialRegion={{ latitude: 45.5017, longitude: -73.5673, latitudeDelta: 0.08, longitudeDelta: 0.08 }}
-      >
-        {shown.filter((m) => m.coord).map((m) => {
-          const k = MARKER[m.kind];
-          const active = sel?.id === m.id;
-          return (
-            <Marker key={m.id} coordinate={m.coord} onPress={() => openSheet(m)} tracksViewChanges={active} anchor={{ x: 0.5, y: 0.5 }}>
-              <View style={[s.marker, { backgroundColor: k.bg, borderColor: k.ring || (k.bg === '#FFF' ? 'rgba(38,38,38,0.35)' : 'rgba(255,255,255,0.9)') },
-                active && s.markerActive, callbackDue(m) && { borderColor: YELLOW, borderWidth: 3 }]}>
-                <Ionicons name={k.icon} size={m.kind === 'todo' ? 8 : 13} color={k.fg} />
-              </View>
-            </Marker>
-          );
-        })}
-      </MapView>
+        me={me}
+        markers={mapMarkers}
+        onMarkerPress={(id) => { const m = enriched.find((x) => x.id === id); if (m) openSheet(m); }}
+      />
 
       {/* Header card */}
       <View style={[s.header, { top: insets.top + 8 }]}>
@@ -288,7 +276,7 @@ export default function RouteScreen() {
 
       {/* Map controls */}
       <View style={s.controls}>
-        <RoundBtn icon="locate" label="Ma position" onPress={() => me && mapRef.current?.animateToRegion({ ...me, latitudeDelta: 0.006, longitudeDelta: 0.006 }, 400)} />
+        <RoundBtn icon="locate" label="Ma position" onPress={() => me && mapRef.current?.flyTo(me, 16, 0)} />
         <RoundBtn icon="scan-outline" label="Voir toutes les adresses" onPress={fitAll} />
         <RoundBtn icon="list" label="Liste des adresses" onPress={() => setListOpen(true)} />
       </View>
@@ -673,20 +661,6 @@ const Field = ({ invalid, multiline, ...p }) => (
     style={[s.field, multiline && { height: 84, borderRadius: 22, paddingTop: 14, textAlignVertical: 'top' }, invalid && { borderColor: COLORS.danger }]}
   />
 );
-
-// Muted map so the agent's markers stand out.
-const MAP_STYLE = [
-  { elementType: 'geometry', stylers: [{ color: '#f2f0ea' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#7a776f' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#f7f5ef' }] },
-  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
-  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#fbf6e3' }] },
-  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#f7e7a6' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#dfe3e6' }] },
-  { featureType: 'landscape.man_made', elementType: 'geometry', stylers: [{ color: '#ece9e1' }] },
-];
 
 const shadow = { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 6 };
 
