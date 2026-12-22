@@ -4,7 +4,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialIcons, Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
-import { LinearGradient } from 'expo-linear-gradient';
 
 import LoginScreen from '../screens/LoginScreen';
 import DashboardScreen from '../screens/DashboardScreen';
@@ -41,12 +40,9 @@ const MainTabs = () => {
           if (route.name === 'Missions') {
             return (
               <View style={styles.missionIconContainer}>
-                <LinearGradient
-                  colors={['#F9D54A', '#F3C93A']}
-                  style={styles.missionIconGradient}
-                >
+                <View style={[styles.missionIconGradient, { backgroundColor: '#F9D54A' }]}>
                   <Ionicons name="map" size={24} color="#262626" />
-                </LinearGradient>
+                </View>
               </View>
             );
           }

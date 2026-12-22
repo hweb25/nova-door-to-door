@@ -65,7 +65,16 @@
           "locationWhenInUsePermission": "Nova utilise votre position pour vous guider vers les adresses de votre tournée."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-blank.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#262626"
+        }
+      ]
     ],
     "extra": {
       "eas": {
@@ -74,9 +83,11 @@
     },
     "owner": "hweb",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/splash-blank.png",
       "resizeMode": "contain",
       "backgroundColor": "#262626"
-    }
+    },
+    "backgroundColor": "#262626",
+    "androidStatusBar": {}
   }
 }

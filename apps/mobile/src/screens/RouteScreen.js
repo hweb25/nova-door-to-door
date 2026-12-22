@@ -17,6 +17,7 @@ import {
 } from '../services/visits';
 import { startTour, stopTour, isOnTour } from '../services/liveTracking';
 import { useCompany, kindOf, appointmentPresets } from '../services/company';
+import { PopIn } from '../components/ui';
 
 const INK = COLORS.ink;
 const YELLOW = COLORS.yellow;
@@ -573,7 +574,7 @@ function VisitModal({ visible, address, collectorId, company, me, onClose, onSav
           <View style={s.handle} />
           {result ? (
             <View style={{ alignItems: 'center', paddingVertical: 24 }}>
-              <View style={s.successCircle}><Ionicons name="checkmark" size={40} color={INK} /></View>
+              <PopIn style={s.successCircle}><Ionicons name="checkmark" size={40} color={INK} /></PopIn>
               <Text style={s.successTitle}>{successTitle}</Text>
               <Text style={[s.muted, { textAlign: 'center', marginTop: 6, maxWidth: 280 }]}>{successText}</Text>
               <TouchableOpacity style={[s.primaryBtn, { alignSelf: 'stretch', marginTop: 24 }]} onPress={onNext}>

@@ -10,6 +10,8 @@ import { supabase } from '../supabase';
 import { useAuth } from '../context/AuthContext';
 import { useNavigation } from '@react-navigation/native';
 import { COLORS } from '../theme';
+import { useCompany, kindOf } from '../services/company';
+import { CountUp, Dots, Press } from '../components/ui';
 
 const { width } = Dimensions.get('window');
 
@@ -18,8 +20,9 @@ export default function DashboardScreen() {
   const navigation = useNavigation();
   const [collectorId, setCollectorId] = useState(null);
   const [totalDonations, setTotalDonations] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   const [hoursServed, setHoursServed] = useState(0);
-  const [realTimeHMS, setRealTimeHMS] = useState('0h 0m 0s');
+  const [realTimeHMS, setRealTimeHMS] = useState('0 h 00');
   const [topAgents, setTopAgents] = useState([]);
   const [recentTransactions, setRecentTransactions] = useState([]);
   const [userProfileImage, setUserProfileImage] = useState(null);
@@ -27,8 +30,9 @@ export default function DashboardScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [todayCount, setTodayCount] = useState(0);
   const [todayAmount, setTodayAmount] = useState(0);
-  const [goalProgress, setGoalProgress] = useState(0);
-  const [dailyGoal] = useState(500);
+  const company = useCompany(user?.collectorId);
+  const K = kindOf(company);
+  const dailyGoal = Number(company?.daily_goal) || (K.money ? 500 : 5);
   const timerRef = useRef(null);
   const loginStartTimeRef = useRef(Date.now());
 
@@ -37,21 +41,19 @@ export default function DashboardScreen() {
   }, [user]);
 
   useEffect(() => {
-    timerRef.current = setInterval(() => {
-      const diffMs = Date.now() - loginStartTimeRef.current;
-      const diffHours = diffMs / (1000 * 60 * 60);
-      setRealTimeHMS(formatHMS(hoursServed + diffHours));
-    }, 1000);
+    const tick = () => setRealTimeHMS(formatHMS(hoursServed + (Date.now() - loginStartTimeRef.current) / 3600000));
+    tick();
+    timerRef.current = setInterval(tick, 30000);
     return () => clearInterval(timerRef.current);
   }, [hoursServed]);
 
   function formatHMS(decimalHours) {
-    if (!decimalHours || isNaN(decimalHours)) return '0h 0m 0s';
+    if (!decimalHours || isNaN(decimalHours)) return '0 h 00';
     const totalSeconds = Math.floor(decimalHours * 3600);
     const h = Math.floor(totalSeconds / 3600);
     const m = Math.floor((totalSeconds % 3600) / 60);
     const s = totalSeconds % 60;
-    return `${h}h ${m}m ${s}s`;
+    return `${h} h ${String(m).padStart(2, '0')}`;
   }
 
   async function fetchDashboardData() {
@@ -66,7 +68,7 @@ export default function DashboardScreen() {
 
       const { data: collector, error: collectorError } = await supabase
         .from('collectors')
-        .select('id, hours_served')
+        .select('id, hours_served, company_id')
         .eq('user_id', user.id)
         .single();
       if (collectorError) throw collectorError;
@@ -75,28 +77,32 @@ export default function DashboardScreen() {
       setHoursServed(Number(collector.hours_served || 0));
 
       const [{ data: donationsData }, { data: recentData }, { data: rawDonations }] = await Promise.all([
-        supabase.from('donations').select('amount, created_at').eq('collector_id', collector.id),
-        supabase.from('donations').select('id, amount, created_at, donor_name, payment_method, status').eq('collector_id', collector.id).order('created_at', { ascending: false }).limit(20),
-        supabase.from('donations').select('collector_id, amount'),
+        supabase.from('donations').select('amount, created_at, status').eq('collector_id', collector.id).neq('status', 'failed'),
+        supabase.from('donations').select('id, amount, created_at, donor_name, payment_method, status, kind, items').eq('collector_id', collector.id).order('created_at', { ascending: false }).limit(20),
+        (() => {
+          const m = new Date(); m.setDate(1); m.setHours(0, 0, 0, 0);
+          let q = supabase.from('donations').select('collector_id, amount').gte('created_at', m.toISOString()).neq('status', 'failed');
+          return collector.company_id ? q.eq('company_id', collector.company_id) : q;
+        })(),
       ]);
 
       const allDonations = donationsData ?? [];
-      const total = allDonations.reduce((acc, curr) => acc + (curr.amount || 0), 0);
+      const total = allDonations.filter((d) => d.status === 'completed').reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
       setTotalDonations(total);
+      setTotalCount(allDonations.length);
 
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
       const todayDonations = allDonations.filter(d => new Date(d.created_at) >= startOfDay);
       setTodayCount(todayDonations.length);
-      const tAmount = todayDonations.reduce((s, d) => s + (d.amount || 0), 0);
+      const tAmount = todayDonations.reduce((s, d) => s + Number(d.amount || 0), 0);
       setTodayAmount(tAmount);
-      setGoalProgress(Math.min(tAmount / dailyGoal, 1));
 
       setRecentTransactions(recentData || []);
 
       const grouped = (rawDonations || []).reduce((acc, d) => {
         if (!d.collector_id) return acc;
-        acc[d.collector_id] = (acc[d.collector_id] || 0) + (d.amount || 0);
+        acc[d.collector_id] = (acc[d.collector_id] || 0) + Number(d.amount || 0);
         return acc;
       }, {});
 
@@ -155,7 +161,10 @@ export default function DashboardScreen() {
   }
 
   const firstName = (userName || '').split(' ')[0] || 'agent';
+  const goalProgress = Math.min((K.money ? todayAmount : todayCount) / dailyGoal, 1);
   const pct = Math.round(goalProgress * 100);
+  const goalText = (n) => (K.money ? money(n) : `${Math.round(n)} ${K.noun}`);
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const DOTS = 40;
   const lit = Math.round(goalProgress * DOTS);
   const money = (n) => `${Math.round(n || 0).toLocaleString('fr-CA')} $`;
@@ -186,22 +195,22 @@ export default function DashboardScreen() {
 
           {/* Goal pills */}
           <View style={styles.pillLabels}>
-            <Text style={[styles.pillLabel, { flex: Math.max(pct, 18) }]}>Collecté</Text>
-            <Text style={[styles.pillLabel, { flex: Math.max(100 - pct, 18) }]}>Objectif {money(dailyGoal)}</Text>
+            <Text style={[styles.pillLabel, { flex: Math.max(pct, 18) }]}>Aujourd'hui</Text>
+            <Text style={[styles.pillLabel, { flex: Math.max(100 - pct, 18) }]}>Objectif {goalText(dailyGoal)}</Text>
           </View>
           <View style={styles.pillRow}>
             <View style={[styles.pillDark, { flex: Math.max(pct, 18) }]}><Text style={styles.pillDarkText}>{pct}%</Text></View>
-            <View style={[styles.pillOutline, { flex: Math.max(100 - pct, 18) }]}><Text style={styles.pillOutlineText}>{money(Math.max(dailyGoal - todayAmount, 0))}</Text></View>
+            <View style={[styles.pillOutline, { flex: Math.max(100 - pct, 18) }]}><Text style={styles.pillOutlineText}>{pct >= 100 ? 'Atteint' : `Reste ${goalText(Math.max(dailyGoal - (K.money ? todayAmount : todayCount), 0))}`}</Text></View>
           </View>
 
           {/* Big numbers */}
           <View style={styles.statsRow}>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>{todayCount}</Text>
-              <Text style={styles.statLabel}>Dons aujourd'hui</Text>
+              <CountUp value={todayCount} style={styles.statValue} />
+              <Text style={styles.statLabel}>{cap(K.noun)} aujourd'hui</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{Math.round(todayAmount)}</Text>
+              <CountUp value={todayAmount} style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit />
               <Text style={styles.statLabel}>$ aujourd'hui</Text>
             </View>
             <View style={styles.stat}>
@@ -214,40 +223,37 @@ export default function DashboardScreen() {
           <View style={styles.darkCard}>
             <View style={styles.darkTop}>
               <View>
-                <Text style={styles.darkTitle}>Total collecté</Text>
-                <Text style={styles.darkSub}>Chaque point jaune = 2,5 % de l'objectif du jour</Text>
+                <Text style={styles.darkTitle}>{K.money ? 'Total encaissé' : `Total ${K.noun}`}</Text>
+                <Text style={styles.darkSub}>{company?.name || 'Depuis vos débuts'}</Text>
               </View>
               <TouchableOpacity style={styles.darkBtn} onPress={() => navigation.navigate('Portefeuille')} accessibilityLabel="Voir le portefeuille">
                 <Ionicons name="arrow-forward" size={16} color={COLORS.white} style={{ transform: [{ rotate: '-45deg' }] }} />
               </TouchableOpacity>
             </View>
-            <Text style={styles.darkAmount}>{money(totalDonations)}</Text>
-            <View style={styles.dots}>
-              {Array.from({ length: DOTS }, (_, i) => (
-                <View key={i} style={[styles.dot, i < lit && styles.dotOn]} />
-              ))}
-            </View>
+            <CountUp value={K.money ? totalDonations : totalCount} format={K.money ? money : undefined} duration={1100} style={styles.darkAmount} />
+            <Text style={styles.darkSub}>Objectif du jour, {pct} %</Text>
+            <Dots total={DOTS} lit={lit} style={styles.dots} dotStyle={styles.dot} onStyle={styles.dotOn} />
           </View>
 
           {/* Actions */}
           <View style={styles.actionRow}>
-            <TouchableOpacity style={[styles.action, { backgroundColor: COLORS.yellow }]} onPress={() => navigation.navigate('Missions')} activeOpacity={0.85}>
+            <Press style={[styles.action, { backgroundColor: COLORS.yellow }]} onPress={() => navigation.navigate('Missions')} accessibilityRole="button">
               <View style={styles.actionIcon}><Ionicons name="map-outline" size={20} color={COLORS.ink} /></View>
               <Text style={styles.actionTitle}>Missions</Text>
               <Text style={styles.actionSub}>Voir la carte</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.action, { backgroundColor: COLORS.white }]} onPress={() => navigation.navigate('Portefeuille')} activeOpacity={0.85}>
+            </Press>
+            <Press style={[styles.action, { backgroundColor: COLORS.white }]} onPress={() => navigation.navigate('Portefeuille')} accessibilityRole="button">
               <View style={[styles.actionIcon, { backgroundColor: COLORS.bg }]}><MaterialIcons name="account-balance-wallet" size={20} color={COLORS.ink} /></View>
               <Text style={styles.actionTitle}>Portefeuille</Text>
-              <Text style={styles.actionSub}>Mes revenus</Text>
-            </TouchableOpacity>
+              <Text style={styles.actionSub}>Mes gains</Text>
+            </Press>
           </View>
 
           {/* Top collectors */}
           {topAgents.length > 0 && (
             <View style={styles.card}>
               <View style={styles.cardHeader}>
-                <Text style={styles.cardTitle}>Top collecteurs</Text>
+                <Text style={styles.cardTitle}>Meilleurs ce mois-ci</Text>
                 <TouchableOpacity onPress={() => navigation.navigate('Stats')}><Text style={styles.seeAll}>Voir tout</Text></TouchableOpacity>
               </View>
               {topAgents.map((agent, index) => (
@@ -270,12 +276,12 @@ export default function DashboardScreen() {
           {/* Recent donations */}
           <View style={styles.card}>
             <View style={styles.cardHeader}>
-              <Text style={styles.cardTitle}>Derniers dons</Text>
+              <Text style={styles.cardTitle}>Activité récente</Text>
               <TouchableOpacity onPress={() => navigation.navigate('Portefeuille')}><Text style={styles.seeAll}>Voir tout</Text></TouchableOpacity>
             </View>
             {recentTransactions.length === 0 ? (
               <View style={styles.empty}>
-                <Text style={styles.emptyText}>Aucun don pour l'instant</Text>
+                <Text style={styles.emptyText}>Rien d'enregistré pour l'instant</Text>
                 <Text style={styles.emptySub}>Ouvrez vos missions pour commencer la tournée.</Text>
               </View>
             ) : (
@@ -287,10 +293,10 @@ export default function DashboardScreen() {
                       <Ionicons name={cash ? 'cash-outline' : 'card-outline'} size={18} color={cash ? COLORS.white : COLORS.ink} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.rowName} numberOfLines={1}>{tx.donor_name || 'Donateur'}</Text>
-                      <Text style={styles.rowMeta}>{tx.payment_method || 'Inconnu'} · {new Date(tx.created_at).toLocaleDateString('fr-CA')}</Text>
+                      <Text style={styles.rowName} numberOfLines={1}>{tx.donor_name || (tx.kind === 'donation' || !tx.kind ? 'Don anonyme' : 'Client sans nom')}</Text>
+                      <Text style={styles.rowMeta}>{[tx.items?.[0]?.name, tx.payment_method, new Date(tx.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })].filter(Boolean).join(', ')}</Text>
                     </View>
-                    <Text style={styles.txAmount}>+{money(tx.amount)}</Text>
+                    {tx.kind !== 'lead' && <Text style={[styles.txAmount, tx.status === 'pending' && { color: COLORS.textMuted }]}>{money(tx.amount)}</Text>}
                   </View>
                 );
               })

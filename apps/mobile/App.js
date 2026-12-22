@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -9,18 +9,18 @@ import "./src/services/liveTracking"; // registers the background location task
 import Toast from "react-native-toast-message";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";
+import WelcomeSplash from "./src/components/WelcomeSplash";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const queryClient = new QueryClient();
 
 export default function App() {
-  useEffect(() => {
-    // Cache le splash Expo dès que possible
-    SplashScreen.hideAsync();
-  }, []);
+  const [intro, setIntro] = useState(true);
 
   return (
       <SafeAreaProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={intro ? "light" : "dark"} />
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <ConnectivityProvider>
@@ -31,6 +31,7 @@ export default function App() {
             </ConnectivityProvider>
           </AuthProvider>
         </QueryClientProvider>
+        {intro && <WelcomeSplash onReady={() => SplashScreen.hideAsync().catch(() => {})} onDone={() => setIntro(false)} />}
       </SafeAreaProvider>
   );
 }

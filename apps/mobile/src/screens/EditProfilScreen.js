@@ -7,7 +7,6 @@ import { supabase } from '../supabase';
 import { useAuth } from '../context/AuthContext';
 import * as FileSystem from 'expo-file-system';
 import { useNavigation } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
 import 'react-native-url-polyfill/auto';
 
 const { width } = Dimensions.get('window');
@@ -135,9 +134,9 @@ export default function EditProfileScreen() {
                     {imgSource ? (
                         <Image source={imgSource} style={styles.avatar} />
                     ) : (
-                        <LinearGradient colors={['#262626', '#000000']} style={styles.avatarFallback}>
+                        <View style={[styles.avatarFallback, { backgroundColor: '#262626' }]}>
                             <Text style={styles.avatarInitials}>{getInitials()}</Text>
-                        </LinearGradient>
+                        </View>
                     )}
                     <View style={styles.cameraBtn}>
                         <Ionicons name="camera" size={16} color="#FFF" />
@@ -163,10 +162,10 @@ export default function EditProfileScreen() {
                     </View>
 
                     <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-                        <LinearGradient colors={['#262626', '#000000']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.saveBtnGradient}>
+                        <View style={[styles.saveBtnGradient, { backgroundColor: '#262626' }]}>
                             <Ionicons name="checkmark-circle" size={20} color="#FFF" />
                             <Text style={styles.saveBtnText}>Enregistrer</Text>
-                        </LinearGradient>
+                        </View>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.logoutBtn} onPress={logout}>

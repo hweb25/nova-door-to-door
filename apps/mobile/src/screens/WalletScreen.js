@@ -1,282 +1,175 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  ActivityIndicator, RefreshControl, Dimensions
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../supabase';
+import { COLORS } from '../theme';
+import { useCompany, kindOf } from '../services/company';
+import { Screen, Title, Segments, Card, Big, Empty, money, dayLabel, ui, CountUp } from '../components/ui';
 
-const { width } = Dimensions.get('window');
+const PERIODS = [
+  { key: 'day', label: "Aujourd'hui" },
+  { key: 'week', label: '7 jours' },
+  { key: 'month', label: 'Ce mois' },
+];
 
-const WalletScreen = () => {
-  const { user, userName } = useAuth();
-  const [totalCollected, setTotalCollected] = useState(0);
-  const [totalCommission, setTotalCommission] = useState(0);
-  const [donations, setDonations] = useState([]);
+function since(period) {
+  const d = new Date();
+  if (period === 'day') d.setHours(0, 0, 0, 0);
+  else if (period === 'week') { d.setDate(d.getDate() - 6); d.setHours(0, 0, 0, 0); }
+  else { d.setDate(1); d.setHours(0, 0, 0, 0); }
+  return d;
+}
+
+export default function WalletScreen() {
+  const { user } = useAuth();
+  const collectorId = user?.collectorId;
+  const company = useCompany(collectorId);
+  const K = kindOf(company);
+  const rate = company?.commission_rate ?? 0;
+
+  const [rows, setRows] = useState([]);
+  const [period, setPeriod] = useState('month');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    if (user) fetchAllData();
-  }, [user]);
+  const load = useCallback(async () => {
+    if (!collectorId) { setLoading(false); return; }
+    const from = new Date(); from.setMonth(from.getMonth() - 2); from.setDate(1);
+    const { data, error: e } = await supabase
+      .from('donations')
+      .select('id, amount, created_at, donor_name, payment_method, status, kind, items, appointment_at')
+      .eq('collector_id', collectorId)
+      .gte('created_at', from.toISOString())
+      .order('created_at', { ascending: false })
+      .limit(500);
+    setError(e ? 'Impossible de charger vos opérations. Tirez pour réessayer.' : null);
+    if (!e) setRows(data || []);
+    setLoading(false);
+    setRefreshing(false);
+  }, [collectorId]);
 
-  async function fetchAllData() {
-    try {
-      const { data: collectorData, error: collectorError } = await supabase
-        .from('collectors')
-        .select('id, wallet_balance, total_collected, commission')
-        .eq('user_id', user.id)
-        .single();
-      if (collectorError) throw collectorError;
+  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
-      setTotalCollected(collectorData.total_collected || 0);
-      setTotalCommission(Number(collectorData.commission) || 0);
+  const inPeriod = useMemo(() => {
+    const s = since(period);
+    return rows.filter((r) => new Date(r.created_at) >= s);
+  }, [rows, period]);
 
-      const { data: donationsData, error: donationsError } = await supabase
-        .from('donations')
-        .select('id, amount, created_at, donor_name, payment_method, status, address_id')
-        .eq('collector_id', collectorData.id)
-        .order('created_at', { ascending: false });
-      if (donationsError) throw donationsError;
+  const done = inPeriod.filter((r) => r.status === 'completed');
+  const pending = inPeriod.filter((r) => r.status === 'pending');
+  const total = done.reduce((s, r) => s + Number(r.amount || 0), 0);
+  const pendingTotal = pending.reduce((s, r) => s + Number(r.amount || 0), 0);
+  const earned = total * rate;
 
-      setDonations(donationsData || []);
-    } catch (err) {
-      console.error('Erreur:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
+  const groups = useMemo(() => {
+    const m = new Map();
+    for (const r of inPeriod) {
+      const k = new Date(r.created_at).toDateString();
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(r);
     }
-  }
+    return [...m.entries()];
+  }, [inPeriod]);
 
-  const onRefresh = () => { setRefreshing(true); fetchAllData(); };
-
-  const groupedDonations = donations.reduce((groups, donation) => {
-    const date = new Date(donation.created_at).toLocaleDateString('fr-CA');
-    if (!groups[date]) groups[date] = [];
-    groups[date].push(donation);
-    return groups;
-  }, {});
-
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.loadingWrap}>
-          <ActivityIndicator size="large" color="#262626" />
-          <Text style={styles.loadingText}>Chargement...</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
+  const periodWord = period === 'day' ? "aujourd'hui" : period === 'week' ? 'sur 7 jours' : 'ce mois-ci';
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#262626']} />}
-      >
-        {/* Dark Header */}
-        <View style={styles.header}>
-          <LinearGradient colors={['#262626', '#3A3A3A']} style={styles.headerGradient}>
-            <Text style={styles.headerTitle}>Mon Portefeuille</Text>
-            <Text style={styles.headerSub}>Gestion de vos revenus</Text>
+    <Screen loading={loading} refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }}>
+      <Title sub={company?.name}>Portefeuille</Title>
+      <Segments value={period} onChange={setPeriod} options={PERIODS} />
 
-            {/* Total Balance */}
-            <View style={styles.totalCard}>
-              <Text style={styles.totalLabel}>SOLDE TOTAL</Text>
-              <Text style={styles.totalAmount}>${totalCollected.toFixed(2)}</Text>
-              <View style={styles.totalBadge}>
-                <View style={styles.activeDot} />
-                <Text style={styles.totalBadgeText}>ACTIF</Text>
-              </View>
-            </View>
-          </LinearGradient>
-        </View>
-
-        {/* Two Cards */}
-        <View style={styles.cardsRow}>
-          <View style={styles.miniCard}>
-            <View style={[styles.miniIcon, { backgroundColor: '#26262612' }]}>
-              <Ionicons name="trending-up" size={20} color="#262626" />
-            </View>
-            <Text style={styles.miniAmount}>${totalCollected.toFixed(0)}</Text>
-            <Text style={styles.miniLabel}>Total collecté</Text>
-          </View>
-          <View style={styles.miniCard}>
-            <View style={[styles.miniIcon, { backgroundColor: '#26262612' }]}>
-              <MaterialIcons name="account-balance-wallet" size={20} color="#262626" />
-            </View>
-            <Text style={styles.miniAmount}>${totalCommission.toFixed(0)}</Text>
-            <Text style={styles.miniLabel}>Commissions</Text>
-          </View>
-        </View>
-
-        {/* Summary Stats */}
-        <View style={styles.summaryCard}>
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryValue}>{donations.length}</Text>
-            <Text style={styles.summaryLabel}>Total dons</Text>
-          </View>
-          <View style={styles.summaryDivider} />
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryValue}>
-              ${donations.length > 0 ? (totalCollected / donations.length).toFixed(0) : '0'}
+      <View style={s.hero}>
+        {K.money ? (
+          <>
+            <Text style={s.heroLabel}>Vos gains {periodWord}</Text>
+            <CountUp value={earned} format={money} style={s.heroValue} numberOfLines={1} adjustsFontSizeToFit />
+            <Text style={s.heroSub}>
+              {rate > 0 ? `${Math.round(rate * 100)} % de ${money(total)} encaissés` : `${money(total)} encaissés`}
             </Text>
-            <Text style={styles.summaryLabel}>Moy. / don</Text>
-          </View>
-          <View style={styles.summaryDivider} />
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryValue}>35%</Text>
-            <Text style={styles.summaryLabel}>Commission</Text>
-          </View>
+          </>
+        ) : (
+          <>
+            <Text style={s.heroLabel}>{cap(K.noun)} {periodWord}</Text>
+            <CountUp value={done.length + pending.length} style={s.heroValue} />
+            <Text style={s.heroSub}>{company?.kind === 'subscription' ? `${money(total)} de forfaits mensuels signés` : 'Rendez-vous transmis au bureau'}</Text>
+          </>
+        )}
+      </View>
+
+      <View style={s.bigRow}>
+        <Big value={done.length} label={K.money ? 'Encaissés' : 'Confirmés'} />
+        <Big value={pending.length} label="En attente" />
+        <Big value={done.length ? total / done.length : '—'} format={money} label="Panier moyen" small />
+      </View>
+
+      {pending.length > 0 && K.money && (
+        <View style={s.notice}>
+          <Text style={s.noticeText}>
+            {money(pendingTotal)} en attente : virements pas encore reçus par le bureau. Ils comptent dans vos gains dès leur réception.
+          </Text>
         </View>
+      )}
 
-        {/* Donation History */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Historique</Text>
-            <View style={styles.countBadge}>
-              <Text style={styles.countText}>{donations.length}</Text>
-            </View>
-          </View>
+      {error && <Text style={s.error}>{error}</Text>}
 
-          {donations.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <View style={styles.emptyIconWrap}>
-                <Ionicons name="wallet-outline" size={32} color="#64748B" />
-              </View>
-              <Text style={styles.emptyText}>Aucun don enregistré</Text>
-              <Text style={styles.emptySubtext}>Commencez votre tournée pour voir vos dons ici</Text>
+      <Card title="Opérations" right={inPeriod.length ? String(inPeriod.length) : undefined}>
+        {!groups.length ? (
+          <Empty title={`Aucune opération ${periodWord}`}>Ce que vous enregistrez pendant la tournée apparaît ici.</Empty>
+        ) : groups.map(([day, list]) => (
+          <View key={day}>
+            <View style={s.dayRow}>
+              <Text style={s.day}>{dayLabel(list[0].created_at)}</Text>
+              {K.money && <Text style={s.dayTotal}>{money(list.filter((r) => r.status === 'completed').reduce((a, r) => a + Number(r.amount || 0), 0))}</Text>}
             </View>
-          ) : (
-            Object.entries(groupedDonations).map(([date, dayDonations]) => (
-              <View key={date}>
-                <View style={styles.dateRow}>
-                  <Text style={styles.dateText}>{date}</Text>
-                  <Text style={styles.dateTotalText}>
-                    ${dayDonations.reduce((s, d) => s + (d.amount || 0), 0).toFixed(2)}
-                  </Text>
+            {list.map((r) => (
+              <View key={r.id} style={[ui.row, s.row]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.who} numberOfLines={1}>{r.donor_name || (r.kind === 'donation' ? 'Don anonyme' : 'Client sans nom')}</Text>
+                  <Text style={s.meta} numberOfLines={1}>{detail(r)}</Text>
                 </View>
-                {dayDonations.map(donation => (
-                  <View key={donation.id} style={styles.txCard}>
-                    <View style={styles.txLeft}>
-                      <View style={[styles.txIcon, {
-                        backgroundColor: donation.payment_method === 'Espèces' ? '#26262610' : '#26262610'
-                      }]}>
-                        <Ionicons
-                          name={donation.payment_method === 'Espèces' ? 'cash-outline' : 'card-outline'}
-                          size={20}
-                          color={donation.payment_method === 'Espèces' ? '#262626' : '#262626'}
-                        />
-                      </View>
-                      <View>
-                        <Text style={styles.txAmount}>+${(donation.amount || 0).toFixed(2)}</Text>
-                        <Text style={styles.txMethod}>{donation.payment_method || 'Inconnu'}</Text>
-                      </View>
-                    </View>
-                    <View style={styles.txRight}>
-                      <Text style={styles.txTime}>
-                        {new Date(donation.created_at).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}
-                      </Text>
-                      <View style={[styles.statusBadge, {
-                        backgroundColor: donation.status === 'completed' ? '#26262612' : '#F59E0B12'
-                      }]}>
-                        <Text style={[styles.statusText, {
-                          color: donation.status === 'completed' ? '#000000' : '#D97706'
-                        }]}>
-                          {donation.status === 'completed' ? 'Complété' : 'En attente'}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                ))}
+                <View style={{ alignItems: 'flex-end' }}>
+                  {r.kind !== 'lead' && <Text style={[s.amount, r.status !== 'completed' && { color: COLORS.textMuted }]}>{money(r.amount)}</Text>}
+                  {r.status === 'pending' && <Text style={s.pending}>{r.kind === 'lead' ? 'À rappeler' : 'En attente'}</Text>}
+                  {r.status === 'failed' && <Text style={[s.pending, { color: '#B42318' }]}>Annulé</Text>}
+                </View>
               </View>
-            ))
-          )}
-        </View>
-
-        <View style={{ height: 100 }} />
-      </ScrollView>
-    </SafeAreaView>
+            ))}
+          </View>
+        ))}
+      </Card>
+    </Screen>
   );
-};
+}
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#EEECE5' },
-  loadingWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
-  loadingText: { color: '#64748B', fontSize: 14 },
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const time = (d) => new Date(d).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
 
-  // Header
-  header: { overflow: 'hidden' },
-  headerGradient: { paddingTop: 20, paddingBottom: 28, paddingHorizontal: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerTitle: { fontSize: 24, fontWeight: '700', color: '#F7F5EF' },
-  headerSub: { fontSize: 13, color: '#94A3B8', marginTop: 2, marginBottom: 20 },
+function detail(r) {
+  const parts = [time(r.created_at)];
+  if (Array.isArray(r.items) && r.items.length) parts.push(r.items.map((i) => (i.qty > 1 ? `${i.qty} × ${i.name}` : i.name)).join(', '));
+  if (r.kind === 'lead' && r.appointment_at) parts.push(`RDV ${new Date(r.appointment_at).toLocaleString('fr-CA', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`);
+  else if (r.payment_method) parts.push(r.payment_method);
+  return parts.join(', ');
+}
 
-  totalCard: {
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 20, padding: 20,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center',
-  },
-  totalLabel: { fontSize: 11, color: '#64748B', fontWeight: '600', letterSpacing: 1, marginBottom: 6 },
-  totalAmount: { fontSize: 40, fontWeight: '800', color: '#F7F5EF', letterSpacing: -1 },
-  totalBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, backgroundColor: 'rgba(249, 213, 74,0.12)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  activeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#262626' },
-  totalBadgeText: { fontSize: 10, color: '#262626', fontWeight: '700', letterSpacing: 0.5 },
-
-  // Cards
-  cardsRow: { flexDirection: 'row', paddingHorizontal: 16, marginTop: 16, gap: 12 },
-  miniCard: {
-    flex: 1, backgroundColor: '#FFF', borderRadius: 18, padding: 16, alignItems: 'center',
-    borderWidth: 1, borderColor: '#EFEDE6', gap: 8,
-  },
-  miniIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  miniAmount: { fontSize: 22, fontWeight: '700', color: '#262626' },
-  miniLabel: { fontSize: 11, color: '#94A3B8', fontWeight: '500' },
-
-  // Summary
-  summaryCard: {
-    marginHorizontal: 16, marginTop: 12, backgroundColor: '#FFF',
-    borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1, borderColor: '#EFEDE6',
-  },
-  summaryItem: { flex: 1, alignItems: 'center' },
-  summaryValue: { fontSize: 18, fontWeight: '700', color: '#262626' },
-  summaryLabel: { fontSize: 10, color: '#94A3B8', fontWeight: '500', marginTop: 4 },
-  summaryDivider: { width: 1, height: 32, backgroundColor: '#EFEDE6' },
-
-  // Section
-  section: { paddingHorizontal: 16, marginTop: 24 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#262626' },
-  countBadge: { backgroundColor: '#262626', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  countText: { fontSize: 11, color: '#FFF', fontWeight: '600' },
-
-  // Empty
-  emptyCard: { backgroundColor: '#FFF', borderRadius: 18, padding: 32, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#EFEDE6' },
-  emptyIconWrap: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#EFEDE6', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  emptyText: { fontSize: 15, fontWeight: '600', color: '#475569' },
-  emptySubtext: { fontSize: 12, color: '#94A3B8', textAlign: 'center' },
-
-  // Date groups
-  dateRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
-  dateText: { fontSize: 12, fontWeight: '600', color: '#64748B' },
-  dateTotalText: { fontSize: 12, fontWeight: '700', color: '#262626' },
-
-  // Transaction cards
-  txCard: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: '#FFF', borderRadius: 16, padding: 14, marginBottom: 8,
-    borderWidth: 1, borderColor: '#EFEDE6',
-  },
-  txLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  txIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  txAmount: { fontSize: 15, fontWeight: '700', color: '#262626' },
-  txMethod: { fontSize: 11, color: '#94A3B8', marginTop: 2 },
-  txRight: { alignItems: 'flex-end', gap: 4 },
-  txTime: { fontSize: 11, color: '#94A3B8' },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  statusText: { fontSize: 10, fontWeight: '600' },
+const s = StyleSheet.create({
+  hero: { backgroundColor: COLORS.ink, borderRadius: 28, padding: 22, marginTop: 16 },
+  heroLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 13 },
+  heroValue: { color: COLORS.yellow, fontSize: 52, fontWeight: '200', letterSpacing: -1.5, marginTop: 6 },
+  heroSub: { color: 'rgba(255,255,255,0.75)', fontSize: 13, marginTop: 4 },
+  bigRow: { flexDirection: 'row', gap: 8, marginTop: 20 },
+  notice: { backgroundColor: COLORS.butter, borderRadius: 18, padding: 14, marginTop: 14 },
+  noticeText: { fontSize: 13, color: COLORS.ink, lineHeight: 19 },
+  error: { color: '#B42318', fontSize: 13, marginTop: 12 },
+  dayRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14, marginBottom: 2 },
+  day: { fontSize: 13, color: COLORS.textMuted },
+  dayTotal: { fontSize: 13, color: COLORS.ink },
+  row: { paddingVertical: 10 },
+  who: { fontSize: 15, color: COLORS.ink },
+  meta: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
+  amount: { fontSize: 15, color: COLORS.ink },
+  pending: { fontSize: 11, color: '#9A6700', marginTop: 2 },
 });
-
-export default WalletScreen;
