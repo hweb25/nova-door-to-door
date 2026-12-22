@@ -26,7 +26,7 @@ async function load(collectorId) {
   const answered = tv.filter((x) => x.outcome !== 'absent').length;
   const hours = {};
   tv.forEach((x) => { if (x.outcome === 'accepted') { const h = new Date(x.created_at).getHours(); hours[h] = (hours[h] || 0) + 1; } });
-  const bestHour = Object.entries(hours).sort((a, b) => b[1] - a[1])[0];
+  const bestHour = yes >= 3 ? Object.entries(hours).sort((a, b) => b[1] - a[1])[0] : null;
   const work = summarize(w.data || []);
   return {
     doors: tv.length, yes, rate: answered ? Math.round((yes / answered) * 100) : null,
@@ -50,8 +50,8 @@ export default function DaySummary({ visible, onClose, collectorId, company, fir
     if (visible && collectorId) { setD(null); load(collectorId).then(setD).catch(() => setD({ error: true })); }
   }, [visible, collectorId]);
 
-  const dDoors = d && !d.error ? delta(d.doors, d.pastDoors) : null;
-  const dAmount = d && !d.error ? delta(d.amount, d.pastAmount) : null;
+  const dDoors = d && !d.error && d.doors ? delta(d.doors, d.pastDoors) : null;
+  const dAmount = d && !d.error && d.amount ? delta(d.amount, d.pastAmount) : null;
   const perHour = d && d.worked > 15 * 60000 ? d.doors / (d.worked / 3600000) : null;
 
   return (
@@ -65,7 +65,7 @@ export default function DaySummary({ visible, onClose, collectorId, company, fir
           <Text style={[s.sub, { marginTop: 40 }]}>Impossible de charger le bilan. Vérifiez la connexion.</Text>
         ) : (
           <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-            <Text style={s.title}>{d.doors ? `Belle journée${firstName ? `, ${firstName}` : ''}.` : 'Pas encore de porte aujourd’hui.'}</Text>
+            <Text style={s.title}>{d.doors || d.count ? `Votre journée${firstName ? `, ${firstName}` : ''}.` : 'Rien d’enregistré aujourd’hui pour l’instant.'}</Text>
 
             <View style={s.hero}>
               <Text style={s.heroLabel}>{K.money ? 'Encaissé aujourd’hui' : `${K.noun.charAt(0).toUpperCase() + K.noun.slice(1)} aujourd’hui`}</Text>
@@ -77,7 +77,7 @@ export default function DaySummary({ visible, onClose, collectorId, company, fir
 
             <View style={s.grid}>
               <Tile label="Portes frappées" value={d.doors} note={dDoors != null ? `${dDoors >= 0 ? '+' : ''}${dDoors} % vs moyenne` : null} />
-              <Tile label="Disent oui" value={d.rate == null ? '—' : d.rate} format={(n) => `${Math.round(n)} %`} note={`${d.yes} oui`} />
+              <Tile label="Disent oui" value={d.rate == null ? '—' : d.rate} format={(n) => `${Math.round(n)} %`} note={d.doors ? `${d.yes} oui` : null} />
               <Tile label="En service" text={formatDuration(d.worked)} note={d.onBreak > 60000 ? `Pauses ${formatDuration(d.onBreak)}` : null} />
               <Tile label="Portes par heure" text={perHour ? perHour.toFixed(1).replace('.', ',') : '—'} />
             </View>
