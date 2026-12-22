@@ -15,12 +15,22 @@
       "android": {
         "buildType": "apk"
       },
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://aobzcgsrzrkwkirswmmg.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_6Wsw6xJnTgoTewcjsIvGvA_nubRivli",
+        "EXPO_PUBLIC_API_URL": "https://dtd.youssefelkarmi.tech"
+      }
     },
     "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://aobzcgsrzrkwkirswmmg.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_6Wsw6xJnTgoTewcjsIvGvA_nubRivli",
+        "EXPO_PUBLIC_API_URL": "https://dtd.youssefelkarmi.tech"
       }
     }
   },
