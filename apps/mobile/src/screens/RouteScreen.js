@@ -1,1285 +1,443 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
-  View, Text, Alert, StyleSheet, ActivityIndicator, TouchableOpacity,
-  Dimensions, Linking, Modal, Animated, ScrollView, TextInput,
-  FlatList, KeyboardAvoidingView, Platform
+  View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Linking, Modal,
+  Animated, ScrollView, TextInput, FlatList, KeyboardAvoidingView, Platform, Alert, AppState,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
+import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../supabase';
 import { useAuth } from '../context/AuthContext';
-import { MaterialIcons, Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, SHADOWS, RADIUS } from '../theme';
+import { COLORS } from '../theme';
 import {
-  processStripePayment, processTapToPay, processCashPayment,
-  processTransferPayment, calculateCommission, formatCurrency,
-  PAYMENT_METHODS, PAYMENT_LABELS
-} from '../services/stripe';
+  OUTCOMES, PAYMENTS, outcomeOf, saveVisit, flushQueue, pendingCount,
+  loadHistory, callbackPresets, formatWhen,
+} from '../services/visits';
 
-const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+const INK = COLORS.ink;
+const YELLOW = COLORS.yellow;
 
-function haversineDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371000;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+const MARKER = {
+  todo: { bg: INK, fg: '#FFF', icon: 'ellipse' },
+  accepted: { bg: YELLOW, fg: INK, icon: 'heart' },
+  refused: { bg: '#D9D5CB', fg: INK, icon: 'close' },
+  absent: { bg: '#FFF', fg: INK, icon: 'home-outline' },
+  later: { bg: '#FFF', fg: INK, icon: 'time-outline', ring: YELLOW },
+};
+
+const FILTERS = [
+  { key: 'all', label: 'Tout' },
+  { key: 'todo', label: 'À visiter' },
+  { key: 'callback', label: 'À rappeler' },
+  { key: 'accepted', label: 'Acceptées' },
+  { key: 'refused', label: 'Refusées' },
+  { key: 'absent', label: 'Absents' },
+];
+
+const QUICK_AMOUNTS = [10, 20, 30, 50, 100];
+
+function haversine(a, b) {
+  const R = 6371000, toR = (x) => (x * Math.PI) / 180;
+  const dLat = toR(b.latitude - a.latitude), dLon = toR(b.longitude - a.longitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.latitude)) * Math.cos(toR(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
-
-const VISIT_STATUSES = [
-  { key: 'accepté', label: 'Accepté', icon: 'checkmark-circle', color: COLORS.success, desc: 'Le donateur a accepté' },
-  { key: 'refusé', label: 'Refusé', icon: 'close-circle', color: COLORS.danger, desc: 'Le donateur a refusé' },
-  { key: 'absent', label: 'Absent', icon: 'time', color: COLORS.warning, desc: 'Personne au domicile' },
-  { key: 'reporté', label: 'Reporté', icon: 'calendar', color: COLORS.info, desc: 'Visite reportée' },
-];
-
-const FILTER_OPTIONS = [
-  { key: null, label: 'Tout', icon: 'apps', color: COLORS.textSecondary },
-  { key: 'non visité', label: 'À visiter', icon: 'location', color: COLORS.info },
-  { key: 'accepté', label: 'Accepté', icon: 'checkmark-circle', color: COLORS.success },
-  { key: 'refusé', label: 'Refusé', icon: 'close-circle', color: COLORS.danger },
-  { key: 'absent', label: 'Absent', icon: 'time', color: COLORS.warning },
-];
+const fmtDist = (m) => (m == null ? '' : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`);
+const money = (n) => `${Number(n || 0).toLocaleString('fr-CA', { maximumFractionDigits: 2 })} $`;
+const coordOf = (m) => {
+  const latitude = Number(m.location_lat), longitude = Number(m.location_lng);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) && (latitude || longitude) ? { latitude, longitude } : null;
+};
+const tap = () => Haptics.selectionAsync().catch(() => {});
 
 export default function RouteScreen() {
-  const { user, userName, logout } = useAuth();
+  const { user } = useAuth();
+  const insets = useSafeAreaInsets();
+  const collectorId = user?.collectorId;
+
   const [missions, setMissions] = useState([]);
-  const [userLocation, setUserLocation] = useState(null);
-  const [selectedMission, setSelectedMission] = useState(null);
-  const [filteredStatus, setFilteredStatus] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [collectorId, setCollectorId] = useState(null);
-  const [todaysCommissions, setTodaysCommissions] = useState(0);
-  const [todaysDonations, setTodaysDonations] = useState(0);
-  const [showBottomSheet, setShowBottomSheet] = useState(false);
-  const [showVisitModal, setShowVisitModal] = useState(false);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [showFreeDonation, setShowFreeDonation] = useState(false);
-  const [showListView, setShowListView] = useState(false);
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
-
-  // Visit recording state
-  const [visitStatus, setVisitStatus] = useState('');
-  const [contactName, setContactName] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [donationAmount, setDonationAmount] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('cash');
-  const [visitNotes, setVisitNotes] = useState('');
-  const [visitStep, setVisitStep] = useState(1);
-
-  // Card input state
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCVV, setCardCVV] = useState('');
-  const [cardHolder, setCardHolder] = useState('');
-
-  // Tap to Pay state
-  const [tapToPayActive, setTapToPayActive] = useState(false);
-  const [tapToPaySuccess, setTapToPaySuccess] = useState(false);
-  const tapPulseAnim = useRef(new Animated.Value(1)).current;
-
-  // Follow me mode (like Google Maps)
-  const [followMode, setFollowMode] = useState(false);
-  const [userHeading, setUserHeading] = useState(0);
-  const headingAnim = useRef(new Animated.Value(0)).current;
-  const locationPulseAnim = useRef(new Animated.Value(0)).current;
+  const [loadError, setLoadError] = useState(null);
+  const [me, setMe] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const [selected, setSelected] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [listOpen, setListOpen] = useState(false);
+  const [visitOpen, setVisitOpen] = useState(false);
+  const [freeOpen, setFreeOpen] = useState(false);
+  const [queued, setQueued] = useState(0);
+  const [today, setToday] = useState({ count: 0, amount: 0 });
 
   const mapRef = useRef(null);
-  const hasCentered = useRef(false);
   const watchRef = useRef(null);
-  const slideAnim = useRef(new Animated.Value(0)).current;
-  const collectorIdRef = useRef(null);
-  const loadedUserId = useRef(null);
+  const lastPing = useRef(0);
+  const centered = useRef(false);
+  const sheetAnim = useRef(new Animated.Value(0)).current;
 
-  // Use user.id as dependency instead of user object (avoids re-renders from reference changes)
-  const userId = user?.id;
-
-  useEffect(() => {
-    if (userId && userId !== loadedUserId.current) {
-      loadedUserId.current = userId;
-      hasCentered.current = false;
-      loadData();
-      requestLocation();
-    }
-    return () => { if (watchRef.current) watchRef.current.remove(); };
-  }, [userId]);
-
-  const loadData = async () => {
-    if (missions.length === 0) setLoading(true);
-    await Promise.all([fetchCollectorId(), fetchMissions(), fetchTodaysStats()]);
-    setLoading(false);
-  };
-
-  const fetchCollectorId = async () => {
-    const { data } = await supabase.from('collectors').select('id').eq('user_id', userId).single();
-    if (data) {
-      setCollectorId(data.id);
-      collectorIdRef.current = data.id;
-    }
-  };
-
-  const fetchMissions = async () => {
-    // Load addresses assigned to this collector
+  // ---------- Data ----------
+  const fetchMissions = useCallback(async () => {
+    if (!collectorId) return;
     const { data, error } = await supabase
       .from('donor_addresses')
-      .select('*')
-      .eq('collector_id', user?.collectorId ?? -1)
-      .order('id', { ascending: true });
+      .select('id, address, city, postal_code, full_name, phone_number, status, count, notes, callback_at, last_visit_at, location_lat, location_lng, collector_id, assigned_collector_id')
+      .or(`collector_id.eq.${collectorId},assigned_collector_id.eq.${collectorId}`)
+      .order('id');
+    if (error) { setLoadError("Impossible de charger vos adresses. Tirez pour réessayer."); return; }
+    setLoadError(null);
+    setMissions(data || []);
+  }, [collectorId]);
 
-    if (!error && data && data.length > 0) {
-      setMissions(data);
-    } else if (!error && data && data.length === 0) {
-      // Genuinely no addresses assigned — try fallback
-      const { data: all } = await supabase.from('donor_addresses').select('*');
-      if (all && all.length > 0) setMissions(all);
-    }
-    // On error, keep existing missions (don't clear them)
-  };
+  const fetchToday = useCallback(async () => {
+    if (!collectorId) return;
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const { data } = await supabase.from('donations').select('amount, status')
+      .eq('collector_id', collectorId).gte('created_at', start.toISOString());
+    const ok = (data || []).filter((d) => d.status !== 'failed');
+    setToday({ count: ok.length, amount: ok.reduce((s, d) => s + Number(d.amount || 0), 0) });
+  }, [collectorId]);
 
-  const fetchTodaysStats = async () => {
-    const { data: col } = await supabase.from('collectors').select('id').eq('user_id', userId).single();
-    if (!col) return;
-
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
-
-    const { data: donations } = await supabase
-      .from('donations')
-      .select('amount')
-      .eq('collector_id', col.id)
-      .eq('status', 'completed')
-      .gte('created_at', startOfDay.toISOString());
-
-    if (donations) {
-      const total = donations.reduce((s, d) => s + (d.amount || 0), 0);
-      setTodaysDonations(donations.length);
-      setTodaysCommissions(total * 0.35);
-    }
-  };
-
-  // Start location pulse animation
-  useEffect(() => {
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(locationPulseAnim, { toValue: 1, duration: 2000, useNativeDriver: true }),
-        Animated.timing(locationPulseAnim, { toValue: 0, duration: 0, useNativeDriver: true }),
-      ])
-    );
-    pulse.start();
-    return () => pulse.stop();
+  const sync = useCallback(async () => {
+    const left = await flushQueue().catch(() => null);
+    setQueued(left ?? (await pendingCount()));
   }, []);
 
-  // Follow mode: auto-center map on user
-  useEffect(() => {
-    if (followMode && userLocation && mapRef.current) {
-      mapRef.current.animateCamera({
-        center: { latitude: userLocation.latitude, longitude: userLocation.longitude },
-        heading: userHeading,
-        pitch: 45,
-        zoom: 18,
-      }, { duration: 500 });
-    }
-  }, [userLocation, followMode, userHeading]);
+  const refresh = useCallback(async () => {
+    await sync();
+    await Promise.all([fetchMissions(), fetchToday()]);
+  }, [sync, fetchMissions, fetchToday]);
 
-  const requestLocation = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('Permission requise', 'La localisation est nécessaire pour les missions.');
-      return;
-    }
-    // High-frequency position tracking for smooth movement
-    const sub = await Location.watchPositionAsync(
-      { accuracy: Location.Accuracy.BestForNavigation, timeInterval: 1000, distanceInterval: 2 },
-      ({ coords }) => {
-        setUserLocation(coords);
-        if (coords.heading && coords.heading >= 0) {
-          setUserHeading(coords.heading);
-          Animated.timing(headingAnim, { toValue: coords.heading, duration: 300, useNativeDriver: true }).start();
-        }
-        // Save to DB every 10 seconds (throttle)
-        const cId = collectorIdRef.current;
-        if (cId) {
+  useEffect(() => {
+    (async () => { await refresh(); setLoading(false); })();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') refresh(); });
+    const timer = setInterval(sync, 60000);
+    return () => { sub.remove(); clearInterval(timer); };
+  }, [refresh, sync]);
+
+  // ---------- Location ----------
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted' || cancelled) return;
+      watchRef.current = await Location.watchPositionAsync(
+        { accuracy: Location.Accuracy.High, timeInterval: 4000, distanceInterval: 5 },
+        ({ coords }) => {
+          setMe({ latitude: coords.latitude, longitude: coords.longitude });
           const now = Date.now();
-          if (!requestLocation._lastSave || now - requestLocation._lastSave > 10000) {
-            requestLocation._lastSave = now;
+          if (collectorId && now - lastPing.current > 30000) {
+            lastPing.current = now;
+            const ts = new Date().toISOString();
             supabase.from('collector_locations').insert([{
-              collector_id: cId,
-              latitude: String(coords.latitude),
-              longitude: String(coords.longitude),
-              status: 'active',
-              timestamp: new Date().toISOString(),
+              collector_id: collectorId, latitude: String(coords.latitude), longitude: String(coords.longitude),
+              accuracy: coords.accuracy ?? null, status: 'active', timestamp: ts,
             }]).then(() => {});
+            supabase.from('collectors').update({
+              last_location_lat: coords.latitude, last_location_lng: coords.longitude, last_location_timestamp: ts,
+            }).eq('id', collectorId).then(() => {});
           }
-        }
-      }
-    );
-    watchRef.current = sub;
-  };
+        },
+      );
+    })();
+    return () => { cancelled = true; watchRef.current?.remove(); };
+  }, [collectorId]);
 
-  // Center map on missions
+  // ---------- Derived ----------
+  const enriched = useMemo(() => missions.map((m) => {
+    const c = coordOf(m);
+    return { ...m, kind: outcomeOf(m.status), coord: c, dist: me && c ? haversine(me, c) : null };
+  }), [missions, me]);
+
+  const isCallback = (m) => (m.kind === 'later' || m.kind === 'absent') && m.callback_at;
+  const callbackDue = (m) => isCallback(m) && new Date(m.callback_at) <= new Date(Date.now() + 2 * 3600e3);
+
+  const counts = useMemo(() => {
+    const c = { all: enriched.length, todo: 0, callback: 0, accepted: 0, refused: 0, absent: 0, later: 0 };
+    enriched.forEach((m) => { c[m.kind]++; if (isCallback(m)) c.callback++; });
+    return c;
+  }, [enriched]);
+
+  const shown = useMemo(() => enriched
+    .filter((m) => filter === 'all' || (filter === 'callback' ? isCallback(m) : m.kind === filter))
+    .sort((a, b) => (a.dist ?? 1e12) - (b.dist ?? 1e12)), [enriched, filter]);
+
+  // Next door: due callbacks first, then the nearest address not yet visited.
+  const nextDoor = useMemo(() => {
+    const byDist = (a, b) => (a.dist ?? 1e12) - (b.dist ?? 1e12);
+    return enriched.filter(callbackDue).sort(byDist)[0] || enriched.filter((m) => m.kind === 'todo').sort(byDist)[0] || null;
+  }, [enriched]);
+
+  const done = counts.accepted + counts.refused + counts.absent + counts.later;
+  const progress = counts.all ? done / counts.all : 0;
+
+  // ---------- Map helpers ----------
+  const fitAll = useCallback(() => {
+    const pts = enriched.map((m) => m.coord).filter(Boolean);
+    if (me) pts.push(me);
+    if (pts.length && mapRef.current) {
+      mapRef.current.fitToCoordinates(pts, { edgePadding: { top: 200, right: 60, bottom: 260, left: 60 }, animated: true });
+    }
+  }, [enriched, me]);
+
   useEffect(() => {
-    if (!hasCentered.current && missions.length > 0 && mapRef.current) {
-      const lats = missions.map(m => parseFloat(m.location_lat));
-      const lngs = missions.map(m => parseFloat(m.location_lng));
-      const midLat = (Math.min(...lats) + Math.max(...lats)) / 2;
-      const midLng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
-      const dLat = Math.max((Math.max(...lats) - Math.min(...lats)) * 1.5, 0.015);
-      const dLng = Math.max((Math.max(...lngs) - Math.min(...lngs)) * 1.5, 0.015);
+    if (!centered.current && enriched.some((m) => m.coord)) { centered.current = true; setTimeout(fitAll, 400); }
+  }, [enriched, fitAll]);
 
-      mapRef.current.animateToRegion({ latitude: midLat, longitude: midLng, latitudeDelta: dLat, longitudeDelta: dLng }, 1000);
-      hasCentered.current = true;
-    }
-  }, [missions]);
+  const openSheet = async (m) => {
+    tap();
+    setSelected(m);
+    setHistory([]);
+    Animated.spring(sheetAnim, { toValue: 1, useNativeDriver: true, damping: 18 }).start();
+    if (m.coord) mapRef.current?.animateToRegion({ ...m.coord, latitudeDelta: 0.004, longitudeDelta: 0.004 }, 450);
+    setHistory(await loadHistory(m.id));
+  };
+  const closeSheet = () => Animated.timing(sheetAnim, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => setSelected(null));
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'accepté': return COLORS.success;
-      case 'refusé': return COLORS.danger;
-      case 'absent': return COLORS.warning;
-      case 'reporté': return COLORS.info;
-      default: return COLORS.textMuted;
-    }
+  const directions = (m) => {
+    const c = m.coord;
+    const q = c ? `${c.latitude},${c.longitude}` : encodeURIComponent(`${m.address} ${m.city || ''}`);
+    Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=walking`);
   };
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'accepté': return 'checkmark-circle';
-      case 'refusé': return 'close-circle';
-      case 'absent': return 'time';
-      case 'reporté': return 'calendar';
-      default: return 'location';
-    }
+  const afterSave = async (res) => {
+    setQueued(await pendingCount());
+    if (!res.queued) await Promise.all([fetchMissions(), fetchToday()]);
   };
 
-  const getDistance = (mission) => {
-    if (!userLocation || !mission.location_lat) return null;
-    const d = haversineDistance(userLocation.latitude, userLocation.longitude,
-      parseFloat(mission.location_lat), parseFloat(mission.location_lng));
-    return d < 1000 ? `${Math.round(d)}m` : `${(d / 1000).toFixed(1)}km`;
-  };
-
-  const filteredMissions = missions.filter(m => !filteredStatus || m.status === filteredStatus);
-
-  // Sort by distance from user
-  const sortedMissions = [...filteredMissions].sort((a, b) => {
-    if (!userLocation) return 0;
-    const dA = haversineDistance(userLocation.latitude, userLocation.longitude,
-      parseFloat(a.location_lat), parseFloat(a.location_lng));
-    const dB = haversineDistance(userLocation.latitude, userLocation.longitude,
-      parseFloat(b.location_lat), parseFloat(b.location_lng));
-    return dA - dB;
-  });
-
-  const stats = {
-    total: missions.length,
-    visited: missions.filter(m => m.status === 'accepté').length,
-    refused: missions.filter(m => m.status === 'refusé').length,
-    absent: missions.filter(m => m.status === 'absent').length,
-    pending: missions.filter(m => m.status === 'non visité' || !m.status).length,
-  };
-
-  // --- Mission selection ---
-  const selectMission = (mission) => {
-    setSelectedMission(mission);
-    setShowBottomSheet(true);
-    Animated.spring(slideAnim, { toValue: 1, useNativeDriver: true }).start();
-
-    if (mapRef.current) {
-      mapRef.current.animateToRegion({
-        latitude: parseFloat(mission.location_lat),
-        longitude: parseFloat(mission.location_lng),
-        latitudeDelta: 0.003,
-        longitudeDelta: 0.003,
-      }, 500);
-    }
-  };
-
-  const closeBottomSheet = () => {
-    Animated.timing(slideAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start(() => {
-      setShowBottomSheet(false);
-      setSelectedMission(null);
-    });
-  };
-
-  // --- Navigate to address ---
-  const navigateToMission = (mission) => {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${mission.location_lat},${mission.location_lng}&travelmode=walking`;
-    Linking.openURL(url);
-  };
-
-  // Card number formatting (4444 5555 6666 7777)
-  const formatCardNumber = (text) => {
-    const cleaned = text.replace(/\D/g, '').substring(0, 16);
-    const groups = cleaned.match(/.{1,4}/g);
-    return groups ? groups.join(' ') : cleaned;
-  };
-
-  // Expiry formatting (MM/YY)
-  const formatExpiry = (text) => {
-    const cleaned = text.replace(/\D/g, '').substring(0, 4);
-    if (cleaned.length >= 3) return cleaned.substring(0, 2) + '/' + cleaned.substring(2);
-    return cleaned;
-  };
-
-  // Start Tap to Pay NFC animation
-  const startTapToPay = () => {
-    setTapToPayActive(true);
-    setTapToPaySuccess(false);
-    // Pulse animation
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(tapPulseAnim, { toValue: 1.3, duration: 800, useNativeDriver: true }),
-        Animated.timing(tapPulseAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
-      ])
-    );
-    pulse.start();
-    // Simulate NFC read after 3 seconds
-    setTimeout(() => {
-      pulse.stop();
-      tapPulseAnim.setValue(1);
-      setTapToPaySuccess(true);
-      // Auto-submit after showing success
-      setTimeout(() => {
-        setTapToPayActive(false);
-        setTapToPaySuccess(false);
-        submitVisit();
-      }, 1500);
-    }, 3000);
-  };
-
-  // --- Visit Recording ---
-  const startVisitRecording = (mission) => {
-    setSelectedMission(mission);
-    setVisitStatus('');
-    setContactName('');
-    setContactEmail('');
-    setDonationAmount('');
-    setPaymentMethod('cash');
-    setVisitNotes('');
-    setVisitStep(1);
-    setCardNumber('');
-    setCardExpiry('');
-    setCardCVV('');
-    setCardHolder('');
-    setTapToPayActive(false);
-    setTapToPaySuccess(false);
-    setShowBottomSheet(false);
-    setShowVisitModal(true);
-  };
-
-  const submitVisit = async () => {
-    if (!selectedMission) return;
-
-    try {
-      // Update address status
-      await supabase.from('donor_addresses').update({
-        status: visitStatus,
-        updated_at: new Date().toISOString(),
-        count: (selectedMission.count || 0) + 1,
-      }).eq('id', selectedMission.id);
-
-      // If accepted with donation, process payment directly (no card popup)
-      if (visitStatus === 'accepté' && donationAmount) {
-        const amount = parseFloat(donationAmount);
-        if (amount > 0) {
-          let result;
-          switch (paymentMethod) {
-            case 'card':
-              result = await processStripePayment({ amount, donorName: contactName, donorEmail: contactEmail });
-              break;
-            case 'tap_to_pay':
-              result = await processTapToPay({ amount });
-              break;
-            case 'transfer':
-              result = await processTransferPayment({ amount, donorName: contactName });
-              break;
-            default:
-              result = await processCashPayment({ amount, donorName: contactName });
-          }
-
-          if (result.success) {
-            let currentCollectorId = collectorId;
-            if (!currentCollectorId) {
-              const { data: col } = await supabase.from('collectors').select('id, total_collected').eq('user_id', userId).single();
-              if (col) currentCollectorId = col.id;
-            }
-            if (currentCollectorId) {
-              await supabase.from('donations').insert([{
-                address_id: selectedMission?.id || null,
-                donor_name: contactName.trim() || null,
-                donor_email: contactEmail.trim() || null,
-                amount,
-                payment_method: PAYMENT_LABELS[paymentMethod]?.label || paymentMethod,
-                status: result.status === 'pending' ? 'pending' : 'completed',
-                collector_id: currentCollectorId,
-                location_lat: userLocation?.latitude || null,
-                location_lng: userLocation?.longitude || null,
-                created_at: new Date().toISOString(),
-              }]);
-              const { data: colData } = await supabase.from('collectors').select('total_collected').eq('id', currentCollectorId).single();
-              if (colData) {
-                await supabase.from('collectors').update({
-                  total_collected: (colData.total_collected || 0) + amount,
-                }).eq('id', currentCollectorId);
-              }
-            }
-
-            setShowVisitModal(false);
-            await fetchMissions();
-            await fetchTodaysStats();
-            Alert.alert(
-              'Donation enregistrée',
-              `${formatCurrency(amount)} reçu par ${PAYMENT_LABELS[paymentMethod]?.label}\nCommission: ${formatCurrency(calculateCommission(amount))}`,
-            );
-            return;
-          }
-        }
-      }
-
-      // Close and refresh
-      setShowVisitModal(false);
-      await fetchMissions();
-      await fetchTodaysStats();
-      Alert.alert('Visite enregistrée', 'La visite a été enregistrée avec succès.');
-    } catch (err) {
-      Alert.alert('Erreur', err.message || 'Impossible d\'enregistrer la visite.');
-    }
-  };
-
-  // --- Payment Processing ---
-  const processPayment = async () => {
-    const amount = parseFloat(donationAmount);
-    if (!amount || amount <= 0) {
-      Alert.alert('Erreur', 'Montant invalide.');
-      return;
-    }
-
-    setPaymentProcessing(true);
-
-    try {
-      let result;
-      switch (paymentMethod) {
-        case 'card':
-          result = await processStripePayment({ amount, donorName: contactName, donorEmail: contactEmail });
-          break;
-        case 'tap_to_pay':
-          result = await processTapToPay({ amount });
-          break;
-        case 'transfer':
-          result = await processTransferPayment({ amount, donorName: contactName });
-          break;
-        default:
-          result = await processCashPayment({ amount, donorName: contactName });
-      }
-
-      if (result.success) {
-        // Save donation to DB
-        let currentCollectorId = collectorId;
-        if (!currentCollectorId) {
-          const { data: col } = await supabase.from('collectors').select('id, total_collected').eq('user_id', user.id).single();
-          if (col) currentCollectorId = col.id;
-        }
-
-        if (currentCollectorId) {
-          await supabase.from('donations').insert([{
-            address_id: selectedMission?.id || null,
-            donor_name: contactName.trim() || null,
-            donor_email: contactEmail.trim() || null,
-            amount,
-            payment_method: PAYMENT_LABELS[paymentMethod]?.label || paymentMethod,
-            status: result.status === 'pending' ? 'pending' : 'completed',
-            collector_id: currentCollectorId,
-            location_lat: userLocation?.latitude || null,
-            location_lng: userLocation?.longitude || null,
-            created_at: new Date().toISOString(),
-          }]);
-
-          // Update collector totals
-          const { data: colData } = await supabase.from('collectors').select('total_collected').eq('id', currentCollectorId).single();
-          if (colData) {
-            await supabase.from('collectors').update({
-              total_collected: (colData.total_collected || 0) + amount,
-            }).eq('id', currentCollectorId);
-          }
-        }
-
-        setShowPaymentModal(false);
-        await fetchMissions();
-        await fetchTodaysStats();
-
-        Alert.alert(
-          'Paiement réussi',
-          `${formatCurrency(amount)} reçu par ${PAYMENT_LABELS[paymentMethod]?.label}\nCommission: ${formatCurrency(calculateCommission(amount))}`,
-          [{ text: 'OK' }]
-        );
-      } else {
-        Alert.alert('Échec du paiement', result.error || 'Le paiement a échoué.');
-      }
-    } catch (err) {
-      Alert.alert('Erreur', err.message || 'Erreur lors du paiement.');
-    } finally {
-      setPaymentProcessing(false);
-    }
-  };
-
-  // --- Free Donation ---
-  const submitFreeDonation = async () => {
-    const amount = parseFloat(donationAmount);
-    if (!contactName || isNaN(amount) || amount <= 0) {
-      Alert.alert('Erreur', 'Nom et montant valide requis.');
-      return;
-    }
-
-    setPaymentProcessing(true);
-    try {
-      let currentCollectorId = collectorId;
-      if (!currentCollectorId) {
-        const { data: col } = await supabase.from('collectors').select('id').eq('user_id', user.id).single();
-        if (col) currentCollectorId = col.id;
-      }
-
-      if (currentCollectorId) {
-        await supabase.from('donations').insert([{
-          donor_name: contactName.trim(),
-          donor_email: contactEmail.trim() || null,
-          amount,
-          payment_method: PAYMENT_LABELS[paymentMethod]?.label || 'Espèces',
-          status: 'completed',
-          collector_id: currentCollectorId,
-          location_lat: userLocation?.latitude || null,
-          location_lng: userLocation?.longitude || null,
-          created_at: new Date().toISOString(),
-        }]);
-
-        const { data: colData } = await supabase.from('collectors').select('total_collected').eq('id', currentCollectorId).single();
-        if (colData) {
-          await supabase.from('collectors').update({
-            total_collected: (colData.total_collected || 0) + amount,
-          }).eq('id', currentCollectorId);
-        }
-      }
-
-      setShowFreeDonation(false);
-      setContactName(''); setContactEmail(''); setDonationAmount(''); setPaymentMethod('cash');
-      await fetchMissions();
-      await fetchTodaysStats();
-      Alert.alert('Donation enregistrée', `${formatCurrency(amount)} - Merci !`);
-    } catch (err) {
-      Alert.alert('Erreur', err.message);
-    } finally {
-      setPaymentProcessing(false);
-    }
-  };
-
-  // --- Render ---
   if (loading) {
     return (
-      <View style={s.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={s.loadingText}>Chargement des missions...</Text>
+      <View style={s.center}>
+        <ActivityIndicator color={INK} />
+        <Text style={s.muted}>Chargement de votre tournée…</Text>
       </View>
     );
   }
 
+  const sel = selected && enriched.find((m) => m.id === selected.id) || selected;
+
   return (
     <View style={s.container}>
-      {/* Map */}
       <MapView
         ref={mapRef}
-        style={s.map}
-        showsUserLocation={false}
+        style={StyleSheet.absoluteFill}
+        showsUserLocation
         showsMyLocationButton={false}
         showsCompass={false}
-        onPanDrag={() => { if (followMode) setFollowMode(false); }}
-        onMapReady={() => {
-          if (missions.length > 0 && mapRef.current && !hasCentered.current) {
-            const lats = missions.map(m => parseFloat(m.location_lat));
-            const lngs = missions.map(m => parseFloat(m.location_lng));
-            mapRef.current.animateToRegion({
-              latitude: (Math.min(...lats) + Math.max(...lats)) / 2,
-              longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2,
-              latitudeDelta: Math.max((Math.max(...lats) - Math.min(...lats)) * 1.5, 0.015),
-              longitudeDelta: Math.max((Math.max(...lngs) - Math.min(...lngs)) * 1.5, 0.015),
-            }, 1000);
-            hasCentered.current = true;
-          }
-        }}
+        toolbarEnabled={false}
+        customMapStyle={MAP_STYLE}
+        initialRegion={{ latitude: 45.5017, longitude: -73.5673, latitudeDelta: 0.08, longitudeDelta: 0.08 }}
       >
-        {/* Custom user location marker - Google Maps style */}
-        {userLocation && (
-          <Marker
-            coordinate={{ latitude: userLocation.latitude, longitude: userLocation.longitude }}
-            anchor={{ x: 0.5, y: 0.5 }}
-            flat
-          >
-            <View style={s.userMarkerContainer}>
-              {/* Pulse ring */}
-              <Animated.View style={[s.userMarkerPulse, {
-                opacity: locationPulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0] }),
-                transform: [{ scale: locationPulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 3] }) }],
-              }]} />
-              {/* Accuracy circle */}
-              <View style={s.userMarkerAccuracy} />
-              {/* Blue dot */}
-              <View style={s.userMarkerDot}>
-                <View style={s.userMarkerDotInner} />
+        {shown.filter((m) => m.coord).map((m) => {
+          const k = MARKER[m.kind];
+          const active = sel?.id === m.id;
+          return (
+            <Marker key={m.id} coordinate={m.coord} onPress={() => openSheet(m)} tracksViewChanges={active} anchor={{ x: 0.5, y: 0.5 }}>
+              <View style={[s.marker, { backgroundColor: k.bg, borderColor: k.ring || (k.bg === '#FFF' ? 'rgba(38,38,38,0.35)' : 'rgba(255,255,255,0.9)') },
+                active && s.markerActive, callbackDue(m) && { borderColor: YELLOW, borderWidth: 3 }]}>
+                <Ionicons name={k.icon} size={m.kind === 'todo' ? 8 : 13} color={k.fg} />
               </View>
-              {/* Heading arrow */}
-              <View style={[s.userMarkerHeading, { transform: [{ rotate: `${userHeading}deg` }] }]}>
-                <View style={s.userMarkerArrow} />
-              </View>
-            </View>
-          </Marker>
-        )}
-
-        {/* Mission markers */}
-        {filteredMissions.map(m => (
-          <Marker
-            key={m.id}
-            coordinate={{ latitude: Number(m.location_lat), longitude: Number(m.location_lng) }}
-            onPress={() => selectMission(m)}
-          >
-            <View style={[s.marker, { backgroundColor: getStatusColor(m.status) }]}>
-              <Ionicons name={getStatusIcon(m.status)} size={16} color="#FFF" />
-            </View>
-          </Marker>
-        ))}
+            </Marker>
+          );
+        })}
       </MapView>
 
-      {/* Top Stats Bar */}
-      <SafeAreaView style={s.topBar} edges={['top']}>
-        <View style={s.statsRow}>
-          <View style={s.statPill}>
-            <Ionicons name="wallet" size={14} color={COLORS.primary} />
-            <Text style={s.statValue}>{formatCurrency(todaysCommissions)}</Text>
+      {/* Header card */}
+      <View style={[s.header, { top: insets.top + 8 }]}>
+        <View style={s.headerTop}>
+          <View>
+            <Text style={s.headerTitle}>Ma tournée</Text>
+            <Text style={s.headerSub}>{done} sur {counts.all} portes · {money(today.amount)} aujourd'hui</Text>
           </View>
-          <View style={s.statPill}>
-            <Ionicons name="gift" size={14} color={COLORS.secondary} />
-            <Text style={s.statValue}>{todaysDonations} dons</Text>
-          </View>
-          <View style={s.statPill}>
-            <Ionicons name="location" size={14} color={COLORS.accent} />
-            <Text style={s.statValue}>{stats.pending} restants</Text>
-          </View>
+          {queued > 0 ? (
+            <TouchableOpacity style={s.queueBadge} onPress={sync} accessibilityLabel="Envoyer les visites en attente">
+              <Ionicons name="cloud-upload-outline" size={14} color={INK} />
+              <Text style={s.queueText}>{queued} en attente</Text>
+            </TouchableOpacity>
+          ) : (
+            <View style={s.donutWrap}>
+              <Text style={s.donutText}>{Math.round(progress * 100)}%</Text>
+            </View>
+          )}
         </View>
-      </SafeAreaView>
-
-      {/* Filter Chips */}
-      <View style={s.filterRow}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filterScroll}>
-          {FILTER_OPTIONS.map(f => {
-            const isActive = filteredStatus === f.key;
-            const count = f.key === null ? missions.length :
-              missions.filter(m => m.status === f.key).length;
+        <View style={s.segBar}>
+          <View style={[s.seg, { flex: counts.accepted || 0.0001, backgroundColor: YELLOW }]} />
+          <View style={[s.seg, { flex: counts.refused || 0.0001, backgroundColor: '#D9D5CB' }]} />
+          <View style={[s.seg, { flex: (counts.absent + counts.later) || 0.0001, backgroundColor: 'rgba(38,38,38,0.25)' }]} />
+          <View style={[s.seg, { flex: counts.todo || 0.0001, backgroundColor: INK }]} />
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 12 }}>
+          {FILTERS.map((f) => {
+            const on = filter === f.key;
             return (
-              <TouchableOpacity
-                key={f.key || 'all'}
-                style={[s.filterChip, isActive && { backgroundColor: f.color }]}
-                onPress={() => setFilteredStatus(fs => fs === f.key ? null : f.key)}
-              >
-                <Ionicons name={f.icon} size={14} color={isActive ? '#FFF' : f.color} />
-                <Text style={[s.filterText, isActive && { color: '#FFF' }]}>{f.label}</Text>
-                <View style={[s.filterBadge, isActive && { backgroundColor: 'rgba(255,255,255,0.25)' }]}>
-                  <Text style={[s.filterBadgeText, isActive && { color: '#FFF' }]}>{count}</Text>
-                </View>
+              <TouchableOpacity key={f.key} onPress={() => { tap(); setFilter(f.key); }} style={[s.chip, on && s.chipOn]}>
+                <Text style={[s.chipText, on && s.chipTextOn]}>{f.label}</Text>
+                <Text style={[s.chipCount, on && { color: YELLOW }]}>{counts[f.key]}</Text>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
       </View>
 
-      {/* Map Controls */}
-      <View style={s.mapControls}>
-        {/* Follow mode toggle - Google Maps style */}
-        <TouchableOpacity
-          style={[s.mapBtn, followMode && { backgroundColor: COLORS.primary }]}
-          onPress={() => {
-            if (!followMode && userLocation && mapRef.current) {
-              setFollowMode(true);
-              mapRef.current.animateCamera({
-                center: { latitude: userLocation.latitude, longitude: userLocation.longitude },
-                heading: userHeading,
-                pitch: 45,
-                zoom: 18,
-              }, { duration: 800 });
-            } else if (followMode) {
-              setFollowMode(false);
-              if (mapRef.current) {
-                mapRef.current.animateCamera({ pitch: 0, heading: 0 }, { duration: 500 });
-              }
-            } else if (userLocation && mapRef.current) {
-              mapRef.current.animateToRegion({
-                latitude: userLocation.latitude, longitude: userLocation.longitude,
-                latitudeDelta: 0.008, longitudeDelta: 0.008,
-              }, 500);
-            }
-          }}
-        >
-          <Ionicons
-            name={followMode ? 'navigate' : 'locate'}
-            size={22}
-            color={followMode ? '#FFF' : COLORS.primary}
-          />
+      {loadError && (
+        <TouchableOpacity style={[s.errorBar, { top: insets.top + 168 }]} onPress={refresh}>
+          <Ionicons name="alert-circle-outline" size={16} color="#FFF" />
+          <Text style={s.errorText}>{loadError}</Text>
         </TouchableOpacity>
-        {/* Center on all missions */}
-        <TouchableOpacity style={s.mapBtn} onPress={() => {
-          setFollowMode(false);
-          if (missions.length > 0 && mapRef.current) {
-            const lats = missions.map(m => parseFloat(m.location_lat));
-            const lngs = missions.map(m => parseFloat(m.location_lng));
-            mapRef.current.animateToRegion({
-              latitude: (Math.min(...lats) + Math.max(...lats)) / 2,
-              longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2,
-              latitudeDelta: Math.max((Math.max(...lats) - Math.min(...lats)) * 1.5, 0.015),
-              longitudeDelta: Math.max((Math.max(...lngs) - Math.min(...lngs)) * 1.5, 0.015),
-            }, 800);
-          }
-        }}>
-          <Ionicons name="map" size={22} color={COLORS.textSecondary} />
-        </TouchableOpacity>
-        <TouchableOpacity style={s.mapBtn} onPress={() => setShowListView(true)}>
-          <Ionicons name="list" size={22} color={COLORS.textSecondary} />
-        </TouchableOpacity>
-      </View>
-
-      {/* FAB - Free Donation */}
-      <TouchableOpacity
-        style={s.fab}
-        onPress={() => {
-          setContactName(''); setContactEmail(''); setDonationAmount('');
-          setPaymentMethod('cash'); setShowFreeDonation(true);
-        }}
-      >
-        <LinearGradient colors={COLORS.gradientPrimary} style={s.fabGradient}>
-          <Ionicons name="add" size={28} color="#FFF" />
-        </LinearGradient>
-      </TouchableOpacity>
-
-      {/* Bottom Sheet - Mission Details */}
-      {showBottomSheet && selectedMission && (
-        <>
-          <TouchableOpacity style={s.overlay} onPress={closeBottomSheet} activeOpacity={1} />
-          <Animated.View style={[s.bottomSheet, {
-            transform: [{ translateY: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }],
-            opacity: slideAnim,
-          }]}>
-            <View style={s.sheetHandle} />
-            <View style={s.sheetHeader}>
-              <View style={[s.sheetStatusDot, { backgroundColor: getStatusColor(selectedMission.status) }]} />
-              <View style={{ flex: 1 }}>
-                <Text style={s.sheetAddress} numberOfLines={2}>{selectedMission.address}</Text>
-                <Text style={s.sheetCity}>{selectedMission.ville} {selectedMission.code_postal}</Text>
-              </View>
-              <TouchableOpacity onPress={closeBottomSheet}>
-                <Ionicons name="close-circle" size={28} color={COLORS.textMuted} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={s.sheetMeta}>
-              <View style={s.sheetMetaItem}>
-                <Ionicons name="flag" size={16} color={getStatusColor(selectedMission.status)} />
-                <Text style={s.sheetMetaText}>{selectedMission.status || 'Non visité'}</Text>
-              </View>
-              {getDistance(selectedMission) && (
-                <View style={s.sheetMetaItem}>
-                  <Ionicons name="walk" size={16} color={COLORS.primary} />
-                  <Text style={s.sheetMetaText}>{getDistance(selectedMission)}</Text>
-                </View>
-              )}
-              {selectedMission.count > 0 && (
-                <View style={s.sheetMetaItem}>
-                  <Ionicons name="repeat" size={16} color={COLORS.accent} />
-                  <Text style={s.sheetMetaText}>{selectedMission.count} visite(s)</Text>
-                </View>
-              )}
-            </View>
-
-            <View style={s.sheetActions}>
-              <TouchableOpacity style={s.sheetActionBtn} onPress={() => navigateToMission(selectedMission)}>
-                <LinearGradient colors={COLORS.gradientIndigo} style={s.sheetActionGradient}>
-                  <Ionicons name="navigate" size={20} color="#FFF" />
-                  <Text style={s.sheetActionText}>Y aller</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-              <TouchableOpacity style={s.sheetActionBtn} onPress={() => startVisitRecording(selectedMission)}>
-                <LinearGradient colors={COLORS.gradientPrimary} style={s.sheetActionGradient}>
-                  <Ionicons name="clipboard" size={20} color="#FFF" />
-                  <Text style={s.sheetActionText}>Enregistrer</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
-          </Animated.View>
-        </>
       )}
 
-      {/* Visit Recording Modal */}
-      <Modal visible={showVisitModal} animationType="slide" transparent>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.modalOverlay}>
-          <View style={s.visitModal}>
-            <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>Enregistrer la visite</Text>
-              <TouchableOpacity onPress={() => setShowVisitModal(false)}>
-                <Ionicons name="close" size={24} color={COLORS.textMuted} />
-              </TouchableOpacity>
-            </View>
+      {/* Map controls */}
+      <View style={s.controls}>
+        <RoundBtn icon="locate" label="Ma position" onPress={() => me && mapRef.current?.animateToRegion({ ...me, latitudeDelta: 0.006, longitudeDelta: 0.006 }, 400)} />
+        <RoundBtn icon="scan-outline" label="Voir toutes les adresses" onPress={fitAll} />
+        <RoundBtn icon="list" label="Liste des adresses" onPress={() => setListOpen(true)} />
+      </View>
 
-            {/* Progress */}
-            <View style={s.progressRow}>
-              {(visitStatus === 'accepté' && (paymentMethod === 'card' || paymentMethod === 'tap_to_pay') ? [1, 2, 3, 4] : [1, 2, 3]).map(step => (
-                <View key={step} style={[s.progressDot, visitStep >= step && { backgroundColor: COLORS.primary }]} />
-              ))}
-            </View>
-
-            <ScrollView style={s.modalBody} showsVerticalScrollIndicator={false}>
-              {visitStep === 1 && (
-                <View>
-                  <Text style={s.stepTitle}>Quel est le résultat de la visite ?</Text>
-                  {VISIT_STATUSES.map(vs => (
-                    <TouchableOpacity
-                      key={vs.key}
-                      style={[s.statusOption, visitStatus === vs.key && { borderColor: vs.color, backgroundColor: vs.color + '12' }]}
-                      onPress={() => setVisitStatus(vs.key)}
-                    >
-                      <View style={[s.statusIconWrap, { backgroundColor: vs.color + '20' }]}>
-                        <Ionicons name={vs.icon} size={22} color={vs.color} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[s.statusLabel, visitStatus === vs.key && { color: vs.color }]}>{vs.label}</Text>
-                        <Text style={s.statusDesc}>{vs.desc}</Text>
-                      </View>
-                      {visitStatus === vs.key && <Ionicons name="checkmark-circle" size={22} color={vs.color} />}
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-
-              {visitStep === 2 && (
-                <View>
-                  <Text style={s.stepTitle}>Informations du donateur</Text>
-                  <Text style={s.inputLabel}>Nom complet</Text>
-                  <TextInput style={s.input} value={contactName} onChangeText={setContactName}
-                    placeholder="Jean-Pierre Tremblay" placeholderTextColor={COLORS.textMuted} />
-                  <Text style={s.inputLabel}>Email (optionnel)</Text>
-                  <TextInput style={s.input} value={contactEmail} onChangeText={setContactEmail}
-                    placeholder="exemple@email.com" placeholderTextColor={COLORS.textMuted} keyboardType="email-address" />
-                  <Text style={s.inputLabel}>Notes (optionnel)</Text>
-                  <TextInput style={[s.input, { height: 80, textAlignVertical: 'top' }]} value={visitNotes}
-                    onChangeText={setVisitNotes} placeholder="Notes sur la visite..."
-                    placeholderTextColor={COLORS.textMuted} multiline />
-                </View>
-              )}
-
-              {visitStep === 3 && (
-                <View>
-                  <Text style={s.stepTitle}>Montant de la donation</Text>
-                  <View style={s.amountInputWrap}>
-                    <Text style={s.amountCurrency}>$</Text>
-                    <TextInput style={s.amountInput} value={donationAmount} onChangeText={setDonationAmount}
-                      placeholder="0.00" placeholderTextColor={COLORS.textMuted} keyboardType="decimal-pad" />
-                  </View>
-                  {/* Quick amounts */}
-                  <View style={s.quickAmounts}>
-                    {[10, 20, 50, 100].map(amt => (
-                      <TouchableOpacity key={amt} style={[s.quickAmtBtn, donationAmount === String(amt) && s.quickAmtActive]}
-                        onPress={() => setDonationAmount(String(amt))}>
-                        <Text style={[s.quickAmtText, donationAmount === String(amt) && { color: '#FFF' }]}>${amt}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-
-                  <Text style={[s.inputLabel, { marginTop: 20 }]}>Mode de paiement</Text>
-                  {Object.entries(PAYMENT_LABELS).map(([key, pm]) => (
-                    <TouchableOpacity key={key}
-                      style={[s.paymentOption, paymentMethod === key && { borderColor: pm.color, backgroundColor: pm.color + '10' }]}
-                      onPress={() => setPaymentMethod(key)}>
-                      <Ionicons name={pm.icon} size={22} color={pm.color} />
-                      <Text style={[s.paymentLabel, paymentMethod === key && { color: pm.color, fontWeight: '700' }]}>{pm.label}</Text>
-                      {paymentMethod === key && <Ionicons name="checkmark-circle" size={20} color={pm.color} />}
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-
-              {/* Step 4: Card Details or Tap to Pay */}
-              {visitStep === 4 && paymentMethod === 'card' && (
-                <View>
-                  <Text style={s.stepTitle}>Informations de la carte</Text>
-                  <View style={s.cardVisual}>
-                    <LinearGradient colors={['#262626', '#3A3A3A']} style={s.cardVisualGradient}>
-                      <View style={s.cardChip}>
-                        <Ionicons name="hardware-chip-outline" size={28} color="#FFD700" />
-                      </View>
-                      <Text style={s.cardVisualNumber}>
-                        {cardNumber || '•••• •••• •••• ••••'}
-                      </Text>
-                      <View style={s.cardVisualBottom}>
-                        <View>
-                          <Text style={s.cardVisualLabel}>TITULAIRE</Text>
-                          <Text style={s.cardVisualValue}>{cardHolder || contactName || 'NOM PRÉNOM'}</Text>
-                        </View>
-                        <View>
-                          <Text style={s.cardVisualLabel}>EXPIRE</Text>
-                          <Text style={s.cardVisualValue}>{cardExpiry || 'MM/AA'}</Text>
-                        </View>
-                      </View>
-                    </LinearGradient>
-                  </View>
-
-                  <Text style={s.inputLabel}>Numéro de carte</Text>
-                  <TextInput
-                    style={s.input}
-                    value={cardNumber}
-                    onChangeText={(t) => setCardNumber(formatCardNumber(t))}
-                    placeholder="4242 4242 4242 4242"
-                    placeholderTextColor={COLORS.textMuted}
-                    keyboardType="number-pad"
-                    maxLength={19}
-                  />
-                  <View style={{ flexDirection: 'row', gap: 12 }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.inputLabel}>Date d'expiration</Text>
-                      <TextInput
-                        style={s.input}
-                        value={cardExpiry}
-                        onChangeText={(t) => setCardExpiry(formatExpiry(t))}
-                        placeholder="MM/AA"
-                        placeholderTextColor={COLORS.textMuted}
-                        keyboardType="number-pad"
-                        maxLength={5}
-                      />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.inputLabel}>CVV</Text>
-                      <TextInput
-                        style={s.input}
-                        value={cardCVV}
-                        onChangeText={(t) => setCardCVV(t.replace(/\D/g, '').substring(0, 4))}
-                        placeholder="123"
-                        placeholderTextColor={COLORS.textMuted}
-                        keyboardType="number-pad"
-                        maxLength={4}
-                        secureTextEntry
-                      />
-                    </View>
-                  </View>
-                  <Text style={s.inputLabel}>Nom du titulaire</Text>
-                  <TextInput
-                    style={s.input}
-                    value={cardHolder}
-                    onChangeText={setCardHolder}
-                    placeholder={contactName || 'Nom sur la carte'}
-                    placeholderTextColor={COLORS.textMuted}
-                    autoCapitalize="characters"
-                  />
-                  <View style={s.cardSecurityNote}>
-                    <Ionicons name="shield-checkmark" size={16} color={COLORS.primary} />
-                    <Text style={s.cardSecurityText}>Paiement sécurisé via Stripe</Text>
-                  </View>
-                </View>
-              )}
-
-              {visitStep === 4 && paymentMethod === 'tap_to_pay' && (
-                <View style={{ alignItems: 'center', paddingVertical: 20 }}>
-                  <Text style={s.stepTitle}>Tap to Pay</Text>
-                  {!tapToPayActive && !tapToPaySuccess && (
-                    <View style={{ alignItems: 'center' }}>
-                      <View style={s.tapToPayCircle}>
-                        <Ionicons name="phone-portrait-outline" size={48} color={COLORS.warning} />
-                      </View>
-                      <Text style={s.tapToPayAmount}>{formatCurrency(parseFloat(donationAmount) || 0)}</Text>
-                      <Text style={s.tapToPayInstruction}>Appuyez sur le bouton ci-dessous puis{'\n'}approchez la carte du téléphone</Text>
-                      <TouchableOpacity style={s.tapToPayStartBtn} onPress={startTapToPay}>
-                        <LinearGradient colors={['#F59E0B', '#D97706']} style={s.tapToPayStartGradient}>
-                          <Ionicons name="wifi" size={24} color="#FFF" style={{ transform: [{ rotate: '90deg' }] }} />
-                          <Text style={s.tapToPayStartText}>Activer Tap to Pay</Text>
-                        </LinearGradient>
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                  {tapToPayActive && !tapToPaySuccess && (
-                    <View style={{ alignItems: 'center' }}>
-                      <Animated.View style={[s.tapToPayPulse, { transform: [{ scale: tapPulseAnim }] }]}>
-                        <View style={s.tapToPayActiveCircle}>
-                          <Ionicons name="wifi" size={56} color="#FFF" style={{ transform: [{ rotate: '90deg' }] }} />
-                        </View>
-                      </Animated.View>
-                      <Text style={[s.tapToPayAmount, { marginTop: 24 }]}>{formatCurrency(parseFloat(donationAmount) || 0)}</Text>
-                      <Text style={s.tapToPayWaiting}>En attente de la carte...{'\n'}Approchez la carte NFC du téléphone</Text>
-                      <ActivityIndicator size="small" color={COLORS.warning} style={{ marginTop: 16 }} />
-                    </View>
-                  )}
-                  {tapToPaySuccess && (
-                    <View style={{ alignItems: 'center' }}>
-                      <View style={s.tapToPaySuccessCircle}>
-                        <Ionicons name="checkmark-circle" size={64} color="#FFF" />
-                      </View>
-                      <Text style={[s.tapToPayAmount, { marginTop: 16, color: COLORS.success }]}>
-                        {formatCurrency(parseFloat(donationAmount) || 0)}
-                      </Text>
-                      <Text style={[s.tapToPayWaiting, { color: COLORS.success }]}>Paiement réussi !</Text>
-                    </View>
-                  )}
-                </View>
-              )}
-            </ScrollView>
-
-            {/* Navigation */}
-            <View style={s.modalFooter}>
-              {visitStep > 1 && !tapToPayActive && (
-                <TouchableOpacity style={s.footerBtnSecondary} onPress={() => setVisitStep(visitStep - 1)}>
-                  <Ionicons name="arrow-back" size={18} color={COLORS.textSecondary} />
-                  <Text style={s.footerBtnSecondaryText}>Retour</Text>
-                </TouchableOpacity>
-              )}
-              <View style={{ flex: 1 }} />
-              {visitStep === 1 && (
-                <TouchableOpacity
-                  style={s.footerBtnPrimary}
-                  onPress={() => {
-                    if (!visitStatus) {
-                      Alert.alert('Attention', 'Sélectionnez un statut.');
-                      return;
-                    }
-                    if (visitStatus !== 'accepté') {
-                      submitVisit();
-                      return;
-                    }
-                    setVisitStep(2);
-                  }}
-                >
-                  <Text style={s.footerBtnPrimaryText}>
-                    {visitStatus !== 'accepté' ? 'Enregistrer' : 'Suivant'}
-                  </Text>
-                  <Ionicons name="arrow-forward" size={18} color="#FFF" />
-                </TouchableOpacity>
-              )}
-              {visitStep === 2 && (
-                <TouchableOpacity style={s.footerBtnPrimary} onPress={() => setVisitStep(3)}>
-                  <Text style={s.footerBtnPrimaryText}>Suivant</Text>
-                  <Ionicons name="arrow-forward" size={18} color="#FFF" />
-                </TouchableOpacity>
-              )}
-              {visitStep === 3 && (
-                <TouchableOpacity
-                  style={[s.footerBtnPrimary, { backgroundColor: COLORS.primary }]}
-                  onPress={() => {
-                    const amount = parseFloat(donationAmount);
-                    if (!amount || amount <= 0) {
-                      Alert.alert('Attention', 'Entrez un montant valide.');
-                      return;
-                    }
-                    // Card and Tap to Pay need step 4
-                    if (paymentMethod === 'card' || paymentMethod === 'tap_to_pay') {
-                      setVisitStep(4);
-                    } else {
-                      // Cash and Transfer → confirm directly
-                      submitVisit();
-                    }
-                  }}
-                >
-                  <Ionicons name={(paymentMethod === 'card' || paymentMethod === 'tap_to_pay') ? 'arrow-forward' : 'checkmark'} size={18} color="#FFF" />
-                  <Text style={s.footerBtnPrimaryText}>
-                    {(paymentMethod === 'card' || paymentMethod === 'tap_to_pay') ? 'Suivant' : 'Confirmer'}
-                  </Text>
-                </TouchableOpacity>
-              )}
-              {visitStep === 4 && paymentMethod === 'card' && (
-                <TouchableOpacity
-                  style={[s.footerBtnPrimary, { backgroundColor: COLORS.secondary }]}
-                  onPress={() => {
-                    if (!cardNumber || cardNumber.replace(/\s/g, '').length < 13) {
-                      Alert.alert('Attention', 'Numéro de carte invalide.');
-                      return;
-                    }
-                    if (!cardExpiry || cardExpiry.length < 5) {
-                      Alert.alert('Attention', 'Date d\'expiration invalide.');
-                      return;
-                    }
-                    if (!cardCVV || cardCVV.length < 3) {
-                      Alert.alert('Attention', 'CVV invalide.');
-                      return;
-                    }
-                    submitVisit();
-                  }}
-                >
-                  <Ionicons name="card" size={18} color="#FFF" />
-                  <Text style={s.footerBtnPrimaryText}>Payer {formatCurrency(parseFloat(donationAmount) || 0)}</Text>
-                </TouchableOpacity>
-              )}
-              {/* Tap to Pay step 4 has its own button in the content */}
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-
-      {/* Payment Processing Modal */}
-      <Modal visible={showPaymentModal} animationType="fade" transparent>
-        <View style={s.paymentOverlay}>
-          <View style={s.paymentCard}>
-            <LinearGradient colors={COLORS.gradientDark} style={s.paymentHeader}>
-              <Text style={s.paymentTitle}>Paiement</Text>
-              <Text style={s.paymentAmount}>{formatCurrency(parseFloat(donationAmount) || 0)}</Text>
-              <Text style={s.paymentSub}>Commission: {formatCurrency(calculateCommission(parseFloat(donationAmount) || 0))}</Text>
-            </LinearGradient>
-
-            <View style={s.paymentBody}>
-              <Text style={s.paymentMethodTitle}>Mode de paiement</Text>
-              {Object.entries(PAYMENT_LABELS).map(([key, pm]) => (
-                <TouchableOpacity key={key}
-                  style={[s.paymentMethodBtn, paymentMethod === key && { borderColor: pm.color, backgroundColor: pm.color + '08' }]}
-                  onPress={() => setPaymentMethod(key)}>
-                  <View style={[s.paymentMethodIcon, { backgroundColor: pm.color + '15' }]}>
-                    <Ionicons name={pm.icon} size={20} color={pm.color} />
-                  </View>
-                  <Text style={s.paymentMethodText}>{pm.label}</Text>
-                  {paymentMethod === key && <Ionicons name="checkmark-circle" size={20} color={pm.color} />}
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            <View style={s.paymentFooter}>
-              <TouchableOpacity style={s.paymentCancel} onPress={() => setShowPaymentModal(false)}>
-                <Text style={s.paymentCancelText}>Annuler</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[s.paymentConfirm, paymentProcessing && { opacity: 0.6 }]}
-                onPress={processPayment}
-                disabled={paymentProcessing}
-              >
-                {paymentProcessing ? (
-                  <ActivityIndicator size="small" color="#FFF" />
-                ) : (
-                  <>
-                    <Ionicons name={paymentMethod === 'tap_to_pay' ? 'phone-portrait' : 'checkmark-circle'} size={20} color="#FFF" />
-                    <Text style={s.paymentConfirmText}>
-                      {paymentMethod === 'tap_to_pay' ? 'Tap to Pay' : 'Confirmer'}
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Free Donation Modal */}
-      <Modal visible={showFreeDonation} animationType="slide" transparent>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.modalOverlay}>
-          <View style={s.freeDonationModal}>
-            <LinearGradient colors={COLORS.gradientDark} style={s.freeDonationHeader}>
-              <Text style={s.freeDonationTitle}>Donation libre</Text>
-              <TouchableOpacity onPress={() => setShowFreeDonation(false)}>
-                <Ionicons name="close-circle" size={28} color={COLORS.textMuted} />
-              </TouchableOpacity>
-            </LinearGradient>
-
-            <ScrollView style={s.freeDonationBody} showsVerticalScrollIndicator={false}>
-              <Text style={s.inputLabel}>Nom du donateur</Text>
-              <TextInput style={s.input} value={contactName} onChangeText={setContactName}
-                placeholder="Nom complet" placeholderTextColor={COLORS.textMuted} />
-              <Text style={s.inputLabel}>Email (optionnel)</Text>
-              <TextInput style={s.input} value={contactEmail} onChangeText={setContactEmail}
-                placeholder="email@exemple.com" placeholderTextColor={COLORS.textMuted} keyboardType="email-address" />
-              <Text style={s.inputLabel}>Montant</Text>
-              <View style={s.amountInputWrap}>
-                <Text style={s.amountCurrency}>$</Text>
-                <TextInput style={s.amountInput} value={donationAmount} onChangeText={setDonationAmount}
-                  placeholder="0.00" placeholderTextColor={COLORS.textMuted} keyboardType="decimal-pad" />
+      {/* Bottom actions */}
+      {!sel && (
+        <View style={[s.bottom, { bottom: 100 }]}>
+          {nextDoor ? (
+            <TouchableOpacity style={s.nextBtn} activeOpacity={0.9} onPress={() => openSheet(nextDoor)}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.nextLabel}>{callbackDue(nextDoor) ? 'Rappel prévu' : 'Prochaine porte'}{nextDoor.dist != null ? ` · ${fmtDist(nextDoor.dist)}` : ''}</Text>
+                <Text style={s.nextAddr} numberOfLines={1}>{nextDoor.address}</Text>
               </View>
-              <View style={s.quickAmounts}>
-                {[10, 20, 50, 100].map(amt => (
-                  <TouchableOpacity key={amt} style={[s.quickAmtBtn, donationAmount === String(amt) && s.quickAmtActive]}
-                    onPress={() => setDonationAmount(String(amt))}>
-                    <Text style={[s.quickAmtText, donationAmount === String(amt) && { color: '#FFF' }]}>${amt}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              <Text style={[s.inputLabel, { marginTop: 16 }]}>Mode de paiement</Text>
-              <View style={s.paymentGrid}>
-                {Object.entries(PAYMENT_LABELS).map(([key, pm]) => (
-                  <TouchableOpacity key={key}
-                    style={[s.paymentGridItem, paymentMethod === key && { borderColor: pm.color, backgroundColor: pm.color + '12' }]}
-                    onPress={() => setPaymentMethod(key)}>
-                    <Ionicons name={pm.icon} size={24} color={pm.color} />
-                    <Text style={[s.paymentGridText, paymentMethod === key && { color: pm.color }]}>{pm.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
-
-            <View style={s.freeDonationFooter}>
-              <TouchableOpacity
-                style={[s.freeDonationSubmit, paymentProcessing && { opacity: 0.6 }]}
-                onPress={submitFreeDonation}
-                disabled={paymentProcessing}
-              >
-                {paymentProcessing ? (
-                  <ActivityIndicator size="small" color="#FFF" />
-                ) : (
-                  <>
-                    <Ionicons name="checkmark-circle" size={20} color="#FFF" />
-                    <Text style={s.freeDonationSubmitText}>Enregistrer la donation</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-
-      {/* List View Modal */}
-      <Modal visible={showListView} animationType="slide">
-        <SafeAreaView style={s.listViewContainer}>
-          <View style={s.listViewHeader}>
-            <Text style={s.listViewTitle}>Mes missions ({filteredMissions.length})</Text>
-            <TouchableOpacity onPress={() => setShowListView(false)}>
-              <Ionicons name="close" size={24} color={COLORS.textDark} />
+              <View style={s.nextArrow}><Ionicons name="arrow-forward" size={20} color={INK} style={{ transform: [{ rotate: '-45deg' }] }} /></View>
             </TouchableOpacity>
+          ) : (
+            <View style={[s.nextBtn, { backgroundColor: '#FFF' }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[s.nextLabel, { color: COLORS.textMuted }]}>Tournée terminée</Text>
+                <Text style={[s.nextAddr, { color: INK }]}>{counts.all ? 'Toutes les portes sont faites. Bravo !' : 'Aucune adresse ne vous est assignée.'}</Text>
+              </View>
+            </View>
+          )}
+          <TouchableOpacity style={s.fab} onPress={() => { tap(); setFreeOpen(true); }} accessibilityLabel="Don hors adresse">
+            <Ionicons name="add" size={28} color={INK} />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Address sheet */}
+      {sel && (
+        <Animated.View style={[s.sheet, { paddingBottom: 110, transform: [{ translateY: sheetAnim.interpolate({ inputRange: [0, 1], outputRange: [500, 0] }) }] }]}>
+          <View style={s.handle} />
+          <View style={s.sheetHead}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.sheetAddr}>{sel.address}</Text>
+              <Text style={s.muted}>{[sel.city, sel.postal_code].filter(Boolean).join(' · ')}</Text>
+            </View>
+            <TouchableOpacity onPress={closeSheet} style={s.closeBtn} accessibilityLabel="Fermer"><Ionicons name="close" size={18} color={INK} /></TouchableOpacity>
           </View>
 
-          {/* Mini stats */}
-          <View style={s.listStats}>
-            <View style={[s.listStatItem, { backgroundColor: COLORS.primaryBg }]}>
-              <Text style={[s.listStatNum, { color: COLORS.primary }]}>{stats.visited}</Text>
-              <Text style={s.listStatLabel}>Acceptés</Text>
-            </View>
-            <View style={[s.listStatItem, { backgroundColor: '#EF444410' }]}>
-              <Text style={[s.listStatNum, { color: COLORS.danger }]}>{stats.refused}</Text>
-              <Text style={s.listStatLabel}>Refusés</Text>
-            </View>
-            <View style={[s.listStatItem, { backgroundColor: '#F59E0B10' }]}>
-              <Text style={[s.listStatNum, { color: COLORS.warning }]}>{stats.absent}</Text>
-              <Text style={s.listStatLabel}>Absents</Text>
-            </View>
-            <View style={[s.listStatItem, { backgroundColor: '#3B82F610' }]}>
-              <Text style={[s.listStatNum, { color: COLORS.info }]}>{stats.pending}</Text>
-              <Text style={s.listStatLabel}>À visiter</Text>
-            </View>
+          <View style={s.metaRow}>
+            <StatusPill kind={sel.kind} />
+            {sel.dist != null && <Meta icon="walk-outline" text={fmtDist(sel.dist)} />}
+            {sel.count > 0 && <Meta icon="repeat" text={`${sel.count} passage${sel.count > 1 ? 's' : ''}`} />}
           </View>
 
+          {sel.callback_at && (sel.kind === 'later' || sel.kind === 'absent') && (
+            <View style={s.callbackBox}>
+              <Ionicons name="alarm-outline" size={16} color={INK} />
+              <Text style={s.callbackText}>Rappel : {formatWhen(sel.callback_at)}</Text>
+            </View>
+          )}
+
+          {(sel.full_name || sel.notes) && (
+            <View style={s.infoBox}>
+              {sel.full_name ? <Text style={s.infoName}>{sel.full_name}</Text> : null}
+              {sel.notes ? <Text style={s.muted}>{sel.notes}</Text> : null}
+            </View>
+          )}
+
+          {history.length > 0 && (
+            <View style={{ marginTop: 12 }}>
+              <Text style={s.sectionLabel}>Derniers passages</Text>
+              {history.slice(0, 3).map((h) => (
+                <View key={h.id} style={s.histRow}>
+                  <View style={[s.histDot, { backgroundColor: MARKER[h.outcome]?.bg || INK, borderColor: 'rgba(38,38,38,0.25)' }]} />
+                  <Text style={s.histText} numberOfLines={1}>
+                    {OUTCOMES[h.outcome]?.label}{h.amount ? ` · ${money(h.amount)}` : ''}{h.notes ? ` · ${h.notes}` : ''}
+                  </Text>
+                  <Text style={s.histDate}>{new Date(h.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          <View style={s.sheetActions}>
+            <TouchableOpacity style={s.ghostBtn} onPress={() => directions(sel)}>
+              <Ionicons name="navigate-outline" size={18} color={INK} />
+              <Text style={s.ghostText}>Itinéraire</Text>
+            </TouchableOpacity>
+            {sel.phone_number ? (
+              <TouchableOpacity style={s.ghostBtn} onPress={() => Linking.openURL(`tel:${sel.phone_number}`)}>
+                <Ionicons name="call-outline" size={18} color={INK} />
+                <Text style={s.ghostText}>Appeler</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          <TouchableOpacity style={s.primaryBtn} activeOpacity={0.9} onPress={() => { tap(); setVisitOpen(true); }}>
+            <Text style={s.primaryText}>Enregistrer la visite</Text>
+            <View style={s.primaryDot}><Ionicons name="arrow-forward" size={18} color={INK} style={{ transform: [{ rotate: '-45deg' }] }} /></View>
+          </TouchableOpacity>
+        </Animated.View>
+      )}
+
+      <VisitModal
+        visible={visitOpen}
+        address={sel}
+        collectorId={collectorId}
+        me={me}
+        onClose={() => setVisitOpen(false)}
+        onSaved={async (res) => { await afterSave(res); }}
+        onNext={() => { setVisitOpen(false); closeSheet(); }}
+      />
+      <VisitModal
+        visible={freeOpen}
+        address={null}
+        collectorId={collectorId}
+        me={me}
+        onClose={() => setFreeOpen(false)}
+        onSaved={afterSave}
+        onNext={() => setFreeOpen(false)}
+      />
+
+      {/* List view */}
+      <Modal visible={listOpen} animationType="slide" onRequestClose={() => setListOpen(false)}>
+        <SafeAreaView style={s.listWrap}>
+          <View style={s.listHead}>
+            <Text style={s.listTitle}>Adresses</Text>
+            <TouchableOpacity onPress={() => setListOpen(false)} style={s.closeBtn} accessibilityLabel="Fermer la liste"><Ionicons name="close" size={18} color={INK} /></TouchableOpacity>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 20, paddingBottom: 12 }} style={{ flexGrow: 0 }}>
+            {FILTERS.map((f) => {
+              const on = filter === f.key;
+              return (
+                <TouchableOpacity key={f.key} onPress={() => setFilter(f.key)} style={[s.chip, on && s.chipOn]}>
+                  <Text style={[s.chipText, on && s.chipTextOn]}>{f.label}</Text>
+                  <Text style={[s.chipCount, on && { color: YELLOW }]}>{counts[f.key]}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
           <FlatList
-            data={sortedMissions}
-            keyExtractor={item => String(item.id)}
-            contentContainerStyle={{ padding: 16 }}
+            data={shown}
+            keyExtractor={(m) => String(m.id)}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+            ListEmptyComponent={<Text style={[s.muted, { textAlign: 'center', marginTop: 40 }]}>Aucune adresse dans ce filtre.</Text>}
             renderItem={({ item }) => (
-              <TouchableOpacity style={s.listItem} onPress={() => { setShowListView(false); selectMission(item); }}>
-                <View style={[s.listItemDot, { backgroundColor: getStatusColor(item.status) }]}>
-                  <Ionicons name={getStatusIcon(item.status)} size={14} color="#FFF" />
+              <TouchableOpacity style={s.listRow} onPress={() => { setListOpen(false); openSheet(item); }}>
+                <View style={[s.listDot, { backgroundColor: MARKER[item.kind].bg }]}>
+                  <Ionicons name={MARKER[item.kind].icon} size={item.kind === 'todo' ? 7 : 12} color={MARKER[item.kind].fg} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.listItemAddress} numberOfLines={1}>{item.address}</Text>
-                  <Text style={s.listItemCity}>{item.ville} {item.code_postal}</Text>
+                  <Text style={s.listAddr} numberOfLines={1}>{item.address}</Text>
+                  <Text style={s.muted} numberOfLines={1}>
+                    {item.city || ''}{isCallback(item) ? ` · rappel ${formatWhen(item.callback_at)}` : ''}
+                  </Text>
                 </View>
-                <View style={s.listItemRight}>
-                  {getDistance(item) && <Text style={s.listItemDist}>{getDistance(item)}</Text>}
-                  <TouchableOpacity onPress={() => navigateToMission(item)} style={s.listNavBtn}>
-                    <Ionicons name="navigate" size={16} color={COLORS.secondary} />
-                  </TouchableOpacity>
-                </View>
+                <Text style={s.listDist}>{fmtDist(item.dist)}</Text>
               </TouchableOpacity>
             )}
           />
@@ -1289,306 +447,346 @@ export default function RouteScreen() {
   );
 }
 
+// ---------------- Visit modal ----------------
+function VisitModal({ visible, address, collectorId, me, onClose, onSaved, onNext }) {
+  const free = !address;
+  const [outcome, setOutcome] = useState(free ? 'accepted' : null);
+  const [amount, setAmount] = useState('');
+  const [method, setMethod] = useState('cash');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [notes, setNotes] = useState('');
+  const [callback, setCallback] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState(null);
+  const presets = useMemo(callbackPresets, [visible]);
+
+  useEffect(() => {
+    if (visible) {
+      setOutcome(free ? 'accepted' : null); setAmount(''); setMethod('cash'); setName(address?.full_name || '');
+      setPhone(''); setEmail(''); setNotes(''); setCallback(null); setSaving(false); setResult(null);
+    }
+  }, [visible]);
+
+  const value = parseFloat(String(amount).replace(',', '.'));
+  const needsAmount = outcome === 'accepted';
+  const emailOk = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const canSave = !!outcome && !saving && (!needsAmount || value > 0) && emailOk && (!free || name.trim());
+
+  const save = async () => {
+    if (!collectorId) { Alert.alert('Profil incomplet', "Votre compte n'est lié à aucun agent. Contactez votre bureau."); return; }
+    setSaving(true);
+    try {
+      const res = await saveVisit({
+        addressId: address?.id ?? null,
+        visitCount: address?.count || 0,
+        collectorId,
+        outcome,
+        notes: notes.trim(),
+        callbackAt: (outcome === 'absent' || outcome === 'later') ? callback?.toISOString() ?? null : null,
+        lat: me?.latitude, lng: me?.longitude,
+        donation: needsAmount ? {
+          amount: Math.round(value * 100) / 100, method,
+          donorName: name.trim(), donorPhone: phone.trim(), donorEmail: email.trim(),
+        } : null,
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      setResult(res);
+      await onSaved(res);
+    } catch (e) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+      Alert.alert("Visite non enregistrée", e?.message || 'Réessayez dans un instant.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const pay = PAYMENTS.find((p) => p.key === method);
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.modalBg}>
+        <View style={s.modal}>
+          <View style={s.handle} />
+          {result ? (
+            <View style={{ alignItems: 'center', paddingVertical: 24 }}>
+              <View style={s.successCircle}><Ionicons name="checkmark" size={40} color={INK} /></View>
+              <Text style={s.successTitle}>
+                {needsAmount ? `${money(value)} enregistré` : 'Visite enregistrée'}
+              </Text>
+              <Text style={[s.muted, { textAlign: 'center', marginTop: 6, maxWidth: 280 }]}>
+                {result.queued
+                  ? "Pas de réseau : la visite est gardée sur le téléphone et partira automatiquement."
+                  : needsAmount && pay?.status === 'pending'
+                    ? 'Le virement apparaîtra comme « en attente » jusqu’à sa réception par le bureau.'
+                    : callback ? `Rappel prévu ${formatWhen(callback.toISOString())}.` : 'Merci, c’est noté.'}
+              </Text>
+              <TouchableOpacity style={[s.primaryBtn, { alignSelf: 'stretch', marginTop: 24 }]} onPress={onNext}>
+                <Text style={s.primaryText}>{free ? 'Terminer' : 'Porte suivante'}</Text>
+                <View style={s.primaryDot}><Ionicons name="arrow-forward" size={18} color={INK} style={{ transform: [{ rotate: '-45deg' }] }} /></View>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              <View style={s.modalHead}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.modalTitle}>{free ? 'Don hors adresse' : 'Résultat de la visite'}</Text>
+                  {!free && <Text style={s.muted} numberOfLines={1}>{address?.address}</Text>}
+                </View>
+                <TouchableOpacity onPress={onClose} style={s.closeBtn} accessibilityLabel="Annuler"><Ionicons name="close" size={18} color={INK} /></TouchableOpacity>
+              </View>
+
+              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
+                {!free && (
+                  <View style={s.outcomeGrid}>
+                    {Object.entries(OUTCOMES).map(([k, o]) => {
+                      const on = outcome === k;
+                      return (
+                        <TouchableOpacity key={k} style={[s.outcome, on && (k === 'accepted' ? s.outcomeYes : s.outcomeOn)]} onPress={() => { tap(); setOutcome(k); }}>
+                          <View style={[s.outcomeIcon, on && { backgroundColor: k === 'accepted' ? INK : YELLOW }]}>
+                            <Ionicons name={o.icon} size={18} color={on ? (k === 'accepted' ? YELLOW : INK) : INK} />
+                          </View>
+                          <Text style={[s.outcomeLabel, on && k !== 'accepted' && { color: '#FFF' }]}>{o.label}</Text>
+                          <Text style={[s.outcomeHint, on && k !== 'accepted' && { color: 'rgba(255,255,255,0.6)' }]}>{o.hint}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                )}
+
+                {needsAmount && (
+                  <>
+                    <View style={s.amountRow}>
+                      <TextInput
+                        style={s.amountInput}
+                        value={amount}
+                        onChangeText={(t) => setAmount(t.replace(/[^0-9.,]/g, ''))}
+                        placeholder="0"
+                        placeholderTextColor="#C9C5B9"
+                        keyboardType="decimal-pad"
+                        accessibilityLabel="Montant du don"
+                      />
+                      <Text style={s.amountCur}>$</Text>
+                    </View>
+                    <View style={s.quickRow}>
+                      {QUICK_AMOUNTS.map((a) => {
+                        const on = String(a) === amount;
+                        return (
+                          <TouchableOpacity key={a} style={[s.quick, on && s.quickOn]} onPress={() => { tap(); setAmount(String(a)); }}>
+                            <Text style={[s.quickText, on && { color: YELLOW }]}>{a}</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+
+                    <Text style={s.sectionLabel}>Paiement</Text>
+                    <View style={s.payGrid}>
+                      {PAYMENTS.map((p) => {
+                        const on = method === p.key;
+                        return (
+                          <TouchableOpacity key={p.key} style={[s.pay, on && s.payOn]} onPress={() => { tap(); setMethod(p.key); }}>
+                            <Ionicons name={p.icon} size={18} color={on ? YELLOW : INK} />
+                            <Text style={[s.payText, on && { color: '#FFF' }]}>{p.label}</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                    {method === 'card' && <Text style={s.note}>Encaissez d’abord sur le terminal du bureau, puis confirmez ici.</Text>}
+                    {method === 'transfer' && <Text style={s.note}>Le don restera « en attente » jusqu’à réception du virement.</Text>}
+
+                    <Text style={s.sectionLabel}>Donateur</Text>
+                    <Field value={name} onChangeText={setName} placeholder={free ? 'Nom du donateur (obligatoire)' : 'Nom du donateur'} autoCapitalize="words" />
+                    <Field value={phone} onChangeText={setPhone} placeholder="Téléphone (pour le reçu)" keyboardType="phone-pad" />
+                    <Field value={email} onChangeText={setEmail} placeholder="Email (pour le reçu)" keyboardType="email-address" autoCapitalize="none" invalid={!emailOk} />
+                  </>
+                )}
+
+                {(outcome === 'absent' || outcome === 'later') && (
+                  <>
+                    <Text style={s.sectionLabel}>Repasser</Text>
+                    <View style={s.quickRow}>
+                      {presets.map((p) => {
+                        const on = callback && callback.getTime() === p.date.getTime();
+                        return (
+                          <TouchableOpacity key={p.key} style={[s.cbChip, on && s.quickOn]} onPress={() => { tap(); setCallback(on ? null : p.date); }}>
+                            <Text style={[s.cbText, on && { color: YELLOW }]}>{p.label}</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </>
+                )}
+
+                {outcome && (
+                  <>
+                    <Text style={s.sectionLabel}>Note</Text>
+                    <Field
+                      value={notes}
+                      onChangeText={setNotes}
+                      placeholder={outcome === 'refused' ? 'Raison (déjà donateur, pas intéressé…)' : 'Ex. : chien, sonner deux fois, 2e étage'}
+                      multiline
+                    />
+                  </>
+                )}
+              </ScrollView>
+
+              <TouchableOpacity style={[s.primaryBtn, !canSave && { opacity: 0.45 }]} disabled={!canSave} onPress={save}>
+                <Text style={s.primaryText}>
+                  {saving ? 'Enregistrement…' : needsAmount && value > 0 ? `Confirmer ${money(value)}` : 'Enregistrer'}
+                </Text>
+                <View style={s.primaryDot}>
+                  {saving ? <ActivityIndicator color={INK} size="small" /> : <Ionicons name="checkmark" size={18} color={INK} />}
+                </View>
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+// ---------------- Small pieces ----------------
+const RoundBtn = ({ icon, onPress, label }) => (
+  <TouchableOpacity style={s.roundBtn} onPress={onPress} accessibilityLabel={label}>
+    <Ionicons name={icon} size={20} color={INK} />
+  </TouchableOpacity>
+);
+const Meta = ({ icon, text }) => (
+  <View style={s.meta}><Ionicons name={icon} size={14} color={COLORS.textMuted} /><Text style={s.metaText}>{text}</Text></View>
+);
+const StatusPill = ({ kind }) => {
+  const label = kind === 'todo' ? 'À visiter' : OUTCOMES[kind].label;
+  const dark = kind === 'todo';
+  return (
+    <View style={[s.statusPill, { backgroundColor: dark ? INK : kind === 'accepted' ? YELLOW : '#FFF' }]}>
+      <Text style={[s.statusText, { color: dark ? '#FFF' : INK }]}>{label}</Text>
+    </View>
+  );
+};
+const Field = ({ invalid, multiline, ...p }) => (
+  <TextInput
+    {...p}
+    multiline={multiline}
+    placeholderTextColor={COLORS.textFaint}
+    style={[s.field, multiline && { height: 84, borderRadius: 22, paddingTop: 14, textAlignVertical: 'top' }, invalid && { borderColor: COLORS.danger }]}
+  />
+);
+
+// Muted map so the agent's markers stand out.
+const MAP_STYLE = [
+  { elementType: 'geometry', stylers: [{ color: '#f2f0ea' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#7a776f' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#f7f5ef' }] },
+  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
+  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#fbf6e3' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#f7e7a6' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#dfe3e6' }] },
+  { featureType: 'landscape.man_made', elementType: 'geometry', stylers: [{ color: '#ece9e1' }] },
+];
+
+const shadow = { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 6 };
+
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bgLight },
-  map: { flex: 1 },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.bgLight },
-  loadingText: { marginTop: 12, color: COLORS.textMuted, fontSize: 14 },
+  container: { flex: 1, backgroundColor: COLORS.bg },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: COLORS.bg },
+  muted: { color: COLORS.textMuted, fontSize: 13 },
 
-  // Markers
-  marker: {
-    width: 32, height: 32, borderRadius: 16,
-    alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2.5, borderColor: '#FFF',
-    ...SHADOWS.medium,
-  },
+  marker: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center', ...shadow },
+  markerActive: { width: 34, height: 34, borderRadius: 17, borderWidth: 3, borderColor: YELLOW },
 
-  // Top bar
-  topBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 },
-  statsRow: {
-    flexDirection: 'row', marginHorizontal: 12, marginTop: 4,
-    gap: 6,
-  },
-  statPill: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 10, paddingVertical: 6,
-    borderRadius: 20, ...SHADOWS.small,
-  },
-  statValue: { fontSize: 12, fontWeight: '700', color: COLORS.textDark },
+  header: { position: 'absolute', left: 12, right: 12, backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: 28, padding: 16, ...shadow },
+  headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerTitle: { fontSize: 22, fontWeight: '300', color: INK, letterSpacing: -0.4 },
+  headerSub: { fontSize: 13, color: COLORS.textMuted, marginTop: 2 },
+  donutWrap: { height: 36, minWidth: 56, paddingHorizontal: 12, borderRadius: 18, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
+  donutText: { fontSize: 14, color: INK, fontWeight: '500' },
+  queueBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: COLORS.butter },
+  queueText: { fontSize: 12, color: INK },
+  segBar: { flexDirection: 'row', gap: 3, height: 8, marginTop: 12 },
+  seg: { borderRadius: 4 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 17, borderWidth: 1, borderColor: COLORS.line, backgroundColor: '#FFF' },
+  chipOn: { backgroundColor: INK, borderColor: INK },
+  chipText: { fontSize: 13, color: INK },
+  chipTextOn: { color: '#FFF' },
+  chipCount: { fontSize: 12, color: COLORS.textMuted },
 
-  // Filters
-  filterRow: { position: 'absolute', top: 95, left: 0, right: 0, zIndex: 10 },
-  filterScroll: { paddingHorizontal: 12, gap: 6 },
-  filterChip: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 10, paddingVertical: 7,
-    borderRadius: 20, ...SHADOWS.small,
-  },
-  filterText: { fontSize: 12, fontWeight: '600', color: COLORS.textDark },
-  filterBadge: { backgroundColor: '#EFEDE6', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 8 },
-  filterBadgeText: { fontSize: 10, fontWeight: '700', color: COLORS.textMuted },
+  errorBar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: COLORS.danger, borderRadius: 16, padding: 12 },
+  errorText: { color: '#FFF', fontSize: 13, flex: 1 },
 
-  // Map controls
-  mapControls: {
-    position: 'absolute', right: 12, bottom: 160, gap: 8, zIndex: 10,
-  },
-  mapBtn: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center',
-    ...SHADOWS.medium,
-  },
+  controls: { position: 'absolute', right: 12, top: '42%', gap: 10 },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center', ...shadow },
 
-  // FAB
-  fab: { position: 'absolute', right: 16, bottom: 100, zIndex: 10 },
-  fabGradient: {
-    width: 56, height: 56, borderRadius: 28,
-    alignItems: 'center', justifyContent: 'center',
-    ...SHADOWS.glow(COLORS.primary),
-  },
+  bottom: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', gap: 10, alignItems: 'center' },
+  nextBtn: { flex: 1, height: 64, borderRadius: 32, backgroundColor: INK, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 8, ...shadow },
+  nextLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 12 },
+  nextAddr: { color: '#FFF', fontSize: 15, marginTop: 2 },
+  nextArrow: { width: 48, height: 48, borderRadius: 24, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
+  fab: { width: 64, height: 64, borderRadius: 32, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', ...shadow },
 
-  // Overlay
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.3)', zIndex: 50 },
-
-  // Bottom sheet
-  bottomSheet: {
-    position: 'absolute', bottom: 90, left: 12, right: 12,
-    backgroundColor: '#FFF', borderRadius: 24, padding: 20, zIndex: 100,
-    ...SHADOWS.large,
-  },
-  sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#E2E8F0', alignSelf: 'center', marginBottom: 16 },
-  sheetHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  sheetStatusDot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
-  sheetAddress: { fontSize: 16, fontWeight: '700', color: COLORS.textDark, lineHeight: 22 },
-  sheetCity: { fontSize: 13, color: COLORS.textMuted, marginTop: 2 },
-  sheetMeta: { flexDirection: 'row', gap: 16, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#EFEDE6' },
-  sheetMetaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sheetMetaText: { fontSize: 13, color: COLORS.textMuted, fontWeight: '500' },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#FFF', borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 20, paddingTop: 10, ...shadow },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: '#E3DFD3', marginBottom: 12 },
+  sheetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  sheetAddr: { fontSize: 22, fontWeight: '300', color: INK, letterSpacing: -0.3 },
+  closeBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: COLORS.bg, alignItems: 'center', justifyContent: 'center' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, flexWrap: 'wrap' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metaText: { fontSize: 13, color: COLORS.textMuted },
+  statusPill: { height: 28, paddingHorizontal: 12, borderRadius: 14, justifyContent: 'center', borderWidth: 1, borderColor: COLORS.line },
+  statusText: { fontSize: 12 },
+  callbackBox: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 12, backgroundColor: COLORS.butter, borderRadius: 16, padding: 12 },
+  callbackText: { fontSize: 14, color: INK },
+  infoBox: { marginTop: 12, backgroundColor: COLORS.bgSurface, borderRadius: 16, padding: 12, gap: 2 },
+  infoName: { fontSize: 14, color: INK },
+  sectionLabel: { fontSize: 13, color: COLORS.textMuted, marginTop: 18, marginBottom: 8, marginLeft: 4 },
+  histRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderStyle: 'dashed', borderBottomColor: COLORS.line },
+  histDot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1 },
+  histText: { flex: 1, fontSize: 13, color: INK },
+  histDate: { fontSize: 12, color: COLORS.textMuted },
   sheetActions: { flexDirection: 'row', gap: 10, marginTop: 16 },
-  sheetActionBtn: { flex: 1, borderRadius: 14, overflow: 'hidden' },
-  sheetActionGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14 },
-  sheetActionText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
+  ghostBtn: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(38,38,38,0.3)', flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  ghostText: { fontSize: 15, color: INK },
+  primaryBtn: { marginTop: 10, height: 56, borderRadius: 28, backgroundColor: INK, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 24, paddingRight: 6 },
+  primaryText: { color: '#FFF', fontSize: 16, fontWeight: '500' },
+  primaryDot: { width: 44, height: 44, borderRadius: 22, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
 
-  // Visit Modal
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  visitModal: {
-    backgroundColor: '#FFF', borderTopLeftRadius: 28, borderTopRightRadius: 28,
-    maxHeight: '90%', minHeight: '60%',
-  },
-  modalHeader: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12,
-  },
-  modalTitle: { fontSize: 20, fontWeight: '700', color: COLORS.textDark },
-  progressRow: { flexDirection: 'row', gap: 6, paddingHorizontal: 20, marginBottom: 8 },
-  progressDot: { flex: 1, height: 3, borderRadius: 2, backgroundColor: '#E2E8F0' },
-  modalBody: { paddingHorizontal: 20, flex: 1 },
-  stepTitle: { fontSize: 17, fontWeight: '700', color: COLORS.textDark, marginBottom: 16, marginTop: 8 },
+  modalBg: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(38,38,38,0.45)' },
+  modal: { backgroundColor: '#FFF', borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28, maxHeight: '92%' },
+  modalHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 8 },
+  modalTitle: { fontSize: 22, fontWeight: '300', color: INK },
+  outcomeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
+  outcome: { width: '48%', flexGrow: 1, borderRadius: 24, padding: 14, backgroundColor: COLORS.bgSurface, borderWidth: 1, borderColor: COLORS.line },
+  outcomeYes: { backgroundColor: YELLOW, borderColor: YELLOW },
+  outcomeOn: { backgroundColor: INK, borderColor: INK },
+  outcomeIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  outcomeLabel: { fontSize: 16, color: INK },
+  outcomeHint: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
+  amountRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', marginTop: 18 },
+  amountInput: { fontSize: 64, fontWeight: '200', color: INK, minWidth: 80, textAlign: 'center', padding: 0, letterSpacing: -2 },
+  amountCur: { fontSize: 28, fontWeight: '200', color: COLORS.textMuted, marginBottom: 12, marginLeft: 4 },
+  quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 8 },
+  quick: { minWidth: 56, height: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, alignItems: 'center', justifyContent: 'center' },
+  quickOn: { backgroundColor: INK, borderColor: INK },
+  quickText: { fontSize: 15, color: INK },
+  payGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  pay: { width: '48%', flexGrow: 1, height: 48, borderRadius: 24, borderWidth: 1, borderColor: COLORS.line, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 },
+  payOn: { backgroundColor: INK, borderColor: INK },
+  payText: { fontSize: 14, color: INK },
+  note: { fontSize: 12, color: COLORS.textMuted, marginTop: 8, marginLeft: 4 },
+  cbChip: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, justifyContent: 'center' },
+  cbText: { fontSize: 14, color: INK },
+  field: { height: 50, borderRadius: 25, borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.bgSurface, paddingHorizontal: 18, fontSize: 15, color: INK, marginBottom: 8 },
+  successCircle: { width: 88, height: 88, borderRadius: 44, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
+  successTitle: { fontSize: 28, fontWeight: '200', color: INK, marginTop: 18, letterSpacing: -0.5 },
 
-  // Status options
-  statusOption: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    padding: 14, borderRadius: 14, marginBottom: 8,
-    borderWidth: 1.5, borderColor: '#E2E8F0', backgroundColor: '#FAFAFA',
-  },
-  statusIconWrap: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  statusLabel: { fontSize: 15, fontWeight: '600', color: COLORS.textDark },
-  statusDesc: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
-
-  // Inputs
-  inputLabel: { fontSize: 13, fontWeight: '600', color: COLORS.textMuted, marginBottom: 6, marginTop: 12 },
-  input: {
-    backgroundColor: '#F7F5EF', borderWidth: 1.5, borderColor: '#E2E8F0',
-    borderRadius: 12, padding: 14, fontSize: 15, color: COLORS.textDark,
-  },
-
-  // Amount input
-  amountInputWrap: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#F7F5EF', borderWidth: 1.5, borderColor: '#E2E8F0',
-    borderRadius: 14, paddingHorizontal: 16, marginTop: 4,
-  },
-  amountCurrency: { fontSize: 28, fontWeight: '800', color: COLORS.primary, marginRight: 8 },
-  amountInput: { flex: 1, fontSize: 32, fontWeight: '800', color: COLORS.textDark, paddingVertical: 14 },
-  quickAmounts: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  quickAmtBtn: {
-    flex: 1, paddingVertical: 10, borderRadius: 10,
-    backgroundColor: '#EFEDE6', alignItems: 'center',
-  },
-  quickAmtActive: { backgroundColor: COLORS.primary },
-  quickAmtText: { fontSize: 14, fontWeight: '700', color: COLORS.textDark },
-
-  // Payment options
-  paymentOption: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    padding: 14, borderRadius: 12, marginBottom: 8,
-    borderWidth: 1.5, borderColor: '#E2E8F0', backgroundColor: '#FAFAFA',
-  },
-  paymentLabel: { flex: 1, fontSize: 15, fontWeight: '500', color: COLORS.textDark },
-  paymentGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  paymentGridItem: {
-    width: '48%', padding: 14, borderRadius: 12, alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: '#E2E8F0', backgroundColor: '#FAFAFA',
-  },
-  paymentGridText: { fontSize: 12, fontWeight: '600', color: COLORS.textDark },
-
-  // Footer buttons
-  modalFooter: {
-    flexDirection: 'row', paddingHorizontal: 20, paddingVertical: 16,
-    borderTopWidth: 1, borderTopColor: '#EFEDE6',
-  },
-  footerBtnSecondary: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, backgroundColor: '#EFEDE6',
-  },
-  footerBtnSecondaryText: { fontSize: 14, fontWeight: '600', color: COLORS.textSecondary },
-  footerBtnPrimary: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12, backgroundColor: COLORS.secondary,
-  },
-  footerBtnPrimaryText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
-
-  // Payment modal
-  paymentOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' },
-  paymentCard: { width: '90%', backgroundColor: '#FFF', borderRadius: 24, overflow: 'hidden' },
-  paymentHeader: { padding: 24, alignItems: 'center' },
-  paymentTitle: { fontSize: 14, color: COLORS.textSecondary, fontWeight: '500' },
-  paymentAmount: { fontSize: 36, fontWeight: '800', color: '#FFF', marginTop: 4 },
-  paymentSub: { fontSize: 13, color: COLORS.primary, marginTop: 8, fontWeight: '600' },
-  paymentBody: { padding: 20 },
-  paymentMethodTitle: { fontSize: 14, fontWeight: '600', color: COLORS.textMuted, marginBottom: 12 },
-  paymentMethodBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    padding: 14, borderRadius: 12, marginBottom: 8,
-    borderWidth: 1.5, borderColor: '#E2E8F0',
-  },
-  paymentMethodIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  paymentMethodText: { flex: 1, fontSize: 15, fontWeight: '500', color: COLORS.textDark },
-  paymentFooter: { flexDirection: 'row', padding: 20, gap: 12 },
-  paymentCancel: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#EFEDE6', alignItems: 'center' },
-  paymentCancelText: { fontSize: 14, fontWeight: '600', color: COLORS.textMuted },
-  paymentConfirm: {
-    flex: 2, flexDirection: 'row', gap: 8, padding: 14, borderRadius: 12,
-    backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center',
-  },
-  paymentConfirmText: { fontSize: 15, fontWeight: '700', color: '#FFF' },
-
-  // Free donation modal
-  freeDonationModal: {
-    backgroundColor: '#FFF', borderTopLeftRadius: 28, borderTopRightRadius: 28,
-    maxHeight: '85%',
-  },
-  freeDonationHeader: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 20, paddingVertical: 18, borderTopLeftRadius: 28, borderTopRightRadius: 28,
-  },
-  freeDonationTitle: { fontSize: 20, fontWeight: '700', color: '#FFF' },
-  freeDonationBody: { padding: 20 },
-  freeDonationFooter: { padding: 20, borderTopWidth: 1, borderTopColor: '#EFEDE6' },
-  freeDonationSubmit: {
-    flexDirection: 'row', gap: 8, padding: 16, borderRadius: 14,
-    backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center',
-  },
-  freeDonationSubmitText: { fontSize: 16, fontWeight: '700', color: '#FFF' },
-
-  // List view
-  listViewContainer: { flex: 1, backgroundColor: '#FFF' },
-  listViewHeader: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EFEDE6',
-  },
-  listViewTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textDark },
-  listStats: { flexDirection: 'row', gap: 8, padding: 16 },
-  listStatItem: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
-  listStatNum: { fontSize: 20, fontWeight: '800' },
-  listStatLabel: { fontSize: 10, fontWeight: '600', color: COLORS.textMuted, marginTop: 2 },
-  listItem: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F7F5EF',
-  },
-  listItemDot: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  listItemAddress: { fontSize: 14, fontWeight: '600', color: COLORS.textDark },
-  listItemCity: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
-  listItemRight: { alignItems: 'flex-end', gap: 4 },
-  listItemDist: { fontSize: 12, fontWeight: '600', color: COLORS.primary },
-  listNavBtn: {
-    width: 32, height: 32, borderRadius: 8,
-    backgroundColor: COLORS.secondaryBg, alignItems: 'center', justifyContent: 'center',
-  },
-
-  // User location marker - Google Maps style
-  userMarkerContainer: {
-    width: 80, height: 80, alignItems: 'center', justifyContent: 'center',
-  },
-  userMarkerPulse: {
-    position: 'absolute', width: 24, height: 24, borderRadius: 12,
-    backgroundColor: '#4285F4',
-  },
-  userMarkerAccuracy: {
-    position: 'absolute', width: 40, height: 40, borderRadius: 20,
-    backgroundColor: 'rgba(66, 133, 244, 0.1)',
-    borderWidth: 1, borderColor: 'rgba(66, 133, 244, 0.2)',
-  },
-  userMarkerDot: {
-    width: 22, height: 22, borderRadius: 11,
-    backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3, shadowRadius: 4, elevation: 5,
-  },
-  userMarkerDotInner: {
-    width: 14, height: 14, borderRadius: 7,
-    backgroundColor: '#4285F4',
-  },
-  userMarkerHeading: {
-    position: 'absolute', top: 8, alignItems: 'center',
-  },
-  userMarkerArrow: {
-    width: 0, height: 0,
-    borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 14,
-    borderLeftColor: 'transparent', borderRightColor: 'transparent',
-    borderBottomColor: '#4285F4',
-    opacity: 0.8,
-  },
-
-  // Card visual
-  cardVisual: { marginBottom: 20, borderRadius: 16, overflow: 'hidden', ...SHADOWS.medium },
-  cardVisualGradient: { padding: 20, borderRadius: 16, minHeight: 180, justifyContent: 'space-between' },
-  cardChip: { marginBottom: 16 },
-  cardVisualNumber: { fontSize: 20, fontWeight: '700', color: '#FFF', letterSpacing: 2, marginBottom: 16 },
-  cardVisualBottom: { flexDirection: 'row', justifyContent: 'space-between' },
-  cardVisualLabel: { fontSize: 9, color: 'rgba(255,255,255,0.6)', fontWeight: '600', letterSpacing: 1 },
-  cardVisualValue: { fontSize: 14, color: '#FFF', fontWeight: '600', marginTop: 2 },
-  cardSecurityNote: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    marginTop: 16, padding: 12, borderRadius: 10,
-    backgroundColor: COLORS.primaryBg,
-  },
-  cardSecurityText: { fontSize: 12, color: COLORS.primary, fontWeight: '600' },
-
-  // Tap to Pay
-  tapToPayCircle: {
-    width: 120, height: 120, borderRadius: 60,
-    backgroundColor: '#F59E0B15', alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: '#F59E0B30', marginBottom: 20,
-  },
-  tapToPayAmount: { fontSize: 32, fontWeight: '800', color: COLORS.textDark, marginBottom: 8 },
-  tapToPayInstruction: { fontSize: 14, color: COLORS.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: 24 },
-  tapToPayStartBtn: { borderRadius: 16, overflow: 'hidden', width: '100%' },
-  tapToPayStartGradient: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    paddingVertical: 16, paddingHorizontal: 32, borderRadius: 16,
-  },
-  tapToPayStartText: { fontSize: 17, fontWeight: '700', color: '#FFF' },
-  tapToPayPulse: {
-    width: 140, height: 140, borderRadius: 70,
-    backgroundColor: '#F59E0B20', alignItems: 'center', justifyContent: 'center',
-  },
-  tapToPayActiveCircle: {
-    width: 100, height: 100, borderRadius: 50,
-    backgroundColor: '#F59E0B', alignItems: 'center', justifyContent: 'center',
-  },
-  tapToPayWaiting: { fontSize: 14, color: COLORS.textMuted, textAlign: 'center', lineHeight: 22, marginTop: 12 },
-  tapToPaySuccessCircle: {
-    width: 100, height: 100, borderRadius: 50,
-    backgroundColor: COLORS.success, alignItems: 'center', justifyContent: 'center',
-  },
+  listWrap: { flex: 1, backgroundColor: COLORS.bg },
+  listHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 12 },
+  listTitle: { fontSize: 32, fontWeight: '200', color: INK, letterSpacing: -0.8 },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF', borderRadius: 20, padding: 14, marginBottom: 8 },
+  listDot: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: COLORS.line },
+  listAddr: { fontSize: 15, color: INK },
+  listDist: { fontSize: 13, color: COLORS.textMuted },
 });

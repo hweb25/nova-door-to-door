@@ -37,7 +37,7 @@ const WalletScreen = () => {
 
       const { data: donationsData, error: donationsError } = await supabase
         .from('donations')
-        .select('*')
+        .select('id, amount, created_at, donor_name, payment_method, status, address_id')
         .eq('collector_id', collectorData.id)
         .order('created_at', { ascending: false });
       if (donationsError) throw donationsError;

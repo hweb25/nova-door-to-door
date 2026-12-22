@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { supabase } from '../supabase';
+import { outcomeOf } from '../services/visits';
 import { useAuth } from '../context/AuthContext';
 
 const { width } = Dimensions.get('window');
@@ -35,14 +36,15 @@ export default function StatsScreen() {
         .from('donations').select('amount, created_at').eq('collector_id', collector.id);
 
       const { data: addresses } = await supabase
-        .from('donor_addresses').select('status').eq('bureau_id', user.bureau_id);
+        .from('donor_addresses').select('status')
+        .or(`collector_id.eq.${collector.id},assigned_collector_id.eq.${collector.id}`);
 
       const now = new Date();
       const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
       const monthAgo = new Date(now.getFullYear(), now.getMonth(), 1);
 
       const allDonations = donations || [];
-      const totalAmount = allDonations.reduce((s, d) => s + (d.amount || 0), 0);
+      const totalAmount = allDonations.reduce((s, d) => s + Number(d.amount || 0), 0);
       const allAddresses = addresses || [];
 
       setStats({
@@ -51,10 +53,10 @@ export default function StatsScreen() {
         avgDonation: allDonations.length > 0 ? totalAmount / allDonations.length : 0,
         donationsThisWeek: allDonations.filter(d => new Date(d.created_at) >= weekAgo).length,
         donationsThisMonth: allDonations.filter(d => new Date(d.created_at) >= monthAgo).length,
-        acceptedVisits: allAddresses.filter(a => a.status === 'visité et accepté').length,
-        refusedVisits: allAddresses.filter(a => a.status === 'visité et refusé').length,
-        absentVisits: allAddresses.filter(a => a.status === 'absent').length,
-        pendingVisits: allAddresses.filter(a => a.status === 'non visité' || !a.status).length,
+        acceptedVisits: allAddresses.filter(a => outcomeOf(a.status) === 'accepted').length,
+        refusedVisits: allAddresses.filter(a => outcomeOf(a.status) === 'refused').length,
+        absentVisits: allAddresses.filter(a => ['absent', 'later'].includes(outcomeOf(a.status))).length,
+        pendingVisits: allAddresses.filter(a => outcomeOf(a.status) === 'todo').length,
         commission: Number(collector.commission) || 0,
       });
     } catch (err) {
