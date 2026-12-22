@@ -1,368 +1,198 @@
-import React, { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import Layout from '@/components/layout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/hooks/use-toast';
-import { apiRequest, queryClient } from '@/lib/queryClient';
-import {
-  UserPlus,
-  Search,
-  ChevronRight,
-  Mail,
-  Phone,
-  Calendar,
-  User,
-  ArrowRight,
-  Eye,
-  MoreVertical,
-  TrendingUp,
-  X,
-} from 'lucide-react';
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Search, X, ArrowRight, Mail, Phone, Undo2 } from "lucide-react";
+import Layout, { Initials } from "@/components/layout";
+import { apiRequest } from "@/lib/queryClient";
 
-type CandidateStage = 'nouveau' | 'screening' | 'entrevue' | 'offre' | 'embauche' | 'rejete';
+type Stage = "applied" | "screening" | "interview" | "offer" | "hired" | "rejected";
+type Candidate = {
+  id: number; first_name: string; last_name: string; email: string | null; phone: string | null;
+  source: string | null; pipeline_stage: Stage; position_applied: string | null; notes: string | null; applied_at: string;
+};
 
-interface Candidate {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  position_applied: string;
-  source: string;
-  stage: CandidateStage;
-  recruiter_name: string;
-  created_at: string;
-  notes: string;
-}
-
-const STAGES: { key: CandidateStage; label: string; color: string; bgColor: string }[] = [
-  { key: 'nouveau', label: 'Nouveau', color: 'text-[#6E6E6E]', bgColor: 'bg-slate-500/10 border-slate-500/30' },
-  { key: 'screening', label: 'Screening', color: 'text-blue-700', bgColor: 'bg-blue-500/10 border-blue-500/30' },
-  { key: 'entrevue', label: 'Entrevue', color: 'text-indigo-700', bgColor: 'bg-indigo-500/10 border-indigo-500/30' },
-  { key: 'offre', label: 'Offre', color: 'text-amber-700', bgColor: 'bg-amber-500/10 border-amber-500/30' },
-  { key: 'embauche', label: 'Embauché', color: 'text-emerald-700', bgColor: 'bg-emerald-500/10 border-emerald-500/30' },
-  { key: 'rejete', label: 'Rejeté', color: 'text-red-700', bgColor: 'bg-red-500/10 border-red-500/30' },
+const STAGES: { key: Stage; label: string; next?: Stage; action?: string }[] = [
+  { key: "applied", label: "Nouvelles", next: "screening", action: "Présélectionner" },
+  { key: "screening", label: "Présélection", next: "interview", action: "Passer en entretien" },
+  { key: "interview", label: "Entretien", next: "offer", action: "Faire une offre" },
+  { key: "offer", label: "Offre envoyée", next: "hired", action: "Embaucher" },
+  { key: "hired", label: "Embauchés" },
+  { key: "rejected", label: "Non retenus" },
 ];
-
-const SOURCES = ['Référence', 'Site emploi', 'Walk-in', 'LinkedIn', 'Autre'];
-
-const DEMO_CANDIDATES: Candidate[] = [
-  { id: 1, first_name: 'Marc', last_name: 'Leblanc', email: 'marc.l@email.com', phone: '514-555-0101', position_applied: 'Agent terrain', source: 'LinkedIn', stage: 'nouveau', recruiter_name: 'Admin', created_at: '2026-03-24', notes: '' },
-  { id: 2, first_name: 'Julie', last_name: 'Roy', email: 'julie.r@email.com', phone: '514-555-0102', position_applied: 'Superviseur', source: 'Référence', stage: 'screening', recruiter_name: 'Admin', created_at: '2026-03-22', notes: '' },
-  { id: 3, first_name: 'Pierre', last_name: 'Gagnon', email: 'pierre.g@email.com', phone: '514-555-0103', position_applied: 'Agent terrain', source: 'Site emploi', stage: 'entrevue', recruiter_name: 'Admin', created_at: '2026-03-20', notes: '' },
-  { id: 4, first_name: 'Amélie', last_name: 'Fortin', email: 'amelie.f@email.com', phone: '514-555-0104', position_applied: 'Chef d’équipe', source: 'Walk-in', stage: 'entrevue', recruiter_name: 'Admin', created_at: '2026-03-18', notes: '' },
-  { id: 5, first_name: 'Samuel', last_name: 'Bouchard', email: 'samuel.b@email.com', phone: '514-555-0105', position_applied: 'Agent terrain', source: 'LinkedIn', stage: 'offre', recruiter_name: 'Admin', created_at: '2026-03-15', notes: '' },
-  { id: 6, first_name: 'Camille', last_name: 'Pelletier', email: 'camille.p@email.com', phone: '514-555-0106', position_applied: 'Agent terrain', source: 'Référence', stage: 'nouveau', recruiter_name: 'Admin', created_at: '2026-03-25', notes: '' },
-  { id: 7, first_name: 'Francis', last_name: 'Morin', email: 'francis.m@email.com', phone: '514-555-0107', position_applied: 'Directeur régional', source: 'LinkedIn', stage: 'screening', recruiter_name: 'Admin', created_at: '2026-03-21', notes: '' },
-  { id: 8, first_name: 'Valérie', last_name: 'Côté', email: 'valerie.c@email.com', phone: '514-555-0108', position_applied: 'Agent terrain', source: 'Site emploi', stage: 'embauche', recruiter_name: 'Admin', created_at: '2026-03-10', notes: '' },
-  { id: 9, first_name: 'Daniel', last_name: 'Lavoie', email: 'daniel.l@email.com', phone: '514-555-0109', position_applied: 'Agent terrain', source: 'Autre', stage: 'rejete', recruiter_name: 'Admin', created_at: '2026-03-08', notes: 'Pas disponible avant 3 mois' },
-];
+const SOURCES: Record<string, string> = { indeed: "Indeed", referral: "Recommandation", facebook: "Facebook", linkedin: "LinkedIn", direct: "Candidature directe", walkin: "Sur place" };
+const sourceLabel = (s: string | null) => (s ? SOURCES[s.toLowerCase()] || s : "Source inconnue");
+const ago = (iso: string) => {
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  return d <= 0 ? "aujourd’hui" : d === 1 ? "hier" : `il y a ${d} j`;
+};
+const field = "h-12 w-full rounded-2xl bg-white border border-[#EDEAE0] px-4 text-[15px] outline-none focus:border-[#262626]";
 
 export default function RecruitmentPage() {
-  const { toast } = useToast();
-  const [showAddDialog, setShowAddDialog] = useState(false);
-  const [showDetailDialog, setShowDetailDialog] = useState(false);
-  const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [candidates, setCandidates] = useState<Candidate[]>(DEMO_CANDIDATES);
-  const [formData, setFormData] = useState({
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    position_applied: '',
-    source: '',
-    notes: '',
+  const qc = useQueryClient();
+  const { data, isLoading, isError } = useQuery<{ candidates: Candidate[] }>({ queryKey: ["/api/team/candidates"] });
+  const [q, setQ] = useState("");
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const all = data?.candidates || [];
+  const list = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return s ? all.filter((c) => `${c.first_name} ${c.last_name} ${c.position_applied || ""} ${sourceLabel(c.source)}`.toLowerCase().includes(s)) : all;
+  }, [all, q]);
+  const open = all.find((c) => c.id === openId) || null;
+  const active = all.filter((c) => !["hired", "rejected"].includes(c.pipeline_stage)).length;
+
+  const save = useMutation({
+    mutationFn: async ({ method, url, body }: { method: string; url: string; body: unknown }) => (await apiRequest(method, url, body)).json(),
+    onSuccess: () => { setErr(null); qc.invalidateQueries({ queryKey: ["/api/team/candidates"] }); },
+    onError: (e: any) => setErr(String(e?.message || "Action impossible").replace(/^\d+:\s*/, "")),
   });
-
-  const { data: apiCandidates } = useQuery({
-    queryKey: ['/api/hr/candidates'],
-    queryFn: async () => {
-      try {
-        const res = await fetch('/api/hr/candidates');
-        if (!res.ok) return null;
-        return res.json();
-      } catch {
-        return null;
-      }
-    },
-  });
-
-  const displayCandidates = apiCandidates || candidates;
-
-  const filteredCandidates = displayCandidates.filter((c: Candidate) => {
-    const q = searchQuery.toLowerCase();
-    return !q || `${c.first_name} ${c.last_name} ${c.position_applied} ${c.source}`.toLowerCase().includes(q);
-  });
-
-  const getCandidatesByStage = (stage: CandidateStage) =>
-    filteredCandidates.filter((c: Candidate) => c.stage === stage);
-
-  const totalCandidates = displayCandidates.length;
-  const stageStats = STAGES.map(s => ({
-    ...s,
-    count: displayCandidates.filter((c: Candidate) => c.stage === s.key).length,
-  }));
-
-  const advanceCandidate = (candidate: Candidate) => {
-    const stageOrder: CandidateStage[] = ['nouveau', 'screening', 'entrevue', 'offre', 'embauche'];
-    const currentIndex = stageOrder.indexOf(candidate.stage);
-    if (currentIndex < stageOrder.length - 1) {
-      const nextStage = stageOrder[currentIndex + 1];
-      setCandidates(prev => prev.map(c => c.id === candidate.id ? { ...c, stage: nextStage } : c));
-      toast({
-        title: 'Candidat avancé',
-        description: `${candidate.first_name} ${candidate.last_name} déplacé vers "${STAGES.find(s => s.key === nextStage)?.label}"`,
-      });
-    }
-  };
-
-  const handleAddCandidate = () => {
-    if (!formData.first_name || !formData.last_name || !formData.position_applied || !formData.source) {
-      toast({ title: 'Erreur', description: 'Veuillez remplir tous les champs requis', variant: 'destructive' });
-      return;
-    }
-    const newCandidate: Candidate = {
-      id: Date.now(),
-      ...formData,
-      stage: 'nouveau',
-      recruiter_name: 'Admin',
-      created_at: new Date().toISOString().split('T')[0],
-    };
-    setCandidates(prev => [newCandidate, ...prev]);
-    setFormData({ first_name: '', last_name: '', email: '', phone: '', position_applied: '', source: '', notes: '' });
-    setShowAddDialog(false);
-    toast({ title: 'Succès', description: 'Candidat ajouté au pipeline' });
-  };
-
-  const openDetail = (candidate: Candidate) => {
-    setSelectedCandidate(candidate);
-    setShowDetailDialog(true);
-  };
+  const move = (c: Candidate, stage: Stage) => save.mutate({ method: "PATCH", url: `/api/team/candidates/${c.id}`, body: { stage } });
 
   return (
     <Layout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex justify-between items-center">
+      <div className="pt-2">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Recrutement</h1>
-            <p className="text-muted-foreground">Pipeline d'acquisition de talents</p>
+            <h1 className="text-[40px] sm:text-[52px] leading-none font-extralight tracking-tight text-[#262626]">Recrutement</h1>
+            <p className="mt-2 text-[#6E6E6E]">{active} candidature{active > 1 ? "s" : ""} en cours. Faites avancer chaque personne d’une étape à l’autre.</p>
           </div>
-          <Button onClick={() => setShowAddDialog(true)}>
-            <UserPlus className="mr-2 h-4 w-4" />
-            Ajouter candidat
-          </Button>
-        </div>
-
-        {/* Stats Bar */}
-        <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl border border-[#E3DFD3] bg-white/70">
-          <div className="flex items-center gap-2 text-sm">
-            <TrendingUp className="h-4 w-4 text-emerald-700" />
-            <span className="text-muted-foreground">Total:</span>
-            <span className="font-bold">{totalCandidates}</span>
+          <div className="flex items-center gap-3">
+            <label className="relative">
+              <span className="sr-only">Rechercher un candidat</span>
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E6E]" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher" className="h-12 w-56 rounded-full bg-white border border-[#EDEAE0] pl-10 pr-4 text-[14px] outline-none focus:border-[#262626]" />
+            </label>
+            <button onClick={() => setAdding(true)} className="h-12 rounded-full bg-[#262626] pl-5 pr-2 text-white flex items-center gap-3">
+              Ajouter un candidat <span className="h-8 w-8 rounded-full bg-[#F9D54A] grid place-items-center"><Plus className="h-4 w-4 text-[#262626]" /></span>
+            </button>
           </div>
-          <div className="h-4 w-px bg-[#EDEAE0]" />
-          {stageStats.map(s => (
-            <div key={s.key} className="flex items-center gap-1.5 text-sm">
-              <div className={`w-2 h-2 rounded-full ${s.bgColor.split(' ')[0].replace('/10', '')}`} />
-              <span className="text-muted-foreground">{s.label}:</span>
-              <span className="font-semibold">{s.count}</span>
-            </div>
-          ))}
         </div>
 
-        {/* Search */}
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher un candidat..."
-            className="pl-10 bg-white/70 border-[#E3DFD3]"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+        {err && (
+          <div role="alert" className="mt-4 flex items-center justify-between rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            {err}<button onClick={() => setErr(null)} aria-label="Fermer"><X className="h-4 w-4" /></button>
+          </div>
+        )}
 
-        {/* Kanban Board */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 overflow-x-auto">
-          {STAGES.map((stage) => {
-            const stageCandidates = getCandidatesByStage(stage.key);
-            return (
-              <div key={stage.key} className="min-w-[250px]">
-                <div className={`rounded-t-lg px-3 py-2 border ${stage.bgColor} flex items-center justify-between`}>
-                  <span className={`text-sm font-semibold ${stage.color}`}>{stage.label}</span>
-                  <Badge variant="outline" className="border-[#E3DFD3] text-xs">{stageCandidates.length}</Badge>
-                </div>
-                <div className="space-y-2 pt-2 min-h-[200px]">
-                  {stageCandidates.map((candidate: Candidate) => (
-                    <Card
-                      key={candidate.id}
-                      className="border-[#E3DFD3] bg-white/70 hover:bg-[#FBEFB8]/50 transition-colors cursor-pointer"
-                      onClick={() => openDetail(candidate)}
-                    >
-                      <CardContent className="p-3 space-y-2">
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-700 text-[10px] font-bold">
-                              {candidate.first_name[0]}{candidate.last_name[0]}
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium">{candidate.first_name} {candidate.last_name}</p>
-                              <p className="text-[11px] text-muted-foreground">{candidate.position_applied}</p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                          <span>{candidate.source}</span>
-                          <span>{candidate.created_at}</span>
-                        </div>
-                        {stage.key !== 'embauche' && stage.key !== 'rejete' && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="w-full h-7 text-xs text-emerald-700 hover:text-emerald-700 hover:bg-emerald-500/10"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              advanceCandidate(candidate);
-                            }}
-                          >
-                            Avancer <ArrowRight className="ml-1 h-3 w-3" />
-                          </Button>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
-                  {stageCandidates.length === 0 && (
-                    <div className="text-center text-xs text-muted-foreground py-8 border border-dashed border-[#E3DFD3] rounded-lg">
-                      Aucun candidat
+        {isLoading ? <p className="mt-10 text-[#6E6E6E]">Chargement…</p> : isError ? <p className="mt-10 text-red-700">Impossible de charger les candidats.</p> : (
+          <div className="mt-8 -mx-4 overflow-x-auto px-4 pb-4">
+            <div className="flex gap-3">
+              {STAGES.map((st) => {
+                const items = list.filter((c) => c.pipeline_stage === st.key);
+                const dark = st.key === "hired";
+                return (
+                  <section key={st.key} aria-label={st.label} className={`flex-1 basis-0 min-w-[212px] rounded-[28px] p-3 ${dark ? "bg-[#262626]" : "bg-white/55"}`}>
+                    <div className="flex items-center justify-between px-2 pt-1 pb-3">
+                      <h2 className={`text-[15px] ${dark ? "text-white" : "text-[#262626]"}`}>{st.label}</h2>
+                      <span className={`h-7 min-w-7 px-2 rounded-full grid place-items-center text-[13px] ${dark ? "bg-[#F9D54A] text-[#262626]" : "bg-white text-[#262626]"}`}>{items.length}</span>
                     </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Add Candidate Dialog */}
-        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>Ajouter un candidat</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Prénom *</Label>
-                  <Input value={formData.first_name} onChange={e => setFormData({ ...formData, first_name: e.target.value })} placeholder="Prénom" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Nom *</Label>
-                  <Input value={formData.last_name} onChange={e => setFormData({ ...formData, last_name: e.target.value })} placeholder="Nom" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Email</Label>
-                <Input type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} placeholder="email@exemple.com" />
-              </div>
-              <div className="space-y-2">
-                <Label>Téléphone</Label>
-                <Input type="tel" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} placeholder="(514) 123-4567" />
-              </div>
-              <div className="space-y-2">
-                <Label>Poste visé *</Label>
-                <Input value={formData.position_applied} onChange={e => setFormData({ ...formData, position_applied: e.target.value })} placeholder="Ex: Agent terrain" />
-              </div>
-              <div className="space-y-2">
-                <Label>Source *</Label>
-                <Select value={formData.source} onValueChange={v => setFormData({ ...formData, source: v })}>
-                  <SelectTrigger><SelectValue placeholder="Sélectionner la source" /></SelectTrigger>
-                  <SelectContent>
-                    {SOURCES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Notes</Label>
-                <Textarea value={formData.notes} onChange={e => setFormData({ ...formData, notes: e.target.value })} placeholder="Notes sur le candidat..." />
-              </div>
+                    <ul className="space-y-2">
+                      {items.map((c) => (
+                        <li key={c.id}>
+                          <button onClick={() => setOpenId(c.id)} className="w-full rounded-[20px] bg-white p-4 text-left hover:shadow-[0_8px_24px_rgba(38,38,38,0.08)] transition">
+                            <div className="flex items-center gap-3">
+                              <Initials name={`${c.first_name} ${c.last_name}`} size={36} />
+                              <div className="min-w-0">
+                                <div className="truncate text-[15px] text-[#262626]">{c.first_name} {c.last_name}</div>
+                                <div className="truncate text-[13px] text-[#6E6E6E]">{c.position_applied || "Poste non précisé"}</div>
+                              </div>
+                            </div>
+                            <div className="mt-3 flex items-center justify-between gap-2 text-[12px] text-[#6E6E6E]">
+                              <span className="truncate">{sourceLabel(c.source)}</span><span className="whitespace-nowrap">{ago(c.applied_at)}</span>
+                            </div>
+                          </button>
+                        </li>
+                      ))}
+                      {!items.length && <li className="rounded-[20px] border border-dashed border-[#262626]/15 px-4 py-6 text-center text-[13px] text-[#6E6E6E]">Personne pour l’instant</li>}
+                    </ul>
+                  </section>
+                );
+              })}
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setShowAddDialog(false)}>Annuler</Button>
-              <Button onClick={handleAddCandidate}>
-                <UserPlus className="mr-2 h-4 w-4" />
-                Ajouter
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Candidate Detail Dialog */}
-        <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>Détails du candidat</DialogTitle>
-            </DialogHeader>
-            {selectedCandidate && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-700 font-bold">
-                    {selectedCandidate.first_name[0]}{selectedCandidate.last_name[0]}
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold">{selectedCandidate.first_name} {selectedCandidate.last_name}</h3>
-                    <p className="text-sm text-muted-foreground">{selectedCandidate.position_applied}</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground flex items-center gap-1"><Mail className="h-3 w-3" /> Email</p>
-                    <p className="text-sm">{selectedCandidate.email || 'N/A'}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground flex items-center gap-1"><Phone className="h-3 w-3" /> Téléphone</p>
-                    <p className="text-sm">{selectedCandidate.phone || 'N/A'}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground flex items-center gap-1"><Calendar className="h-3 w-3" /> Date de candidature</p>
-                    <p className="text-sm">{selectedCandidate.created_at}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">Source</p>
-                    <p className="text-sm">{selectedCandidate.source}</p>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1">Étape actuelle</p>
-                  <Badge className={STAGES.find(s => s.key === selectedCandidate.stage)?.bgColor}>
-                    {STAGES.find(s => s.key === selectedCandidate.stage)?.label}
-                  </Badge>
-                </div>
-                {selectedCandidate.notes && (
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Notes</p>
-                    <p className="text-sm bg-[#F4F2EC] p-3 rounded-lg">{selectedCandidate.notes}</p>
-                  </div>
-                )}
-                <div className="flex gap-2 pt-2">
-                  {selectedCandidate.stage !== 'embauche' && selectedCandidate.stage !== 'rejete' && (
-                    <Button className="flex-1" onClick={() => { advanceCandidate(selectedCandidate); setShowDetailDialog(false); }}>
-                      <ArrowRight className="mr-2 h-4 w-4" /> Avancer
-                    </Button>
-                  )}
-                  <Button variant="outline" onClick={() => setShowDetailDialog(false)}>Fermer</Button>
-                </div>
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
+          </div>
+        )}
       </div>
+
+      {open && <Detail c={open} busy={save.isPending} onClose={() => setOpenId(null)} onMove={(s) => move(open, s)}
+        onNotes={(notes) => save.mutate({ method: "PATCH", url: `/api/team/candidates/${open.id}`, body: { notes } })} />}
+      {adding && <AddForm busy={save.isPending} onClose={() => setAdding(false)}
+        onSave={(body) => save.mutateAsync({ method: "POST", url: "/api/team/candidates", body }).then(() => setAdding(false)).catch(() => null)} />}
     </Layout>
+  );
+}
+
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="h-full w-full max-w-[440px] overflow-y-auto bg-[#F6F5F0] p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[24px] font-light text-[#262626]">{title}</h2>
+          <button onClick={onClose} aria-label="Fermer" className="h-10 w-10 rounded-full bg-white grid place-items-center"><X className="h-4 w-4" /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Detail({ c, busy, onClose, onMove, onNotes }: { c: Candidate; busy: boolean; onClose: () => void; onMove: (s: Stage) => void; onNotes: (n: string) => void }) {
+  const st = STAGES.find((s) => s.key === c.pipeline_stage) || STAGES[0];
+  const [notes, setNotes] = useState(c.notes || "");
+  return (
+    <Sheet title={`${c.first_name} ${c.last_name}`} onClose={onClose}>
+      <p className="mt-1 text-[#6E6E6E]">{c.position_applied || "Poste non précisé"}, {sourceLabel(c.source).toLowerCase()}, candidature reçue {ago(c.applied_at).replace(/ j$/, " jours")}.</p>
+      <div className="mt-5 rounded-[24px] bg-white p-5">
+        <div className="text-[13px] text-[#6E6E6E]">Étape actuelle</div>
+        <div className="mt-1 text-[20px] text-[#262626]">{st.label}</div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {st.next && (
+            <button disabled={busy} onClick={() => onMove(st.next!)} className="h-11 rounded-full bg-[#262626] pl-5 pr-2 text-white flex items-center gap-3 disabled:opacity-50">
+              {st.action}<span className="h-7 w-7 rounded-full bg-[#F9D54A] grid place-items-center"><ArrowRight className="h-4 w-4 text-[#262626]" /></span>
+            </button>
+          )}
+          {c.pipeline_stage !== "rejected" && c.pipeline_stage !== "hired" && (
+            <button disabled={busy} onClick={() => onMove("rejected")} className="h-11 rounded-full border border-[#262626]/20 px-5 text-[#262626] disabled:opacity-50">Ne pas retenir</button>
+          )}
+          {(c.pipeline_stage === "rejected" || c.pipeline_stage === "hired") && (
+            <button disabled={busy} onClick={() => onMove("applied")} className="h-11 rounded-full border border-[#262626]/20 px-5 text-[#262626] flex items-center gap-2 disabled:opacity-50"><Undo2 className="h-4 w-4" />Remettre en nouvelle candidature</button>
+          )}
+        </div>
+      </div>
+      <div className="mt-3 grid gap-2">
+        {c.email && <a href={`mailto:${c.email}`} className="flex items-center gap-3 rounded-[20px] bg-white px-5 py-4 text-[#262626]"><Mail className="h-4 w-4" />{c.email}</a>}
+        {c.phone && <a href={`tel:${c.phone}`} className="flex items-center gap-3 rounded-[20px] bg-white px-5 py-4 text-[#262626]"><Phone className="h-4 w-4" />{c.phone}</a>}
+      </div>
+      <label className="mt-5 block">
+        <span className="text-[13px] text-[#6E6E6E]">Notes</span>
+        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={5} placeholder="Disponibilités, impressions après l’entretien…"
+          className="mt-1 w-full rounded-[20px] bg-white border border-[#EDEAE0] p-4 text-[15px] outline-none focus:border-[#262626]" />
+      </label>
+      <button disabled={busy || notes === (c.notes || "")} onClick={() => onNotes(notes)} className="mt-2 h-11 rounded-full bg-white px-5 text-[#262626] disabled:opacity-40">Enregistrer les notes</button>
+    </Sheet>
+  );
+}
+
+function AddForm({ busy, onClose, onSave }: { busy: boolean; onClose: () => void; onSave: (b: any) => void }) {
+  const [f, setF] = useState({ first_name: "", last_name: "", email: "", phone: "", position_applied: "Agent terrain", source: "direct", notes: "" });
+  const set = (k: keyof typeof f) => (e: any) => setF({ ...f, [k]: e.target.value });
+  const ok = f.first_name.trim() && f.last_name.trim();
+  return (
+    <Sheet title="Nouveau candidat" onClose={onClose}>
+      <form className="mt-5 space-y-3" onSubmit={(e) => { e.preventDefault(); if (ok) onSave(f); }}>
+        <div className="grid grid-cols-2 gap-3">
+          <input aria-label="Prénom" placeholder="Prénom" value={f.first_name} onChange={set("first_name")} className={field} required />
+          <input aria-label="Nom" placeholder="Nom" value={f.last_name} onChange={set("last_name")} className={field} required />
+        </div>
+        <input aria-label="Email" type="email" placeholder="Email (facultatif)" value={f.email} onChange={set("email")} className={field} />
+        <input aria-label="Téléphone" placeholder="Téléphone (facultatif)" value={f.phone} onChange={set("phone")} className={field} />
+        <input aria-label="Poste" placeholder="Poste" value={f.position_applied} onChange={set("position_applied")} className={field} />
+        <select aria-label="Source" value={f.source} onChange={set("source")} className={field}>
+          {Object.entries(SOURCES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <textarea aria-label="Notes" placeholder="Notes (facultatif)" value={f.notes} onChange={set("notes")} rows={3} className="w-full rounded-2xl bg-white border border-[#EDEAE0] p-4 text-[15px] outline-none focus:border-[#262626]" />
+        <button type="submit" disabled={!ok || busy} className="h-12 w-full rounded-full bg-[#262626] text-white disabled:opacity-40">Ajouter au recrutement</button>
+      </form>
+    </Sheet>
   );
 }

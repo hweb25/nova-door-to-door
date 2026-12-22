@@ -231,4 +231,48 @@ export function registerTeamRoutes(app: Express) {
     if (error) return fail(res, "Modification impossible");
     res.json({ ok: true });
   });
+
+  // ---------- Recruitment ----------
+  const STAGES = ["applied", "screening", "interview", "offer", "hired", "rejected"];
+  app.get("/api/team/candidates", async (_req, res) => {
+    const { data, error } = await supabase.from("candidates")
+      .select("id, first_name, last_name, email, phone, source, pipeline_stage, position_applied, notes, applied_at, updated_at")
+      .order("applied_at", { ascending: false }).limit(1000);
+    if (error) return fail(res, "Impossible de charger les candidats");
+    res.set("Cache-Control", "no-store");
+    res.json({ candidates: data || [] });
+  });
+
+  app.post("/api/team/candidates", requireManager, async (req, res) => {
+    const b = req.body || {};
+    const first = String(b.first_name || "").trim().slice(0, 80), last = String(b.last_name || "").trim().slice(0, 80);
+    if (!first || !last) return res.status(400).json({ error: "Prénom et nom requis" });
+    const row = {
+      first_name: first, last_name: last,
+      email: String(b.email || "").trim().slice(0, 120) || null,
+      phone: String(b.phone || "").trim().slice(0, 30) || null,
+      source: String(b.source || "").trim().slice(0, 40) || null,
+      position_applied: String(b.position_applied || "").trim().slice(0, 80) || null,
+      notes: String(b.notes || "").trim().slice(0, 2000) || null,
+      pipeline_stage: "applied", status: "active", applied_at: new Date().toISOString(),
+    };
+    const { data, error } = await supabase.from("candidates").insert(row).select().single();
+    if (error) return fail(res, "Ajout impossible");
+    res.status(201).json(data);
+  });
+
+  app.patch("/api/team/candidates/:id", requireManager, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) return res.status(400).json({ error: "Candidat invalide" });
+    const patch: any = { updated_at: new Date().toISOString() };
+    if (STAGES.includes(req.body?.stage)) {
+      patch.pipeline_stage = req.body.stage;
+      patch.status = req.body.stage === "rejected" ? "rejected" : req.body.stage === "hired" ? "hired" : "active";
+    }
+    if (typeof req.body?.notes === "string") patch.notes = req.body.notes.trim().slice(0, 2000) || null;
+    if (Object.keys(patch).length < 2) return res.status(400).json({ error: "Rien à modifier" });
+    const { error } = await supabase.from("candidates").update(patch).eq("id", id);
+    if (error) return fail(res, "Modification impossible");
+    res.json({ ok: true });
+  });
 }
