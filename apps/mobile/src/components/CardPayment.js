@@ -239,7 +239,8 @@ export default function CardPayment({ visible, channel, amount, details, onPaid,
         <View style={st.amountBlock}>
           <Text style={st.method}>{TITLES[channel] || 'Paiement'}</Text>
           <View style={st.amountRow}>
-            <Text style={st.amount} adjustsFontSizeToFit numberOfLines={1}>{money(amount)}</Text>
+            {/* Android shrinks auto-fitted text to nothing inside a row: size it from its length instead. */}
+            <Text style={[st.amount, { fontSize: money(amount).length <= 8 ? 72 : money(amount).length <= 11 ? 58 : 46 }]} numberOfLines={1}>{money(amount)}</Text>
             {currency ? <Text style={st.currency}>{currency}</Text> : null}
           </View>
           {(details?.description || merchant) ? (
@@ -429,8 +430,8 @@ const st = StyleSheet.create({
 
   amountBlock: { alignItems: 'center', marginTop: 26 },
   method: { fontSize: 14, color: COLORS.textMuted },
-  amountRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 4 },
-  amount: { fontSize: 72, fontWeight: '200', color: INK, letterSpacing: -3 },
+  amountRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', marginTop: 4, alignSelf: 'stretch' },
+  amount: { fontSize: 72, fontWeight: '200', color: INK, letterSpacing: -2, includeFontPadding: false },
   currency: { fontSize: 14, color: COLORS.textMuted, marginTop: 14, marginLeft: 6 },
   sub: { fontSize: 14, color: COLORS.textMuted, marginTop: 2, maxWidth: 300 },
 
