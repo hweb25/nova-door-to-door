@@ -10,6 +10,8 @@ import Toast from "react-native-toast-message";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";
 import WelcomeSplash from "./src/components/WelcomeSplash";
+import { StripeTerminalProvider } from "@stripe/stripe-terminal-react-native";
+import { connectionToken } from "./src/services/stripePay";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -19,6 +21,7 @@ export default function App() {
   const [intro, setIntro] = useState(true);
 
   return (
+      <StripeTerminalProvider tokenProvider={connectionToken} logLevel="error">
       <SafeAreaProvider>
         <StatusBar style={intro ? "light" : "dark"} />
         <QueryClientProvider client={queryClient}>
@@ -33,5 +36,6 @@ export default function App() {
         </QueryClientProvider>
         {intro && <WelcomeSplash onReady={() => SplashScreen.hideAsync().catch(() => {})} onDone={() => setIntro(false)} />}
       </SafeAreaProvider>
+      </StripeTerminalProvider>
   );
 }

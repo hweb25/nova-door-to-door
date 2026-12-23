@@ -7,6 +7,7 @@ type Row = {
   id: number; collector_id: number; company_id: number | null; amount: number; payment_method: string | null; status: string;
   kind: string | null; donor_name: string | null; donor_phone: string | null; donor_email: string | null; address: string | null;
   items: { name: string; qty?: number }[] | null; created_at: string; agent: string;
+  stripe_payment_id?: string | null; card_brand?: string | null; card_last4?: string | null; receipt_url?: string | null; notes?: string | null;
 };
 type Data = { from: string; rows: Row[]; agents: { id: number; name: string }[]; companies: { id: number; name: string; color: string }[] };
 type Period = "1" | "7" | "30" | "90";
@@ -16,6 +17,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   completed: { label: "Encaissé", cls: "bg-[#F9D54A] text-[#262626]" },
   pending: { label: "En attente", cls: "bg-white border border-[#262626]/25 text-[#262626]" },
   failed: { label: "Annulé", cls: "bg-[#D9D5CB] text-[#262626]" },
+  refunded: { label: "Remboursé", cls: "bg-[#D9D5CB] text-[#262626]" },
 };
 const KIND: Record<string, string> = { donation: "Don", sale: "Vente", subscription: "Abonnement", lead: "Rendez-vous" };
 // The field app has used a few spellings over time: show one name per method.
@@ -68,6 +70,12 @@ export default function LedgerPage() {
   const run = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: string }) => (await apiRequest("PATCH", `/api/team/ledger/${id}`, { status })).json(),
     onSuccess: () => { setErr(null); qc.invalidateQueries({ queryKey: [key] }); qc.invalidateQueries({ queryKey: ["/api/team/agents"] }); qc.invalidateQueries({ queryKey: ["/api/overview"] }); },
+    onError: (e) => setErr(errText(e)),
+  });
+
+  const refund = useMutation({
+    mutationFn: async (id: number) => (await apiRequest("POST", `/api/pay/refund/${id}`, {})).json(),
+    onSuccess: () => { setErr(null); qc.invalidateQueries({ queryKey: [key] }); qc.invalidateQueries({ queryKey: ["/api/team/agents"] }); },
     onError: (e) => setErr(errText(e)),
   });
 
@@ -186,7 +194,10 @@ export default function LedgerPage() {
           <dl className="mt-5 grid gap-2">
             {([
               ["Statut", STATUS[open.status]?.label || open.status],
-              ["Mode de paiement", method(open.payment_method)],
+              ["Mode de paiement", open.payment_method || method(open.payment_method)],
+              ["Carte", open.card_last4 ? `${(open.card_brand || "").toUpperCase()} •••• ${open.card_last4}` : null],
+              ["Stripe", open.stripe_payment_id],
+              ["Note", open.notes],
               ["Agent", open.agent],
               ["Entreprise", open.company_id ? companyName.get(open.company_id) : null],
               ["Client", open.donor_name],
@@ -203,7 +214,13 @@ export default function LedgerPage() {
           </dl>
           <div className="mt-5 flex flex-wrap gap-2">
             {open.status === "pending" && <button disabled={run.isPending} onClick={() => run.mutate({ id: open.id, status: "completed" })} className={primaryBtn}>Confirmer la réception</button>}
-            {open.status !== "failed" && <button disabled={run.isPending} onClick={() => run.mutate({ id: open.id, status: "failed" })} className={ghostBtn}>Annuler l’opération</button>}
+            {open.stripe_payment_id && open.status === "completed" && (
+              <button disabled={refund.isPending} onClick={() => { if (confirm(`Rembourser ${money(open.amount, 2)} sur la carte du client ?`)) refund.mutate(open.id); }} className={ghostBtn}>
+                {refund.isPending ? "Remboursement…" : "Rembourser la carte"}
+              </button>
+            )}
+            {open.receipt_url && <a href={open.receipt_url} target="_blank" rel="noreferrer" className={ghostBtn}>Reçu Stripe</a>}
+            {open.status !== "failed" && !open.stripe_payment_id && <button disabled={run.isPending} onClick={() => run.mutate({ id: open.id, status: "failed" })} className={ghostBtn}>Annuler l’opération</button>}
             {open.status === "failed" && <button disabled={run.isPending} onClick={() => run.mutate({ id: open.id, status: "pending" })} className={ghostBtn}>Rétablir en attente</button>}
           </div>
           <p className="mt-3 text-[13px] text-[#6E6E6E]">Le total de l’agent se met à jour automatiquement.</p>

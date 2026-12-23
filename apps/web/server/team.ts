@@ -201,7 +201,7 @@ export function registerTeamRoutes(app: Express) {
       const days = Math.min(366, Math.max(1, Number(req.query.days) || 30));
       const from = days === 1 ? startOfDay() : new Date(startOfDay().getTime() - (days - 1) * DAY);
       const rows = await all((f, t) => supabase.from("donations")
-        .select("id, collector_id, company_id, amount, payment_method, status, kind, donor_name, donor_phone, donor_email, address, items, created_at")
+        .select("id, collector_id, company_id, amount, payment_method, status, kind, donor_name, donor_phone, donor_email, address, items, created_at, stripe_payment_id, card_brand, card_last4, receipt_url, notes")
         .gte("created_at", from.toISOString()).order("created_at", { ascending: false }).range(f, t), 10000);
       const [k, u, c] = await Promise.all([
         supabase.from("collectors").select("id, user_id, full_name, name"),

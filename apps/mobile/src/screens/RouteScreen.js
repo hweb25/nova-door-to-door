@@ -12,13 +12,15 @@ import { supabase } from '../supabase';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../theme';
 import {
-  OUTCOMES, PAYMENTS, outcomeOf, saveVisit, flushQueue, pendingCount,
+  OUTCOMES, PAYMENTS, STRIPE_CHANNEL, newRef, outcomeOf, saveVisit, flushQueue, pendingCount,
   loadHistory, callbackPresets, formatWhen,
 } from '../services/visits';
 import { startTour, stopTour, isOnTour } from '../services/liveTracking';
 import { useCompany, kindOf, appointmentPresets } from '../services/company';
 import { PopIn } from '../components/ui';
 import DaySummary from '../components/DaySummary';
+import CardPayment from '../components/CardPayment';
+import { payConfig } from '../services/stripePay';
 import { raiseSafetyAlert, planRoute, receiptText, sendReceiptSms, sendReceiptEmail, markDoNotKnock } from '../services/field';
 
 const INK = COLORS.ink;
@@ -510,6 +512,9 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
   const [dnk, setDnk] = useState(false);
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState(null);
+  const [cardOn, setCardOn] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const payRef = useRef(null);
   const presets = useMemo(callbackPresets, [visible]);
   const apptPresets = useMemo(appointmentPresets, [visible]);
 
@@ -518,6 +523,8 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
       setOutcome(free ? 'accepted' : null); setAmount(''); setMethod('cash'); setCart({}); setPick(null); setAppt(null);
       setName(address?.full_name || ''); setPhone(address?.phone_number || ''); setEmail('');
       setNotes(''); setCallback(null); setDnk(false); setSaving(false); setResult(null);
+      setPayOpen(false); payRef.current = newRef();
+      payConfig().then((c) => setCardOn(!!c.enabled));
     }
   }, [visible]);
 
@@ -541,13 +548,17 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
 
   const setQty = (id, d) => { tap(); setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] || 0) + d) })); };
 
-  const save = async () => {
+  const save = async (paid) => {
     if (!collectorId) { Alert.alert('Profil incomplet', "Votre compte n'est lié à aucun agent. Contactez votre bureau."); return; }
+    // Card through Stripe: take the money first, record the visit once Stripe confirms it.
+    const viaStripe = deal && K.payments && pay?.stripe && total > 0;
+    if (viaStripe && !paid?.paid) { setPayOpen(true); return; }
     setSaving(true);
     try {
       const items = kind === 'sale' ? cartItems
         : picked ? [{ product_id: picked.id, name: picked.name, price: Number(picked.price), qty: 1, unit: picked.unit }] : null;
       const res = await saveVisit({
+        ref: payRef.current || undefined,
         addressId: address?.id ?? null,
         visitCount: address?.count || 0,
         collectorId,
@@ -561,11 +572,12 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
           method: K.payments ? method : null,
           appointmentAt: kind === 'lead' ? appt?.toISOString() : null,
           donorName: name.trim(), donorPhone: phone.trim(), donorEmail: email.trim(),
+          stripe: viaStripe ? paid : null,
         } : null,
       });
       if (dnk && outcome === 'refused' && address?.id) await markDoNotKnock(address.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setResult({ ...res, items: kind === 'sale' ? cartItems : picked ? [{ name: picked.name, qty: 1 }] : null, total, method: K.payments ? pay?.label : null });
+      setResult({ ...res, items: kind === 'sale' ? cartItems : picked ? [{ name: picked.name, qty: 1 }] : null, total, method: K.payments ? pay?.label : null, card: viaStripe ? paid : null });
       await onSaved(res);
     } catch (e) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
@@ -584,10 +596,12 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
     ? 'Pas de réseau : la visite est gardée sur le téléphone et partira automatiquement.'
     : deal && kind === 'lead' ? `${formatWhen(appt?.toISOString())} · ${name.trim()}`
     : deal && kind === 'subscription' ? `${picked?.name} · ${money(total)}/mois`
+    : result?.card ? `Payé par ${(result.card.wallet ? result.card.wallet.replace('_', ' ') + ' · ' : '')}${(result.card.brand || 'carte').toUpperCase()}${result.card.last4 ? ` •••• ${result.card.last4}` : ''}. ${email.trim() ? 'Stripe envoie le reçu par email.' : ''}`
     : deal && K.payments && pay?.status === 'pending' ? 'Le virement restera « en attente » jusqu’à sa réception par le bureau.'
     : callback ? `Rappel prévu ${formatWhen(callback.toISOString())}.` : 'Merci, c’est noté.';
   const buttonText = saving ? 'Enregistrement…'
     : !deal ? 'Enregistrer'
+    : K.payments && pay?.stripe && total > 0 ? `Encaisser · ${money(total)}`
     : K.money && total > 0 ? `${K.verb} · ${money(total)}`
     : K.verb;
   const outcomes = { ...OUTCOMES, accepted: { ...OUTCOMES.accepted, label: K.yes, hint: K.yesHint } };
@@ -602,6 +616,11 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
               <PopIn style={s.successCircle}><Ionicons name="checkmark" size={40} color={INK} /></PopIn>
               <Text style={s.successTitle}>{successTitle}</Text>
               <Text style={[s.muted, { textAlign: 'center', marginTop: 6, maxWidth: 280 }]}>{successText}</Text>
+              {result.card?.receiptUrl ? (
+                <TouchableOpacity style={[s.receiptBtn, { marginTop: 16 }]} onPress={() => Linking.openURL(result.card.receiptUrl)}>
+                  <Ionicons name="receipt-outline" size={16} color={INK} /><Text style={s.receiptText}>Voir le reçu Stripe</Text>
+                </TouchableOpacity>
+              ) : null}
               {deal && (phone.trim() || email.trim()) ? (
                 <View style={s.receiptRow}>
                   {phone.trim() ? (
@@ -740,17 +759,20 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
                   <>
                     <Text style={s.sectionLabel}>Paiement</Text>
                     <View style={s.payGrid}>
-                      {PAYMENTS.map((p) => {
+                      {PAYMENTS.filter((p) => cardOn ? p.key !== 'card' : !p.stripe).map((p) => {
                         const on = method === p.key;
                         return (
                           <TouchableOpacity key={p.key} style={[s.pay, on && s.payOn]} onPress={() => { tap(); setMethod(p.key); }}>
                             <Ionicons name={p.icon} size={18} color={on ? YELLOW : INK} />
-                            <Text style={[s.payText, on && { color: '#FFF' }]}>{p.label}</Text>
+                            <Text style={[s.payText, on && { color: '#FFF' }]}>{p.short || p.label}</Text>
                           </TouchableOpacity>
                         );
                       })}
                     </View>
                     {method === 'card' && <Text style={s.note}>Encaissez d’abord sur le terminal, puis confirmez ici.</Text>}
+                    {method === 'tap' && <Text style={s.note}>Le client approche sa carte ou son téléphone du dos de votre téléphone.</Text>}
+                    {method === 'cardEntry' && <Text style={s.note}>Vous tapez le numéro de carte sur le formulaire sécurisé de Stripe.</Text>}
+                    {method === 'link' && <Text style={s.note}>Le client scanne un QR code et paie sur son propre téléphone.</Text>}
                     {method === 'transfer' && <Text style={s.note}>Restera « en attente » jusqu’à réception du virement.</Text>}
                   </>
                 )}
@@ -802,7 +824,7 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
                 )}
               </ScrollView>
 
-              <TouchableOpacity style={[s.primaryBtn, !canSave && { opacity: 0.45 }]} disabled={!canSave} onPress={save}>
+              <TouchableOpacity style={[s.primaryBtn, !canSave && { opacity: 0.45 }]} disabled={!canSave} onPress={() => save()}>
                 <Text style={s.primaryText} numberOfLines={1}>{buttonText}</Text>
                 <View style={s.primaryDot}>
                   {saving ? <ActivityIndicator color={INK} size="small" /> : <Ionicons name="checkmark" size={18} color={INK} />}
@@ -812,6 +834,18 @@ function VisitModal({ visible, address, collectorId, company, me, agentName, onC
           )}
         </View>
       </KeyboardAvoidingView>
+      <CardPayment
+        visible={payOpen}
+        channel={STRIPE_CHANNEL[method] || 'tap'}
+        amount={Math.round(total * 100) / 100}
+        details={{
+          ref: payRef.current, addressId: address?.id ?? null, kind,
+          donorName: name.trim(), donorEmail: emailOk ? email.trim() : '', donorPhone: phone.trim(),
+          description: kind === 'sale' ? cartItems.map((i) => `${i.qty} × ${i.name}`).join(', ').slice(0, 200) : picked?.name,
+        }}
+        onPaid={(info) => { setPayOpen(false); save(info); }}
+        onClose={() => setPayOpen(false)}
+      />
     </Modal>
   );
 }

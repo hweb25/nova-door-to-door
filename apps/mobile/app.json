@@ -74,7 +74,24 @@
           "resizeMode": "contain",
           "backgroundColor": "#262626"
         }
-      ]
+      ],
+      [
+        "@stripe/stripe-terminal-react-native",
+        {
+          "locationWhenInUsePermission": "Nova utilise votre position pour sécuriser les paiements par carte."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35
+          }
+        }
+      ],
+      "./plugins/withTapToPayProcess"
     ],
     "extra": {
       "eas": {
@@ -88,6 +105,7 @@
       "backgroundColor": "#262626"
     },
     "backgroundColor": "#262626",
-    "androidStatusBar": {}
+    "androidStatusBar": {},
+    "scheme": "nova"
   }
 }

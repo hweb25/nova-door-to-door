@@ -21,13 +21,17 @@ export function outcomeOf(status) {
   return 'todo';
 }
 
-// Card payments are taken on the bureau's own terminal; the app only records them.
+// stripe: true – taken in the app through Stripe (CardPayment); the others are only recorded.
 export const PAYMENTS = [
+  { key: 'tap', label: 'Carte (Tap to Pay)', short: 'Tap to Pay', icon: 'phone-portrait-outline', status: 'completed', stripe: true },
   { key: 'cash', label: 'Espèces', icon: 'cash-outline', status: 'completed' },
-  { key: 'card', label: 'Carte (terminal)', icon: 'card-outline', status: 'completed' },
+  { key: 'cardEntry', label: 'Carte (saisie)', short: 'Saisir la carte', icon: 'keypad-outline', status: 'completed', stripe: true },
+  { key: 'link', label: 'Carte (lien de paiement)', short: 'QR code / lien', icon: 'qr-code-outline', status: 'completed', stripe: true },
   { key: 'cheque', label: 'Chèque', icon: 'document-text-outline', status: 'completed' },
   { key: 'transfer', label: 'Virement', icon: 'swap-horizontal-outline', status: 'pending' },
+  { key: 'card', label: 'Carte (terminal)', short: 'Autre terminal', icon: 'card-outline', status: 'completed' },
 ];
+export const STRIPE_CHANNEL = { tap: 'tap', cardEntry: 'card', link: 'link' };
 
 export const newRef = () => `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 
@@ -55,12 +59,22 @@ async function send(v) {
       donor_name: d.donorName || null,
       donor_email: d.donorEmail || null,
       donor_phone: d.donorPhone || null,
+      stripe_payment_id: d.stripe?.paymentIntentId || null,
+      card_brand: d.stripe?.brand || null,
+      card_last4: d.stripe?.last4 || null,
+      receipt_url: d.stripe?.receiptUrl || null,
       notes: v.notes || null,
       location_lat: v.lat ?? null,
       location_lng: v.lng ?? null,
       created_at: v.at,
     }]);
-    if (error && !isDuplicate(error)) throw error;
+    if (error && isDuplicate(error) && d.stripe?.paymentIntentId) {
+      // The server's Stripe sync got there first: add what only the app knows.
+      await supabase.from('donations').update({
+        client_ref: v.ref, address_id: v.addressId || null, items: d.items?.length ? d.items : null,
+        notes: v.notes || null, location_lat: v.lat ?? null, location_lng: v.lng ?? null,
+      }).eq('stripe_payment_id', d.stripe.paymentIntentId);
+    } else if (error && !isDuplicate(error)) throw error;
   }
 
   if (v.addressId) {
