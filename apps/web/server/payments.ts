@@ -344,6 +344,31 @@ export function registerPaymentRoutes(app: Express) {
     } catch (e) { fail(res, e); }
   });
 
+  // Diagnostics: the agent's last card attempts with Stripe's own reason for each failure.
+  app.get("/api/pay/recent", async (req, res) => {
+    try {
+      const agent = await agentOf(req);
+      if (!agent) return res.status(403).json({ message: "Réservé aux agents actifs" });
+      const since = Math.floor(Date.now() / 1000) - 2 * 86400;
+      const list = await stripe("GET", "/payment_intents", { limit: 50, created: { gte: since }, expand: ["data.latest_charge"] });
+      const mine = (list.data || []).filter((pi: any) => pi.metadata?.app === "nova" && String(pi.metadata?.collector_id) === String(agent.id));
+      res.json(mine.slice(0, 15).map((pi: any) => {
+        const ch = typeof pi.latest_charge === "object" ? pi.latest_charge : null;
+        const pm = ch?.payment_method_details?.card_present || pi.last_payment_error?.payment_method?.card_present || null;
+        return {
+          id: pi.id, at: new Date(pi.created * 1000).toISOString(), amount: pi.amount / 100, status: pi.status,
+          channel: pi.metadata?.channel,
+          brand: pm?.brand || null, last4: pm?.last4 || null, funding: pm?.funding || null, country: pm?.country || null,
+          readMethod: pm?.read_method || null, wallet: pm?.wallet?.type || null,
+          error: pi.last_payment_error ? {
+            code: pi.last_payment_error.code, decline: pi.last_payment_error.decline_code, message: pi.last_payment_error.message,
+          } : null,
+          outcome: ch?.outcome ? { type: ch.outcome.type, reason: ch.outcome.reason, network: ch.outcome.network_status, advice: ch.outcome.advice_code } : null,
+        };
+      }));
+    } catch (e) { fail(res, e); }
+  });
+
   app.post("/api/pay/sync", requireManager, async (_req, res) => {
     await syncRecent();
     res.json({ ok: true });
