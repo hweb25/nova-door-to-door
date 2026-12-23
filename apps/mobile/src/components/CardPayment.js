@@ -11,7 +11,7 @@ import * as WebBrowser from 'expo-web-browser';
 import QRCode from 'react-native-qrcode-svg';
 import { useStripeTerminal } from '@stripe/stripe-terminal-react-native';
 import { COLORS } from '../theme';
-import { payConfig, createTapIntent, createCheckout, paymentStatus, cancelPayment, explain } from '../services/stripePay';
+import { payConfig, createTapIntent, createCheckout, paymentStatus, cancelPayment, explain, codeOf } from '../services/stripePay';
 
 const INK = COLORS.ink;
 const YELLOW = COLORS.yellow;
@@ -28,6 +28,7 @@ export default function CardPayment({ visible, channel, amount, details, onPaid,
   const [stage, setStage] = useState('idle'); // idle | working | qr | done | error
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [errCode, setErrCode] = useState('');
   const [link, setLink] = useState(null);
   const [testMode, setTestMode] = useState(false);
   const activeId = useRef(null);
@@ -83,11 +84,12 @@ export default function CardPayment({ visible, channel, amount, details, onPaid,
     const readers = raced || (await found);
     await cancelDiscovering().catch(() => {});
     const { error: connErr } = await connectReader({
+      discoveryMethod: 'tapToPay',
       reader: readers[0],
       locationId: cfg.locationId,
       merchantDisplayName: cfg.merchantName || 'Nova',
       autoReconnectOnUnexpectedDisconnect: true,
-    }, 'tapToPay');
+    });
     if (connErr) throw connErr;
   }, [isInitialized, initialize, connectedReader, discoverReaders, cancelDiscovering, connectReader]);
 
@@ -104,7 +106,7 @@ export default function CardPayment({ visible, channel, amount, details, onPaid,
       const got = await retrievePaymentIntent(intent.clientSecret);
       if (got.error) throw got.error;
       setMessage('Approchez la carte ou le téléphone du client du dos de votre téléphone');
-      const collected = await collectPaymentMethod({ paymentIntent: got.paymentIntent, enableCustomerCancellation: true });
+      const collected = await collectPaymentMethod({ paymentIntent: got.paymentIntent, customerCancellation: 'enableIfAvailable' });
       if (collected.error) throw collected.error;
       setMessage('Autorisation en cours…');
       const confirmed = await confirmPaymentIntent({ paymentIntent: collected.paymentIntent });
@@ -117,7 +119,7 @@ export default function CardPayment({ visible, channel, amount, details, onPaid,
       if (!alive.current) return;
       if (text === null) { setStage('idle'); return; }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-      setStage('error'); setError(text);
+      setStage('error'); setError(text); setErrCode(codeOf(e));
     }
   }, [amount, details, ensureReader, retrievePaymentIntent, collectPaymentMethod, confirmPaymentIntent, finish]);
 
@@ -165,6 +167,7 @@ export default function CardPayment({ visible, channel, amount, details, onPaid,
   }, [amount, details, finish]);
 
   const start = useCallback((opts) => {
+    setErrCode('');
     if (channel === 'tap') return runTap(opts?.simulated);
     if (channel === 'card') return runCard();
     return runLink();
@@ -173,7 +176,7 @@ export default function CardPayment({ visible, channel, amount, details, onPaid,
   useEffect(() => {
     alive.current = visible;
     if (visible) {
-      setStage('idle'); setError(''); setLink(null); activeId.current = null;
+      setStage('idle'); setError(''); setErrCode(''); setLink(null); activeId.current = null;
       payConfig().then((c) => setTestMode(!!c.testMode));
       if (channel !== 'tap') start();
     }
@@ -272,6 +275,7 @@ export default function CardPayment({ visible, channel, amount, details, onPaid,
             <View style={st.center}>
               <View style={st.errCircle}><Ionicons name="alert" size={30} color="#FFF" /></View>
               <Text style={[st.lead, { color: INK }]}>{error}</Text>
+              {errCode ? <Text selectable style={st.code}>Code Stripe : {errCode}</Text> : null}
               <TouchableOpacity style={[st.primary, { alignSelf: 'stretch' }]} onPress={() => start()}>
                 <Text style={st.primaryText}>Réessayer</Text>
                 <View style={st.primaryDot}><Ionicons name="refresh" size={18} color={INK} /></View>
@@ -303,6 +307,7 @@ const st = StyleSheet.create({
   ghostOutline: { flexDirection: 'row', gap: 8, alignItems: 'center', height: 44, paddingHorizontal: 18, borderRadius: 22, borderWidth: 1, borderColor: COLORS.line, marginTop: 6 },
   ghostText: { fontSize: 14, color: INK },
   qrBox: { padding: 14, backgroundColor: '#FFF', borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, marginBottom: 16 },
+  code: { fontSize: 12, color: COLORS.textMuted, marginTop: -8, marginBottom: 16, textAlign: 'center' },
   waiting: { flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 8 },
   okCircle: { width: 84, height: 84, borderRadius: 42, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
   okText: { fontSize: 20, fontWeight: '300', color: INK, marginTop: 14 },
