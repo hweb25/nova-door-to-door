@@ -40,6 +40,7 @@ import { SimpleAuthProvider } from "@/hooks/use-simple-auth";
 // Import toutes les pages du portail
 import Collectors from "@/pages/collectors";
 import AgentsPage from "@/pages/office/agents";
+import PeoplePage from "@/pages/office/people";
 import AddressesPage from "@/pages/office/addresses";
 import LedgerPage from "@/pages/office/ledger";
 import Badges from "@/pages/badges";
@@ -63,7 +64,6 @@ import CollectorRanks from "@/pages/collector-ranks";
 import Performance from "@/pages/performance";
 import DocumentManagement from "@/pages/document-management";
 import InterviewManagement from "@/pages/interview-management";
-import TrainingManagement from "@/pages/training-management";
 import Wallets from "@/pages/wallets";
 import MLM from "@/pages/mlm";
 import DonorAddresses from "@/pages/donor-addresses";
@@ -75,11 +75,8 @@ import Map from "@/pages/map";
 import Companies from "@/pages/companies";
 
 // HR System Pages
-import HRDashboard from "@/pages/hr/index";
 import Recruitment from "@/pages/hr/recruitment";
 import AgentProfile from "@/pages/hr/agent-profile";
-import RoleManagement from "@/pages/hr/role-management";
-import Organigram from "@/pages/organigram";
 
 function AppContent() {
   return (
@@ -114,7 +111,7 @@ function AppContent() {
       <SimpleProtectedRoute path="/performance" component={() => <Layout><Performance /></Layout>} />
       <SimpleProtectedRoute path="/documents" component={() => <DocumentManagement />} />
       <SimpleProtectedRoute path="/interviews" component={() => <InterviewManagement />} />
-      <SimpleProtectedRoute path="/training-management" component={() => <TrainingManagement />} />
+      <SimpleProtectedRoute path="/training-management" component={() => <Layout><PeoplePage tab="training" /></Layout>} />
       <SimpleProtectedRoute path="/wallets" component={() => <Wallets />} />
       <SimpleProtectedRoute path="/wallet" component={() => <Wallets />} />
       <SimpleProtectedRoute path="/mlm" component={() => <MLM />} />
@@ -126,11 +123,14 @@ function AppContent() {
       <SimpleProtectedRoute path="/companies" component={() => <Layout><Companies /></Layout>} />
 
       {/* HR System Routes */}
-      <SimpleProtectedRoute path="/hr" component={() => <HRDashboard />} />
+      <SimpleProtectedRoute path="/hr" component={() => <Layout><PeoplePage tab="overview" /></Layout>} />
       <SimpleProtectedRoute path="/hr/recruitment" component={() => <Recruitment />} />
       <SimpleProtectedRoute path="/hr/agent/:id" component={() => <AgentProfile />} />
-      <SimpleProtectedRoute path="/hr/roles" component={() => <RoleManagement />} />
-      <SimpleProtectedRoute path="/organigram" component={() => <Organigram />} />
+      <SimpleProtectedRoute path="/hr/training" component={() => <Layout><PeoplePage tab="training" /></Layout>} />
+      <SimpleProtectedRoute path="/hr/assignments" component={() => <Layout><PeoplePage tab="assignments" /></Layout>} />
+      <SimpleProtectedRoute path="/agents" component={() => <Layout><AgentsPage /></Layout>} />
+      <SimpleProtectedRoute path="/hr/roles" component={() => <Layout><PeoplePage tab="roles" /></Layout>} />
+      <SimpleProtectedRoute path="/organigram" component={() => <Layout><PeoplePage tab="org" /></Layout>} />
 
       <Route component={NotFound} />
     </Switch>
