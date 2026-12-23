@@ -6,8 +6,13 @@ import { requireManager } from "./companies";
 
 // Newer API versions drop payment_method_types, which Terminal (card_present) still needs.
 const STRIPE_VERSION = "2025-08-27.basil";
-const CURRENCY = (process.env.STRIPE_CURRENCY || "mxn").toLowerCase();
-const MIN_AMOUNT = 10; // Stripe minimum for MXN
+// In-person payments must use the Stripe account's own country and currency.
+let CURRENCY = (process.env.STRIPE_CURRENCY || "mxn").toLowerCase();
+let COUNTRY = "MX";
+let accountChecked: string | null = null;
+let CHARGES_ENABLED: boolean | null = null;
+const MIN_BY_CURRENCY: Record<string, number> = { mxn: 10, cad: 1, usd: 1, eur: 1, gbp: 1, mad: 5 };
+let MIN_AMOUNT = 10;
 
 const key = () => process.env.STRIPE_SECRET_KEY || "";
 
@@ -44,11 +49,27 @@ export async function stripe(method: "GET" | "POST" | "DELETE", path: string, bo
   return json;
 }
 
+async function checkAccount() {
+  if (accountChecked === key()) return;
+  const acct = await stripe("GET", "/account");
+  COUNTRY = String(acct.country || COUNTRY).toUpperCase();
+  if (!process.env.STRIPE_CURRENCY && acct.default_currency) CURRENCY = String(acct.default_currency).toLowerCase();
+  MIN_AMOUNT = MIN_BY_CURRENCY[CURRENCY] ?? 1;
+  CHARGES_ENABLED = !!acct.charges_enabled;
+  accountChecked = key();
+  console.log(`Stripe: account ${acct.id} in ${COUNTRY}, charging in ${CURRENCY.toUpperCase()}, payments ${acct.charges_enabled ? "enabled" : "NOT enabled"}`);
+}
+
 let locationCache: string | null = process.env.STRIPE_TERMINAL_LOCATION || null;
 async function terminalLocation() {
+  await checkAccount();
   if (locationCache) return locationCache;
-  const list = await stripe("GET", "/terminal/locations", { limit: 1 });
-  if (list.data?.[0]) return (locationCache = list.data[0].id);
+  const list = await stripe("GET", "/terminal/locations", { limit: 100 });
+  const same = (list.data || []).find((l: any) => String(l.address?.country || "").toUpperCase() === COUNTRY);
+  if (same) return (locationCache = same.id);
+  if (COUNTRY !== "MX") {
+    throw new StripeError(`Créez un emplacement Terminal (adresse en ${COUNTRY}) dans Stripe : Terminal → Emplacements.`, 503, "no_location");
+  }
   const created = await stripe("POST", "/terminal/locations", {
     display_name: "Nova – Terrain",
     address: { line1: "Av. Paseo de la Reforma 222", city: "Ciudad de México", state: "CDMX", postal_code: "06600", country: "MX" },
@@ -182,6 +203,8 @@ export function registerPaymentRoutes(app: Express) {
   app.get("/api/pay/config", async (req, res) => {
     const agent = await agentOf(req);
     const configured = !!key();
+    let accountError: string | null = null;
+    if (configured) await checkAccount().catch((e) => { accountError = e.message; });
     res.json({
       enabled: configured && !!agent,
       configured,
@@ -189,7 +212,10 @@ export function registerPaymentRoutes(app: Express) {
       currency: CURRENCY,
       minAmount: MIN_AMOUNT,
       merchantName: agent?.companyName || "Nova",
-      locationId: configured ? await terminalLocation().catch(() => null) : null,
+      country: COUNTRY,
+      chargesEnabled: CHARGES_ENABLED,
+      locationId: configured ? await terminalLocation().catch((e) => { accountError = accountError || e.message; return null; }) : null,
+      accountError,
     });
   });
 
@@ -206,6 +232,7 @@ export function registerPaymentRoutes(app: Express) {
   // Tap to Pay: a card_present PaymentIntent the phone collects and confirms.
   app.post("/api/pay/intent", async (req, res) => {
     try {
+      await checkAccount();
       const agent = await agentOf(req);
       if (!agent) return res.status(403).json({ message: "Réservé aux agents actifs" });
       const b = req.body || {};
@@ -235,6 +262,7 @@ export function registerPaymentRoutes(app: Express) {
   // Card number entry (in the app) or a link / QR code the customer opens on their own phone.
   app.post("/api/pay/checkout", async (req, res) => {
     try {
+      await checkAccount();
       const agent = await agentOf(req);
       if (!agent) return res.status(403).json({ message: "Réservé aux agents actifs" });
       const b = req.body || {};
