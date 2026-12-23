@@ -27,7 +27,7 @@ const intOrNull = (v: any) => (v === null || v === "" || v === undefined ? null 
 
 export function registerTeamRoutes(app: Express) {
   // ---------- Agents ----------
-  app.get("/api/team/agents", async (_req, res) => {
+  app.get("/api/team/agents", requireManager, async (_req, res) => {
     try {
       const today = startOfDay();
       const month = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -104,7 +104,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // ---------- Addresses ----------
-  app.get("/api/team/addresses", async (req, res) => {
+  app.get("/api/team/addresses", requireManager, async (req, res) => {
     const page = Math.max(0, Number(req.query.page) || 0);
     const size = 50;
     const q = String(req.query.q || "").trim().slice(0, 80);
@@ -196,7 +196,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // ---------- Ledger ----------
-  app.get("/api/team/ledger", async (req, res) => {
+  app.get("/api/team/ledger", requireManager, async (req, res) => {
     try {
       const days = Math.min(366, Math.max(1, Number(req.query.days) || 30));
       const from = days === 1 ? startOfDay() : new Date(startOfDay().getTime() - (days - 1) * DAY);
@@ -234,7 +234,7 @@ export function registerTeamRoutes(app: Express) {
 
   // ---------- Recruitment ----------
   const STAGES = ["applied", "screening", "interview", "offer", "hired", "rejected"];
-  app.get("/api/team/candidates", async (_req, res) => {
+  app.get("/api/team/candidates", requireManager, async (_req, res) => {
     const { data, error } = await supabase.from("candidates")
       .select("id, first_name, last_name, email, phone, source, pipeline_stage, position_applied, notes, applied_at, updated_at")
       .order("applied_at", { ascending: false }).limit(1000);

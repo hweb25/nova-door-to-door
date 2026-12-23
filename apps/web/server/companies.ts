@@ -9,7 +9,8 @@ export async function requireManager(req: Request, res: Response, next: NextFunc
   const authId = (req as any).user?.id;
   if (!authId) return res.status(401).json({ error: "Connexion requise" });
   const { data } = await supabase.from("users").select("role").eq("auth_id", authId).maybeSingle();
-  const role = String(data?.role || (req as any).user?.role || "").toLowerCase();
+  // Trust only the users table: user_metadata can be edited by the user themselves.
+  const role = String(data?.role || "").toLowerCase();
   if (!MANAGERS.includes(role)) return res.status(403).json({ error: "Réservé aux responsables" });
   next();
 }
@@ -38,7 +39,7 @@ function cleanProduct(b: any) {
 }
 
 export function registerCompanyRoutes(app: Express) {
-  app.get("/api/companies", async (_req, res) => {
+  app.get("/api/companies", requireManager, async (_req, res) => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
     const [c, p, k, d, u] = await Promise.all([

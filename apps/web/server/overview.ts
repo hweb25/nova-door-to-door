@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { supabase } from "./supabase";
+import { requireManager } from "./companies";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -12,7 +13,7 @@ function dayKey(d: Date) {
  * live database in one round trip.
  */
 export function registerOverviewRoute(app: Express) {
-  app.get("/api/overview", async (_req, res) => {
+  app.get("/api/overview", requireManager, async (_req, res) => {
     try {
       const since = new Date(Date.now() - 30 * DAY).toISOString();
 

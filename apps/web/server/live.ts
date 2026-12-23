@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { supabase } from "./supabase";
+import { requireManager } from "./companies";
 
 const ONLINE_MS = 2 * 60 * 1000;
 
@@ -8,7 +9,7 @@ const ONLINE_MS = 2 * 60 * 1000;
  * Polled every few seconds by the dashboard; kept light on purpose.
  */
 export function registerLiveRoute(app: Express) {
-  app.get("/api/live", async (_req, res) => {
+  app.get("/api/live", requireManager, async (_req, res) => {
     try {
       const start = new Date();
       start.setHours(0, 0, 0, 0);
@@ -77,7 +78,7 @@ export function registerLiveRoute(app: Express) {
     }
   });
 
-  app.post("/api/live/alerts/:id/resolve", async (req, res) => {
+  app.post("/api/live/alerts/:id/resolve", requireManager, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return res.status(400).json({ error: "Alerte invalide" });
     const by = (req as any).user?.email || "bureau";
@@ -87,7 +88,7 @@ export function registerLiveRoute(app: Express) {
   });
 
   // Today's path for one agent.
-  app.get("/api/live/:id/trail", async (req, res) => {
+  app.get("/api/live/:id/trail", requireManager, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return res.status(400).json({ error: "Agent invalide" });
     const start = new Date();
