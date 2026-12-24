@@ -42,7 +42,7 @@ export function SimpleLoginForm({ onSuccess }: SimpleLoginFormProps) {
         onSuccess(userData);
         toast({
           title: "Connexion réussie",
-          description: "Bienvenue dans le portail AZIRM",
+          description: "Bienvenue dans le portail Association Khouna",
         });
       } else {
         const errorData = await response.json();
@@ -69,7 +69,7 @@ export function SimpleLoginForm({ onSuccess }: SimpleLoginFormProps) {
       <CardHeader className="text-center">
         <CardTitle className="text-2xl font-bold">Connexion</CardTitle>
         <CardDescription>
-          Accédez à votre compte AZIRM
+          Accédez à votre compte Association Khouna
         </CardDescription>
       </CardHeader>
       <CardContent>

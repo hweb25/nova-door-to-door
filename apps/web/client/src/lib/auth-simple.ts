@@ -1,4 +1,4 @@
-// Simple authentication system for AZIRM portal
+// Simple authentication system for Association Khouna portal
 export interface User {
   id: number;
   username: string;

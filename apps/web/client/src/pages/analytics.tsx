@@ -131,7 +131,7 @@ export default function AnalyticsPage() {
       
       // Add logo from header
       try {
-        const logoElement = document.querySelector('img[alt="AZIRM"]') as HTMLImageElement;
+        const logoElement = document.querySelector('img[alt="Association Khouna"]') as HTMLImageElement;
         if (logoElement) {
           const logoCanvas = await html2canvas(logoElement, {
             backgroundColor: null,
@@ -396,7 +396,7 @@ export default function AnalyticsPage() {
       doc.setFontSize(8);
       doc.setFont('helvetica', 'italic');
       doc.setTextColor(128, 128, 128);
-      doc.text('Ce rapport a été généré automatiquement par le système AZIRM', pageWidth / 2, footerY, { align: 'center' });
+      doc.text('Ce rapport a été généré automatiquement par le système Association Khouna', pageWidth / 2, footerY, { align: 'center' });
       
       // Page numbers
       const pageCount = doc.getNumberOfPages();

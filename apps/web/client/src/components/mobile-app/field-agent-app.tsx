@@ -324,14 +324,14 @@ export function FieldAgentApp() {
           <div className="flex items-center gap-2">
             <img 
               src="/azirm-logo-white.png" 
-              alt="AZIRM Logo" 
+              alt="Association Khouna Logo" 
               className="h-8 w-8 rounded-md" 
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
                 target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23602C94'/%3E%3Ctext x='50' y='58' font-family='Arial' font-size='24' text-anchor='middle' fill='white'%3EA%3C/text%3E%3C/svg%3E";
               }}
             />
-            <span className="font-bold text-lg">AZIRM Collecteur</span>
+            <span className="font-bold text-lg">Association Khouna Collecteur</span>
           </div>
           <div className="flex items-center gap-3">
             <div className="relative">

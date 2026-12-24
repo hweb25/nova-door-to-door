@@ -1,17 +1,17 @@
 # Business Requirements Document (BRD)
-## AZIRM Web Portal
+## Association Khouna Web Portal
 
 **Document Version:** 1.0  
 **Date:** January 29, 2025  
-**Prepared by:** AZIRM Development Team  
+**Prepared by:** Association Khouna Development Team  
 
 ---
 
 ## Executive Summary
 
-AZIRM (Association Zakat Information Resource Management) is a nonprofit organization dedicated to empowering organizational growth through intelligent data processing, collaborative recruitment, and advanced financial management tools. The AZIRM Web Portal serves as the central command center for managing field operations, tracking donations, coordinating collectors, and providing comprehensive analytics.
+Association Khouna (Association Zakat Information Resource Management) is a nonprofit organization dedicated to empowering organizational growth through intelligent data processing, collaborative recruitment, and advanced financial management tools. The Association Khouna Web Portal serves as the central command center for managing field operations, tracking donations, coordinating collectors, and providing comprehensive analytics.
 
-The portal supports AZIRM's mission by providing real-time visibility into field operations, enabling efficient resource allocation, and facilitating transparent donation management. Primary users include donation managers, field coordinators, administrative staff, and executive leadership who require comprehensive oversight of organizational activities.
+The portal supports Association Khouna's mission by providing real-time visibility into field operations, enabling efficient resource allocation, and facilitating transparent donation management. Primary users include donation managers, field coordinators, administrative staff, and executive leadership who require comprehensive oversight of organizational activities.
 
 ### Key Benefits
 - **Enhanced Transparency:** Real-time tracking of all donation activities and field operations
@@ -342,4 +342,4 @@ The portal supports AZIRM's mission by providing real-time visibility into field
 
 ---
 
-*This document serves as the foundation for AZIRM Portal development and will be updated as requirements evolve and system capabilities expand.*
+*This document serves as the foundation for Association Khouna Portal development and will be updated as requirements evolve and system capabilities expand.*

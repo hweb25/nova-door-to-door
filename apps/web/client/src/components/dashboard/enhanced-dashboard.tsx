@@ -219,7 +219,7 @@ const EnhancedDashboard: React.FC<DashboardProps> = ({
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Tableau de bord AZIRM</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Tableau de bord Association Khouna</h2>
           <p className="text-muted-foreground mt-1">
             Bienvenue sur la plateforme de gestion des collecteurs et des dons
           </p>

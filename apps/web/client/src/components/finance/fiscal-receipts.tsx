@@ -635,7 +635,7 @@ const FiscalReceipts: React.FC = () => {
             <div className="p-6 border rounded-md bg-white">
               <div className="flex justify-between items-start mb-6">
                 <div>
-                  <h3 className="text-lg font-bold">{organizations?.data?.[0]?.name || "AZIRM Foundation"}</h3>
+                  <h3 className="text-lg font-bold">{organizations?.data?.[0]?.name || "Association Khouna"}</h3>
                   <p className="text-sm text-gray-600">{organizations?.data?.[0]?.address || "123 Main St, Quebec, CA"}</p>
                   <p className="text-sm text-gray-600">{organizations?.data?.[0]?.phone || "(123) 456-7890"}</p>
                 </div>

@@ -17,7 +17,7 @@ import {
  * Mobile Companion App Simulator
  * 
  * This component simulates the mobile experience for field agents
- * using the AZIRM mobile companion application
+ * using the Association Khouna mobile companion application
  */
 export function MobileCompanionSimulator() {
   const [activeTab, setActiveTab] = useState("donations");

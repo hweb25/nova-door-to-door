@@ -407,7 +407,7 @@ mobileRouter.get('/training', async (req, res) => {
         {
           id: 2,
           title: "Mobile App Training",
-          description: "How to use the AZIRM mobile app effectively in the field.",
+          description: "How to use the Association Khouna mobile app effectively in the field.",
           modules: [
             { id: 5, title: "App Navigation & Features", completed: true },
             { id: 6, title: "Recording Donations", completed: true },
@@ -443,7 +443,7 @@ mobileRouter.get('/announcements', async (req, res) => {
         {
           id: 2,
           title: "App Update Available",
-          content: "Version 2.1 of the AZIRM Collector app is now available with improved offline capabilities.",
+          content: "Version 2.1 of the Association Khouna Collector app is now available with improved offline capabilities.",
           date: "2025-04-28T15:30:00Z",
           priority: "medium"
         },

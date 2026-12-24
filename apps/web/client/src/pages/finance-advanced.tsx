@@ -249,7 +249,7 @@ const FinanceAdvanced: React.FC<FinanceAdvancedProps> = () => {
       const printContent = `
         <html>
           <head>
-            <title>Rapport de Donations AZIRM</title>
+            <title>Rapport de Donations Association Khouna</title>
             <style>
               body { font-family: Arial, sans-serif; margin: 20px; }
               .header { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
@@ -260,7 +260,7 @@ const FinanceAdvanced: React.FC<FinanceAdvancedProps> = () => {
             </style>
           </head>
           <body>
-            <div class="header">Rapport de Donations AZIRM</div>
+            <div class="header">Rapport de Donations Association Khouna</div>
             <div class="summary">
               <p>Généré le ${toMontrealTime(new Date()).format('DD/MM/YYYY HH:mm')} (Heure de Montréal)</p>
               <p>Total: ${data.summary.totalRecords} donations pour un montant de ${data.summary.totalAmount.toFixed(2)}$ CAD</p>

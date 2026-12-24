@@ -126,7 +126,7 @@ export default function DocumentManagementPage() {
     // For demo purposes, using sample data
     const sampleData = {
       collectorName: "Jean Dupont",
-      organizationName: "Fondation AZIRM",
+      organizationName: "Association Khouna",
       date: new Date().toLocaleDateString('fr-CA'),
       badgeId: `BADGE-${Date.now()}`
     };

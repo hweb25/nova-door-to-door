@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
- * Local database service for AZIRM Collector mobile app.
+ * Local database service for Association Khouna Collector mobile app.
  * Provides offline storage using AsyncStorage for data that needs
  * to be synced when connectivity is restored.
  */

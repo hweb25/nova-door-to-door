@@ -1,8 +1,8 @@
-# Guide d'Intégration Supabase - AZIRM Web Portal
+# Guide d'Intégration Supabase - Association Khouna Web Portal
 
 ## Vue d'ensemble
 
-Ce guide vous accompagne dans la connexion de votre application web AZIRM à votre base de données Supabase. Les fichiers de configuration sont déjà créés et prêts à utiliser.
+Ce guide vous accompagne dans la connexion de votre application web Association Khouna à votre base de données Supabase. Les fichiers de configuration sont déjà créés et prêts à utiliser.
 
 ## Fichiers créés pour l'intégration
 
@@ -49,7 +49,7 @@ Remplacez `[PASSWORD]` par le mot de passe de votre base de données et `[PROJEC
 
 ### Option 1: Via l'interface web (Recommandé)
 
-1. Connectez-vous à votre application web AZIRM
+1. Connectez-vous à votre application web Association Khouna
 2. Accédez à la page d'administration (URL à ajouter dans la navigation)
 3. Utilisez l'interface pour tester la connexion et migrer les données
 

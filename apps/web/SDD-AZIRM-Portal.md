@@ -1,17 +1,17 @@
 # Software Design Document (SDD)
-## AZIRM Web Portal
+## Association Khouna Web Portal
 
 **Document Version:** 1.0  
 **Date:** January 29, 2025  
-**Prepared by:** AZIRM Development Team  
+**Prepared by:** Association Khouna Development Team  
 
 ---
 
 ## System Overview
 
-The AZIRM Web Portal is a comprehensive nonprofit management platform built as a modern single-page application (SPA) using React frontend with a Node.js backend. The system follows a microservices-oriented architecture with Supabase providing backend-as-a-service capabilities including database, authentication, real-time subscriptions, and file storage.
+The Association Khouna Web Portal is a comprehensive nonprofit management platform built as a modern single-page application (SPA) using React frontend with a Node.js backend. The system follows a microservices-oriented architecture with Supabase providing backend-as-a-service capabilities including database, authentication, real-time subscriptions, and file storage.
 
-The platform serves as the central command center for AZIRM's operations, enabling real-time management of field collectors, donation tracking, donor management, and comprehensive analytics. The architecture supports horizontal scaling and provides real-time updates across all connected clients.
+The platform serves as the central command center for Association Khouna's operations, enabling real-time management of field collectors, donation tracking, donor management, and comprehensive analytics. The architecture supports horizontal scaling and provides real-time updates across all connected clients.
 
 ### Architecture Philosophy
 - **API-First Design:** All functionality exposed through RESTful APIs
@@ -1113,4 +1113,4 @@ const donorsQuery = useQuery({
 
 ---
 
-*This Software Design Document provides comprehensive technical specifications for the AZIRM Web Portal implementation and will be updated as the system evolves and new features are added.*
+*This Software Design Document provides comprehensive technical specifications for the Association Khouna Web Portal implementation and will be updated as the system evolves and new features are added.*

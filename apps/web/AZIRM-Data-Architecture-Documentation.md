@@ -1,5 +1,5 @@
-# Documentation Architecture des Données - Portail AZIRM
-## Fondation AZIRM - Système de Gestion des Collecteurs
+# Documentation Architecture des Données - Portail Association Khouna
+## Association Khouna - Système de Gestion des Collecteurs
 
 ---
 
@@ -19,7 +19,7 @@
 ## Vue d'ensemble du système
 
 ### Objectif
-Le portail AZIRM est une plateforme complète de gestion des collecteurs pour la Fondation AZIRM, permettant:
+Le portail Association Khouna est une plateforme complète de gestion des collecteurs pour l'Association Khouna, permettant:
 - Gestion des agents collecteurs sur le terrain
 - Suivi des donations et contributions
 - Système de badges numériques avec QR codes
@@ -404,7 +404,7 @@ enum UserRole {
 ## Système de Gamification
 
 ### Vue d'ensemble
-Le système de gamification d'AZIRM est conçu pour motiver et engager les collecteurs à travers des mécaniques de jeu, des récompenses et de la compétition saine.
+Le système de gamification de l'Association Khouna est conçu pour motiver et engager les collecteurs à travers des mécaniques de jeu, des récompenses et de la compétition saine.
 
 ### Architecture des Données de Gamification
 
@@ -708,4 +708,4 @@ const levels: CollectorLevel[] = [
 ---
 
 *Document généré automatiquement - Version 1.0*
-*Fondation AZIRM © 2025*
+*Association Khouna © 2025*

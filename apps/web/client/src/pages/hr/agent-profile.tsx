@@ -101,7 +101,7 @@ const DEMO_AGENT = {
     { id: 3, name: 'Leadership', progress: 20, status: 'en cours' },
   ],
   assignments: [
-    { id: 1, company: 'AZIRM Foundation', startDate: '2025-09-01', endDate: null, status: 'Actif' },
+    { id: 1, company: 'Association Khouna', startDate: '2025-09-01', endDate: null, status: 'Actif' },
     { id: 2, company: 'SolarMax Québec', startDate: '2025-11-15', endDate: '2026-01-30', status: 'Terminé' },
   ],
 };

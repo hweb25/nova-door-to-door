@@ -3,7 +3,7 @@ import { supabase } from '../supabase';
 const API_TIMEOUT = 15000;
 
 /**
- * API service layer for AZIRM Collector mobile app.
+ * API service layer for Association Khouna Collector mobile app.
  * Uses Supabase as the backend - wraps calls in a consistent interface
  * so services (payments, geolocation) can use api.post/api.get uniformly.
  */

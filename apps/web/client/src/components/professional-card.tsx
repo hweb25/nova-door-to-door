@@ -48,17 +48,17 @@ export function ProfessionalCard({ cardData }: ProfessionalCardProps) {
       canvas.height = 600;
 
       // Draw background
-      ctx.fillStyle = '#7B1B51'; // AZIRM purple
+      ctx.fillStyle = '#7B1B51'; // Association Khouna purple
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Add white content area
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
 
-      // Add AZIRM branding
+      // Add Association Khouna branding
       ctx.fillStyle = '#7B1B51';
       ctx.font = 'bold 24px Arial';
-      ctx.fillText('AZIRM Foundation', 40, 60);
+      ctx.fillText('Association Khouna', 40, 60);
 
       // Add collector info
       ctx.fillStyle = '#000000';
@@ -101,7 +101,7 @@ export function ProfessionalCard({ cardData }: ProfessionalCardProps) {
       <div ref={cardRef} className="max-w-2xl mx-auto">
         <Card className="overflow-hidden border-2 border-purple-200">
           <CardContent className="p-0">
-            {/* Header with AZIRM branding */}
+            {/* Header with Association Khouna branding */}
             <div className="bg-gradient-to-r from-purple-600 to-purple-800 text-white p-6">
               <div className="flex items-center justify-between">
                 <div>

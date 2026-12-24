@@ -79,7 +79,7 @@ export interface Company {
 
 // Demo companies
 const DEMO_COMPANIES: Company[] = [
-  { id: '1', name: 'AZIRM Foundation', industry: 'charity', color: '#10B981', initials: 'AF', agents_count: 8 },
+  { id: '1', name: 'Association Khouna', industry: 'charity', color: '#10B981', initials: 'AF', agents_count: 8 },
   { id: '2', name: 'SolarMax Québec', industry: 'solar', color: '#F97316', initials: 'SM', agents_count: 12 },
   { id: '3', name: 'SecurHome MTL', industry: 'home_security', color: '#EF4444', initials: 'SH', agents_count: 6 },
   { id: '4', name: 'Bell Porte-à-Porte', industry: 'telecom', color: '#3B82F6', initials: 'BP', agents_count: 15 },

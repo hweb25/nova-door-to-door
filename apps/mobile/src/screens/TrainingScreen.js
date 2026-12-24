@@ -11,7 +11,7 @@ if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.
 
 const PITCH = {
   donation: [
-    'Présentez-vous et montrez votre badge avant toute chose : « Bonjour, je m’appelle Karim, je passe pour la Fondation. »',
+    'Présentez-vous et montrez votre badge avant toute chose : « Bonjour, je m’appelle Karim, je passe pour l’Association Khouna. »',
     'Une phrase sur la cause, une sur ce que le don change concrètement. Pas plus de 20 secondes.',
     'Proposez un montant précis plutôt que « ce que vous voulez » : « Beaucoup de voisins donnent 20 $. »',
     'Remerciez de la même façon, que la réponse soit oui ou non. On repasse peut-être l’an prochain.',

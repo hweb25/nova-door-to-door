@@ -15,7 +15,7 @@ app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 // Servir les fichiers statiques du dossier public
 app.use(express.static(path.join(process.cwd(), 'public')));
 
-// Preview route for new AZIRM design
+// Preview route for new Association Khouna design
 app.get('/preview', (req, res) => {
   const htmlContent = `
 <!DOCTYPE html>
@@ -23,7 +23,7 @@ app.get('/preview', (req, res) => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AZIRM - Nouveau Design</title>
+    <title>Association Khouna - Nouveau Design</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -64,7 +64,7 @@ app.get('/preview', (req, res) => {
                         <span class="text-white font-bold text-lg">A</span>
                     </div>
                     <div class="ml-3">
-                        <h1 class="text-xl font-bold text-azirm-purple">AZIRM</h1>
+                        <h1 class="text-xl font-bold text-azirm-purple">Association Khouna</h1>
                         <p class="text-xs text-gray-500">Fondation</p>
                     </div>
                 </div>
@@ -91,7 +91,7 @@ app.get('/preview', (req, res) => {
         <div class="flex-1 flex flex-col overflow-hidden">
             <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-xl font-semibold text-gray-800">Nouveau Design AZIRM</h2>
+                    <h2 class="text-xl font-semibold text-gray-800">Nouveau Design Association Khouna</h2>
                     <div class="flex items-center space-x-3">
                         <div class="w-8 h-8 bg-azirm-purple rounded-full flex items-center justify-center">
                             <span class="text-white text-sm font-medium">A</span>
@@ -108,10 +108,10 @@ app.get('/preview', (req, res) => {
                 <div class="space-y-8">
                     <div>
                         <h1 class="text-4xl font-bold gradient-text mb-2">
-                            Tableau de Bord AZIRM
+                            Tableau de Bord Association Khouna
                         </h1>
                         <p class="text-gray-600 text-lg">
-                            Nouveau design avec votre logo et couleurs AZIRM
+                            Nouveau design avec votre logo et couleurs Association Khouna
                         </p>
                     </div>
                     
@@ -160,7 +160,7 @@ app.get('/preview', (req, res) => {
                                     <span class="text-white font-bold">✓</span>
                                 </div>
                                 <div class="flex-1">
-                                    <p class="font-medium text-gray-900">Design modernisé avec vos couleurs AZIRM</p>
+                                    <p class="font-medium text-gray-900">Design modernisé avec vos couleurs Association Khouna</p>
                                     <p class="text-sm text-gray-600">Palette de couleurs extraite de votre logo officiel</p>
                                 </div>
                             </div>
@@ -188,7 +188,7 @@ app.get('/preview', (req, res) => {
                     </div>
                     
                     <div class="text-center p-8 bg-gradient-to-r from-azirm-purple to-azirm-purple-light rounded-xl text-white">
-                        <h3 class="text-2xl font-bold mb-2">Design AZIRM Modernisé</h3>
+                        <h3 class="text-2xl font-bold mb-2">Design Association Khouna Modernisé</h3>
                         <p class="text-azirm-purple-light">
                             Visitez http://localhost:3000 pour voir la version complète Next.js
                         </p>

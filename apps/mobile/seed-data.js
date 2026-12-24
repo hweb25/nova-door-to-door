@@ -257,7 +257,7 @@ async function updateCollectorStats() {
 }
 
 async function main() {
-  console.log('=== AZIRM Data Seed ===\n');
+  console.log('=== Association Khouna Data Seed ===\n');
   await seedAddresses();
   console.log('');
   await seedDonations();

@@ -151,14 +151,14 @@ export default function AuthPage() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-b from-primary/5 to-background">
-      {/* Left side - AZIRM content */}
+      {/* Left side - Association Khouna content */}
       <div className="w-full md:w-1/2 p-6 flex flex-col justify-center bg-primary text-white">
         <div className="mx-auto max-w-md p-6">
           <div className="mb-8">
             <div className="bg-white/10 backdrop-blur-sm p-3 inline-block rounded-lg mb-4">
               <img 
                 src="/assets/azirm-logo.png" 
-                alt="AZIRM" 
+                alt="Association Khouna" 
                 className="h-12"
               />
             </div>
@@ -249,7 +249,7 @@ export default function AuthPage() {
             </div>
             
             <div className="mt-12 text-xs text-white/50">
-              © 2025 AZIRM - Tous les droits réservés
+              © 2025 Association Khouna - Tous les droits réservés
             </div>
           </div>
         </div>
@@ -349,7 +349,7 @@ export default function AuthPage() {
             <div className="bg-white/10 backdrop-blur-sm p-2 inline-block rounded-lg mb-2">
               <img 
                 src="/assets/azirm-logo.png" 
-                alt="AZIRM" 
+                alt="Association Khouna" 
                 className="h-10"
               />
             </div>

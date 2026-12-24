@@ -1,6 +1,6 @@
-# AZIRM Foundation Web Portal
+# Association Khouna Web Portal
 
-Un portail web moderne et complet pour la gestion des collecteurs de la Fondation AZIRM, développé avec React, TypeScript, et Tailwind CSS.
+Un portail web moderne et complet pour la gestion des collecteurs de l'Association Khouna, développé avec React, TypeScript, et Tailwind CSS.
 
 ## Fonctionnalités
 
@@ -102,4 +102,4 @@ Pour toute question technique ou demande de fonctionnalité, consulter la docume
 
 ## Licence
 
-© 2025 Fondation AZIRM. Tous droits réservés.
+© 2025 Association Khouna. Tous droits réservés.

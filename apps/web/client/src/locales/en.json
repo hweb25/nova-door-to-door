@@ -10,7 +10,7 @@
     "notifications": "Notifications",
     "settings": "Settings",
     "loading": "Loading...",
-    "welcome": "Welcome to AZIRM Dashboard",
+    "welcome": "Welcome to Association Khouna Dashboard",
     "overview": "Here's an overview of your donation collection efforts",
     "analytics": "Analytics",
     "save": "Save",
@@ -350,7 +350,7 @@
     "accounting": {
       "title": "Accounting",
       "overview": "Accounting Overview",
-      "description": "Manage finances, donations, and accounting for the AZIRM foundation",
+      "description": "Manage finances, donations, and accounting for the Association Khouna",
       "financial_dashboard": "Financial Dashboard",
       "donation_management": "Donation Management",
       "general_ledger": "General Ledger",

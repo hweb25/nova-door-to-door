@@ -10,7 +10,7 @@
     "notifications": "Notifications",
     "settings": "Paramètres",
     "loading": "Chargement...",
-    "welcome": "Bienvenue au tableau de bord AZIRM",
+    "welcome": "Bienvenue au tableau de bord Association Khouna",
     "overview": "Voici un aperçu de vos efforts de collecte de dons",
     "analytics": "Analytique",
     "save": "Enregistrer",
@@ -353,7 +353,7 @@
     "accounting": {
       "title": "Comptabilité",
       "overview": "Vue d'ensemble de comptabilité",
-      "description": "Gérez les finances, les donations et la comptabilité de la fondation AZIRM",
+      "description": "Gérez les finances, les donations et la comptabilité de l'Association Khouna",
       "financial_dashboard": "Tableau de bord financier",
       "donation_management": "Gestion des dons",
       "general_ledger": "Grand livre",

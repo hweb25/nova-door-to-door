@@ -1,5 +1,5 @@
 -- ============================================
--- AZIRM Nova HR System - Database Tables Setup
+-- Association Khouna Nova HR System - Database Tables Setup
 -- Run this in Supabase SQL Editor
 -- ============================================
 

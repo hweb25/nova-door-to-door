@@ -2436,7 +2436,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const totalCount = donations.length;
 
       const reportData = {
-        title: "RAPPORT FINANCIER AZIRM",
+        title: "RAPPORT FINANCIER Association Khouna",
         date: new Date().toLocaleDateString('fr-FR'),
         summary: {
           totalDonations: totalAmount,
@@ -3779,7 +3779,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Simple PDF generation without PDFKit
       const reportData = {
-        title: "RAPPORT D'ANALYTIQUES AZIRM",
+        title: "RAPPORT D'ANALYTIQUES Association Khouna",
         date: new Date().toLocaleDateString('fr-FR'),
         summary: {
           totalDonations,

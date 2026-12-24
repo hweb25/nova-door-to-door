@@ -24,7 +24,7 @@ async function getNextId(table) {
 }
 
 async function seed() {
-  console.log('🌱 Starting AZIRM seed data...\n');
+  console.log('🌱 Starting Association Khouna seed data...\n');
 
   // ============================================
   // 1. BUREAUX (Offices)
@@ -360,7 +360,7 @@ async function seed() {
     if (adminUser) allUserIds.push(adminUser.id);
 
     const notifications = [
-      { title: 'Bienvenue sur AZIRM !', message: 'Votre compte collecteur est activé. Bonne collecte !', type: 'success', read: true },
+      { title: 'Bienvenue sur Association Khouna !', message: 'Votre compte collecteur est activé. Bonne collecte !', type: 'success', read: true },
       { title: 'Nouvel objectif hebdomadaire', message: 'Objectif : 500€ de collecte cette semaine. Vous pouvez le faire !', type: 'info', read: false },
       { title: 'Commission versée', message: 'Votre commission de 187.50€ a été créditée sur votre compte.', type: 'success', read: true },
       { title: 'Nouvelle zone assignée', message: 'Vous avez 5 nouvelles adresses à visiter dans le quartier Molenbeek.', type: 'info', read: false },

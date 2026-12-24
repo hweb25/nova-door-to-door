@@ -4,7 +4,7 @@ import fs from 'fs';
 
 const router = Router();
 
-// Serve the new AZIRM design preview
+// Serve the new Association Khouna design preview
 router.get('/preview', (req, res) => {
   const htmlContent = `
 <!DOCTYPE html>
@@ -12,7 +12,7 @@ router.get('/preview', (req, res) => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AZIRM - Nouveau Design</title>
+    <title>Association Khouna - Nouveau Design</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -60,7 +60,7 @@ router.get('/preview', (req, res) => {
                         <span class="text-white font-bold text-lg">A</span>
                     </div>
                     <div class="ml-3">
-                        <h1 class="text-xl font-bold text-azirm-purple">AZIRM</h1>
+                        <h1 class="text-xl font-bold text-azirm-purple">Association Khouna</h1>
                         <p class="text-xs text-gray-500">Fondation</p>
                     </div>
                 </div>
@@ -124,7 +124,7 @@ router.get('/preview', (req, res) => {
                     <!-- Header -->
                     <div>
                         <h1 class="text-4xl font-bold gradient-text mb-2">
-                            Tableau de Bord AZIRM
+                            Tableau de Bord Association Khouna
                         </h1>
                         <p class="text-gray-600 text-lg">
                             Vue d'ensemble en temps réel de vos opérations de collecte

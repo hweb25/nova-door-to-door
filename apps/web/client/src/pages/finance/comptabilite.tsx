@@ -53,7 +53,7 @@ export default function ComptabilitePage() {
             <CardTitle>{t("finance.accounting.overview") || "Vue d'ensemble de comptabilité"}</CardTitle>
             <CardDescription>
               {t("finance.accounting.description") || 
-                "Gérez les finances, les donations et la comptabilité de la fondation AZIRM"}
+                "Gérez les finances, les donations et la comptabilité de l'Association Khouna"}
             </CardDescription>
           </CardHeader>
           <CardContent>

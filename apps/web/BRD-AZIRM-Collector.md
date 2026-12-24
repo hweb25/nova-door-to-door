@@ -1,9 +1,9 @@
 # Document des Exigences d'Affaires (BRD)
-# Application Mobile AZIRM Collector
+# Application Mobile Association Khouna Collector
 
 **Version:** 1.0  
 **Date:** 21 mai 2025  
-**Préparé par:** Équipe AZIRM  
+**Préparé par:** Équipe Association Khouna  
 
 ## Table des matières
 1. [Introduction](#1-introduction)
@@ -26,13 +26,13 @@
 ## 1. Introduction
 
 ### 1.1 Contexte
-AZIRM est une organisation à but non lucratif qui gère des collecteurs de dons sur le terrain à travers la province de Québec. Actuellement, les collecteurs utilisent des méthodes manuelles (formulaires papier) pour enregistrer les dons et suivre les donateurs, ce qui engendre des inefficacités, des erreurs de saisie et des difficultés de reporting.
+Association Khouna est une organisation à but non lucratif qui gère des collecteurs de dons sur le terrain à travers la province de Québec. Actuellement, les collecteurs utilisent des méthodes manuelles (formulaires papier) pour enregistrer les dons et suivre les donateurs, ce qui engendre des inefficacités, des erreurs de saisie et des difficultés de reporting.
 
 ### 1.2 Portée du projet
-Le projet vise à développer une application mobile nommée "AZIRM Collector" spécifiquement conçue pour les collecteurs de dons sur le terrain. L'application sera optimisée pour les tablettes Android et permettra une gestion complète des activités de collecte, avec ou sans connexion Internet.
+Le projet vise à développer une application mobile nommée "Association Khouna Collector" spécifiquement conçue pour les collecteurs de dons sur le terrain. L'application sera optimisée pour les tablettes Android et permettra une gestion complète des activités de collecte, avec ou sans connexion Internet.
 
 ### 1.3 Définitions, acronymes et abréviations
-- **AZIRM** : Association des Zones d'Intervention et de Réhabilitation de Montréal
+- **Association Khouna** : Association des Zones d'Intervention et de Réhabilitation de Montréal
 - **Collecteur** : Agent de terrain responsable de la collecte des dons
 - **Bureau** : Organisation régionale supervisant les collecteurs
 - **Donateur** : Personne physique ou morale effectuant un don
@@ -51,7 +51,7 @@ Le projet vise à développer une application mobile nommée "AZIRM Collector" s
 - Faciliter le suivi en temps réel des collectes et des performances des collecteurs
 - Permettre la collecte de données même en l'absence de connexion Internet
 - Optimiser les itinéraires des collecteurs pour maximiser l'efficacité
-- Améliorer l'expérience des donateurs et l'image professionnelle d'AZIRM
+- Améliorer l'expérience des donateurs et l'image professionnelle de l'Association Khouna
 
 ### 2.2 Métriques de réussite
 - Réduction du temps de traitement administratif de 80%
@@ -65,7 +65,7 @@ Le projet vise à développer une application mobile nommée "AZIRM Collector" s
 ## 3. Parties prenantes
 
 ### 3.1 Parties prenantes internes
-- **Direction d'AZIRM** : Responsable de l'approbation finale et du financement du projet
+- **Direction de l'Association Khouna** : Responsable de l'approbation finale et du financement du projet
 - **Superviseurs régionaux** : Responsables de la formation et de la supervision des collecteurs
 - **Collecteurs de dons** : Utilisateurs principaux de l'application
 - **Service informatique** : Responsable de l'intégration avec les systèmes existants
@@ -93,11 +93,11 @@ Le projet vise à développer une application mobile nommée "AZIRM Collector" s
 - Des solutions de paiement mobile existent mais ne sont pas adaptées aux besoins de reporting et de suivi spécifiques aux organismes à but non lucratif
 
 ### 4.3 Avantages concurrentiels
-- Application sur mesure répondant spécifiquement aux besoins des collecteurs d'AZIRM
+- Application sur mesure répondant spécifiquement aux besoins des collecteurs de l'Association Khouna
 - Fonctionnalité hors ligne complète, adaptée aux zones rurales du Québec
 - Interface bilingue (français et anglais)
 - Optimisation spécifique pour les tablettes Android utilisées par les collecteurs
-- Intégration avec les systèmes existants d'AZIRM
+- Intégration avec les systèmes existants de l'Association Khouna
 
 ---
 
@@ -221,11 +221,11 @@ Le projet vise à développer une application mobile nommée "AZIRM Collector" s
 - Les collecteurs disposent de tablettes Android fonctionnelles
 - Une connexion Internet est disponible au moins une fois par jour pour la synchronisation
 - Les collecteurs sont disposés à adopter une nouvelle solution technologique
-- Le système central d'AZIRM peut être intégré via des API
+- Le système central de l'Association Khouna peut être intégré via des API
 
 ### 8.2 Dépendances
 - Disponibilité de l'API Google Maps pour les fonctionnalités de cartographie
-- Accès au système central d'AZIRM pour la synchronisation des données
+- Accès au système central de l'Association Khouna pour la synchronisation des données
 - Mise à disposition des appareils Android pour les tests et le déploiement
 - Formation adéquate des collecteurs avant le déploiement
 
@@ -310,7 +310,7 @@ Le projet vise à développer une application mobile nommée "AZIRM Collector" s
 - **Gestion de projet** : 1 chef de projet, 1 Product Owner
 - **Assurance qualité** : 2 testeurs
 - **Support** : 2 formateurs/agents de support
-- **Ressources client** : 1 coordinateur AZIRM, 3 représentants des collecteurs
+- **Ressources client** : 1 coordinateur Association Khouna, 3 représentants des collecteurs
 
 ---
 
@@ -338,11 +338,11 @@ Le projet vise à développer une application mobile nommée "AZIRM Collector" s
 
 ## 14. Approbation
 
-Ce document des exigences d'affaires a été préparé pour définir les besoins et les attentes concernant l'application mobile AZIRM Collector. Il constitue la base pour le développement du système et sera utilisé comme référence tout au long du projet.
+Ce document des exigences d'affaires a été préparé pour définir les besoins et les attentes concernant l'application mobile Association Khouna Collector. Il constitue la base pour le développement du système et sera utilisé comme référence tout au long du projet.
 
 | Nom | Fonction | Signature | Date |
 |-----|----------|-----------|------|
-| Mohammed Sadiki | Directeur Général AZIRM | _______________ | __________ |
+| Mohammed Sadiki | Directeur Général Association Khouna | _______________ | __________ |
 | Sarah Tremblay | Directrice des Opérations | _______________ | __________ |
 | Karim Benali | Responsable Informatique | _______________ | __________ |
 | Jean-Philippe Fortin | Représentant des Collecteurs | _______________ | __________ |

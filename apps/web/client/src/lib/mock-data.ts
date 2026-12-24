@@ -267,7 +267,7 @@ export const mockNotifications = [
 export const mockOrganizations = [
   {
     id: 1,
-    name: "AZIRM Foundation",
+    name: "Association Khouna",
     description: "Nonprofit organization managing field donation operations",
     logo: "https://via.placeholder.com/40x40?text=AZ",
     primaryColor: "#3B82F6"

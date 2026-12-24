@@ -80,7 +80,7 @@ export function CollectorAppPrototype() {
     <div className="max-w-[800px] mx-auto my-8 tablet-frame bg-white rounded-3xl overflow-hidden shadow-xl p-4 border-8 border-gray-800">
       {/* Status Bar */}
       <div className="flex justify-between items-center bg-gray-100 px-4 py-2 rounded-t-lg">
-        <div className="text-sm">AZIRM Collector</div>
+        <div className="text-sm">Association Khouna Collector</div>
         <div className="flex items-center gap-2">
           {offlineMode ? (
             <WifiOff size={16} className="text-red-500" />
@@ -728,7 +728,7 @@ export function CollectorAppPrototype() {
                   <CardTitle>App Version</CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  <p className="text-muted-foreground">AZIRM Collector v1.0.3</p>
+                  <p className="text-muted-foreground">Association Khouna Collector v1.0.3</p>
                   <p className="text-xs text-muted-foreground">Last update: April 28, 2025</p>
                 </CardContent>
                 <CardFooter>

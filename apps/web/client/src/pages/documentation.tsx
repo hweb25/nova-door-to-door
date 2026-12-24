@@ -37,7 +37,7 @@ export default function DocumentationPage() {
       id: "executive",
       title: "Résumé Exécutif",
       icon: <Target className="h-5 w-5" />,
-      description: "Vision stratégique et objectifs du portail AZIRM",
+      description: "Vision stratégique et objectifs du portail Association Khouna",
       items: ["Mission organisationnelle", "Bénéfices clés", "Impact attendu"]
     },
     {
@@ -120,7 +120,7 @@ export default function DocumentationPage() {
       <div className="text-center space-y-4">
         <div className="flex items-center justify-center gap-3">
           <FileText className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold">Documentation AZIRM Portal</h1>
+          <h1 className="text-3xl font-bold">Documentation Association Khouna Portal</h1>
         </div>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
           Documentation professionnelle complète comprenant les exigences métier (BRD) 
@@ -322,7 +322,7 @@ export default function DocumentationPage() {
             <CardHeader>
               <CardTitle>Business Requirements Document (BRD)</CardTitle>
               <CardDescription>
-                Exigences métier complètes pour le portail AZIRM avec système Agent Classement
+                Exigences métier complètes pour le portail Association Khouna avec système Agent Classement
               </CardDescription>
             </CardHeader>
             <CardContent>

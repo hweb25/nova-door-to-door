@@ -17,7 +17,7 @@ export function Page({
   return (
     <>
       <Helmet>
-        {title && <title>{title} | AZIRM</title>}
+        {title && <title>{title} | Association Khouna</title>}
         {description && <meta name="description" content={description} />}
       </Helmet>
       <div className={className}>

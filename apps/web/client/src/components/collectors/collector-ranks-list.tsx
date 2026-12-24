@@ -19,7 +19,7 @@ export function CollectorRanksList({ ranks, className }: CollectorRanksListProps
       <CardHeader>
         <CardTitle>Agent Classement</CardTitle>
         <CardDescription>
-          Progression de carrière des agents AZIRM
+          Progression de carrière des agents Association Khouna
         </CardDescription>
       </CardHeader>
       <CardContent>

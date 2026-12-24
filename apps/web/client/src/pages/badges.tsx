@@ -19,7 +19,7 @@ export default function BadgesPage() {
             {t('accounting.badges.title')}
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Générez et gérez les badges numériques pour les collecteurs AZIRM
+            Générez et gérez les badges numériques pour les collecteurs Association Khouna
           </p>
         </div>
       </div>

@@ -24,10 +24,10 @@ export default function MobileAppPage() {
             <Smartphone className="h-16 w-16 text-blue-600" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            Application Mobile AZIRM
+            Application Mobile Association Khouna
           </h1>
           <p className="text-lg text-gray-600 dark:text-[#6E6E6E] max-w-2xl mx-auto">
-            Téléchargez l'application mobile AZIRM pour les collecteurs de terrain. 
+            Téléchargez l'application mobile Association Khouna pour les collecteurs de terrain. 
             Gérez vos donations, suivez vos performances et synchronisez vos données en temps réel.
           </p>
         </div>
@@ -50,7 +50,7 @@ export default function MobileAppPage() {
                 <div className="bg-white p-4 rounded-lg border">
                   <img 
                     src="/assets/qr-code-mobile-app.png" 
-                    alt="QR Code pour télécharger l'application AZIRM"
+                    alt="QR Code pour télécharger l'application Association Khouna"
                     className="w-48 h-48 object-contain"
                   />
                 </div>
@@ -123,7 +123,7 @@ export default function MobileAppPage() {
             <CardHeader>
               <CardTitle>Instructions d'installation</CardTitle>
               <CardDescription>
-                Suivez ces étapes pour installer l'application AZIRM sur votre appareil
+                Suivez ces étapes pour installer l'application Association Khouna sur votre appareil
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -135,7 +135,7 @@ export default function MobileAppPage() {
                     <li>Activez "Sources inconnues" dans Paramètres &gt; Sécurité</li>
                     <li>Ouvrez le fichier APK téléchargé</li>
                     <li>Suivez les instructions d'installation</li>
-                    <li>Lancez l'application AZIRM</li>
+                    <li>Lancez l'application Association Khouna</li>
                   </ol>
                 </div>
                 
@@ -143,9 +143,9 @@ export default function MobileAppPage() {
                   <h3 className="font-semibold mb-2">iOS (à venir)</h3>
                   <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600 dark:text-[#6E6E6E]">
                     <li>L'application sera bientôt disponible sur l'App Store</li>
-                    <li>Recherchez "AZIRM" dans l'App Store</li>
+                    <li>Recherchez "Association Khouna" dans l'App Store</li>
                     <li>Appuyez sur "Obtenir" pour télécharger</li>
-                    <li>Connectez-vous avec vos identifiants AZIRM</li>
+                    <li>Connectez-vous avec vos identifiants Association Khouna</li>
                   </ol>
                 </div>
               </div>
@@ -155,7 +155,7 @@ export default function MobileAppPage() {
                   Note importante
                 </h4>
                 <p className="text-sm text-blue-800 dark:text-blue-200">
-                  Cette application est réservée aux collecteurs AZIRM autorisés. 
+                  Cette application est réservée aux collecteurs Association Khouna autorisés. 
                   Vous aurez besoin de vos identifiants de connexion pour accéder aux fonctionnalités.
                 </p>
               </div>
@@ -169,7 +169,7 @@ export default function MobileAppPage() {
             <CardHeader>
               <CardTitle>Fonctionnalités principales</CardTitle>
               <CardDescription>
-                Découvrez ce que l'application mobile AZIRM peut faire pour vous
+                Découvrez ce que l'application mobile Association Khouna peut faire pour vous
               </CardDescription>
             </CardHeader>
             <CardContent>

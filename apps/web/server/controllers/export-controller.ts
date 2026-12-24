@@ -96,7 +96,7 @@ export const exportController = {
         data,
         title: 'Reporte de Recolectores',
         subtitle: `Generado el ${format(new Date(), 'dd/MM/yyyy')}`,
-        footerText: 'AZIRM Foundation',
+        footerText: 'Association Khouna',
         orientation: 'landscape' as 'landscape' | 'portrait'
       };
       
@@ -194,7 +194,7 @@ export const exportController = {
         data,
         title: 'Reporte de Donaciones',
         subtitle: `Generado el ${format(new Date(), 'dd/MM/yyyy')}`,
-        footerText: 'AZIRM Foundation',
+        footerText: 'Association Khouna',
         orientation: 'landscape' as 'landscape' | 'portrait'
       };
       
@@ -287,7 +287,7 @@ export const exportController = {
         data,
         title: 'Reporte de Pagos a Recolectores',
         subtitle: `Generado el ${format(new Date(), 'dd/MM/yyyy')}`,
-        footerText: 'AZIRM Foundation',
+        footerText: 'Association Khouna',
         orientation: 'landscape' as 'landscape' | 'portrait'
       };
       
@@ -383,7 +383,7 @@ export const exportController = {
         data,
         title: 'Reporte de Candidatos',
         subtitle: `Generado el ${format(new Date(), 'dd/MM/yyyy')}`,
-        footerText: 'AZIRM Foundation',
+        footerText: 'Association Khouna',
         orientation: 'landscape' as 'landscape' | 'portrait'
       };
       
@@ -459,7 +459,7 @@ export const exportController = {
         data,
         title: 'Reporte de Progreso de Capacitación',
         subtitle: `Generado el ${format(new Date(), 'dd/MM/yyyy')}`,
-        footerText: 'AZIRM Foundation',
+        footerText: 'Association Khouna',
         orientation: 'portrait' as 'landscape' | 'portrait'
       };
       

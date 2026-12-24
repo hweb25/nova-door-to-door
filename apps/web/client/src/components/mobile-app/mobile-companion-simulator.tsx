@@ -90,7 +90,7 @@ export function MobileCompanionSimulator() {
       {/* App header */}
       <div className="bg-primary text-white p-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-bold">AZIRM</span>
+          <span className="font-bold">Association Khouna</span>
           <Badge variant="secondary" className="text-[10px]">Agent</Badge>
         </div>
         <div className="flex items-center gap-3">

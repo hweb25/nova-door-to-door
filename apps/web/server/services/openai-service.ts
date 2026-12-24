@@ -6,7 +6,7 @@ import { storage } from "../storage";
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 /**
- * OpenAI Service for the AZIRM application
+ * OpenAI Service for the Association Khouna application
  * Handles all AI interactions including conversation analysis, sentiment detection,
  * and recommendation generation based on donor interactions
  */

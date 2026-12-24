@@ -22,10 +22,10 @@ export default function MobilePage() {
           <Smartphone className="h-16 w-16 text-blue-600" />
         </div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-          Application Mobile AZIRM
+          Application Mobile Association Khouna
         </h1>
         <p className="text-lg text-gray-600 dark:text-[#6E6E6E] max-w-2xl mx-auto">
-          Téléchargez l'application mobile AZIRM pour les collecteurs de terrain. 
+          Téléchargez l'application mobile Association Khouna pour les collecteurs de terrain. 
           Gérez vos donations, suivez vos performances et synchronisez vos données en temps réel.
         </p>
       </div>
@@ -48,7 +48,7 @@ export default function MobilePage() {
               <div className="bg-white p-4 rounded-lg border">
                 <img 
                   src="/assets/qr-code-mobile-app.png" 
-                  alt="QR Code pour télécharger l'application AZIRM"
+                  alt="QR Code pour télécharger l'application Association Khouna"
                   className="w-48 h-48 object-contain"
                 />
               </div>
@@ -107,7 +107,7 @@ export default function MobilePage() {
         <CardHeader>
           <CardTitle>Fonctionnalités de l'Application Mobile</CardTitle>
           <CardDescription>
-            Découvrez tout ce que vous pouvez faire avec l'app AZIRM
+            Découvrez tout ce que vous pouvez faire avec l'app Association Khouna
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -153,7 +153,7 @@ export default function MobilePage() {
                 <li>Activez "Sources inconnues" dans Paramètres &gt; Sécurité</li>
                 <li>Ouvrez le fichier APK téléchargé</li>
                 <li>Suivez les instructions d'installation</li>
-                <li>Lancez l'application AZIRM</li>
+                <li>Lancez l'application Association Khouna</li>
               </ol>
             </div>
             
@@ -177,7 +177,7 @@ export default function MobilePage() {
           <div className="text-center space-y-2">
             <h3 className="font-semibold">Besoin d'aide ?</h3>
             <p className="text-sm text-gray-600 dark:text-[#6E6E6E]">
-              Contactez l'équipe technique AZIRM pour toute assistance avec l'installation 
+              Contactez l'équipe technique Association Khouna pour toute assistance avec l'installation 
               ou l'utilisation de l'application mobile.
             </p>
             <div className="flex justify-center gap-4 mt-4">

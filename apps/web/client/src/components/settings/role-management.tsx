@@ -550,7 +550,7 @@ const RoleManagement: React.FC = () => {
                 id="orgName"
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
-                placeholder="AZIRM Foundation"
+                placeholder="Association Khouna"
               />
             </div>
             

@@ -19,7 +19,7 @@ const WelcomeSlides: React.FC = () => {
 
   const slides: WelcomeSlide[] = [
     {
-      title: "Bienvenue sur la plateforme AZIRM",
+      title: "Bienvenue sur la plateforme Association Khouna",
       description: "Votre solution complète pour la gestion des collecteurs, des dons et du recrutement.",
       color: "from-indigo-500 to-purple-500",
       icon: <Star className="h-12 w-12 text-white" />,
@@ -107,11 +107,11 @@ const WelcomeSlides: React.FC = () => {
       
       {/* Content */}
       <div className="relative h-full flex flex-col justify-between p-8 text-white">
-        {/* Top section with AZIRM logo */}
+        {/* Top section with Association Khouna logo */}
         <div className="flex justify-center mb-8">
           <div className="flex items-center">
             <Heart className="h-6 w-6 mr-2" />
-            <span className="text-xl font-bold">AZIRM Foundation</span>
+            <span className="text-xl font-bold">Association Khouna</span>
           </div>
         </div>
         

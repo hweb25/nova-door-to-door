@@ -19,7 +19,7 @@ export default function CollectorRanksPage() {
     <div className="container py-8">
       <PageHeader
         title={t("Agent Classement")}
-        description={t("Progression de carrière des agents AZIRM et exigences pour chaque niveau")}
+        description={t("Progression de carrière des agents Association Khouna et exigences pour chaque niveau")}
       />
       
       <div className="grid grid-cols-1 gap-6 mt-6">
@@ -57,7 +57,7 @@ export default function CollectorRanksPage() {
               <InfoIcon className="h-4 w-4" />
               <AlertTitle>{t("Système de Progression")}</AlertTitle>
               <AlertDescription>
-                {t("AZIRM encourage la progression professionnelle des agents à travers un système de rangs clairement défini. Chaque niveau apporte plus de responsabilités et d'avantages.")}
+                {t("Association Khouna encourage la progression professionnelle des agents à travers un système de rangs clairement défini. Chaque niveau apporte plus de responsabilités et d'avantages.")}
               </AlertDescription>
             </Alert>
             
