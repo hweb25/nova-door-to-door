@@ -83,6 +83,23 @@ export async function startTour(collectorId) {
   return { ok: true };
 }
 
+/**
+ * Android stops the location service when the app is updated, the phone restarts or the
+ * system kills the app. If a tour was running, start it again silently (no permission prompt).
+ */
+export async function resumeTourIfNeeded(collectorId) {
+  try {
+    const tour = JSON.parse((await AsyncStorage.getItem(KEY)) || 'null');
+    if (!tour || (collectorId && tour.collectorId !== collectorId)) return false;
+    if (await Location.hasStartedLocationUpdatesAsync(TRACK_TASK)) return true;
+    const fg = await Location.getForegroundPermissionsAsync();
+    const bg = await Location.getBackgroundPermissionsAsync();
+    if (fg.status !== 'granted' || bg.status !== 'granted') return false;
+    const res = await startTour(tour.collectorId);
+    return !!res.ok;
+  } catch { return false; }
+}
+
 export async function stopTour(collectorId) {
   try {
     if (await Location.hasStartedLocationUpdatesAsync(TRACK_TASK)) await Location.stopLocationUpdatesAsync(TRACK_TASK);

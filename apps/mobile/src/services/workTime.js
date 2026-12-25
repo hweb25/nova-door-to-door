@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../supabase';
-import { isOnTour, startTour, stopTour } from './liveTracking';
+import { isOnTour, startTour, stopTour, resumeTourIfNeeded } from './liveTracking';
 
 export const BREAK_REASONS = [
   { key: 'lunch', label: 'Déjeuner', icon: 'restaurant-outline' },
@@ -34,6 +34,7 @@ async function add(collectorId, kind, reason = null, at = new Date()) {
 /** Called at login and when the app opens with a saved session. */
 export async function ensureStarted(collectorId) {
   if (!collectorId) return;
+  await resumeTourIfNeeded(collectorId);
   const last = await lastEvent(collectorId);
   const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
   if (last && last.kind !== 'stop') {
@@ -47,6 +48,8 @@ export async function ensureStarted(collectorId) {
     await add(collectorId, 'stop', 'auto', end);
   }
   await add(collectorId, 'start');
+  // Starting the day shares the position with the office, as the tour button would.
+  if (!(await isOnTour())) await startTour(collectorId).catch(() => {});
 }
 
 export async function pauseWork(collectorId, reason) {

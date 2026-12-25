@@ -129,7 +129,13 @@ export default function RouteScreen() {
   }, [refresh, sync]);
 
   // ---------- Live tour ----------
-  useEffect(() => { isOnTour().then(setLive); }, []);
+  useEffect(() => {
+    isOnTour().then(setLive);
+    // The tour may be restarted in the background (app update, reboot): keep the button in step.
+    const t = setTimeout(() => isOnTour().then(setLive), 4000);
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setTimeout(() => isOnTour().then(setLive), 2500); });
+    return () => { clearTimeout(t); sub.remove(); };
+  }, []);
   useEffect(() => {
     if (!live) return;
     const loop = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 1400, useNativeDriver: true }));

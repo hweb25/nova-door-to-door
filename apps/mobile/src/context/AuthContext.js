@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../supabase';
-import { stopTour } from '../services/liveTracking';
+import { stopTour, resumeTourIfNeeded } from '../services/liveTracking';
 import { ensureStarted, stopWork } from '../services/workTime';
 
 const AuthContext = createContext({});
@@ -90,6 +90,14 @@ export const AuthProvider = ({ children }) => {
       collectorData: collectorRecord,
     };
   };
+
+  // Coming back to the app: restart live sharing if Android stopped it while it was away.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active' && user?.collectorId) resumeTourIfNeeded(user.collectorId);
+    });
+    return () => sub.remove();
+  }, [user?.collectorId]);
 
   useEffect(() => {
     const initializeAuth = async () => {
