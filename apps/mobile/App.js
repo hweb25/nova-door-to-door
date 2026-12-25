@@ -7,6 +7,7 @@ import { ConnectivityProvider } from "./src/context/ConnectivityContext";
 import AppNavigator from "./src/navigation/AppNavigator";
 import "./src/services/liveTracking"; // registers the background location task
 import Toast from "react-native-toast-message";
+import AppDialog from "./src/components/AppDialog"; // replaces Alert.alert with Nova's dialog
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";
 import WelcomeSplash from "./src/components/WelcomeSplash";
@@ -31,6 +32,7 @@ export default function App() {
                 <AppNavigator />
               </NavigationContainer>
               <Toast />
+              <AppDialog />
             </ConnectivityProvider>
           </AuthProvider>
         </QueryClientProvider>
