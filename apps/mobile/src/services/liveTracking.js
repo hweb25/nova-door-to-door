@@ -61,9 +61,10 @@ export async function startTour(collectorId) {
   await AsyncStorage.setItem(KEY, JSON.stringify({ collectorId, startedAt: new Date().toISOString() }));
   await Location.startLocationUpdatesAsync(TRACK_TASK, {
     accuracy: Location.Accuracy.High,
-    timeInterval: 5000,
-    distanceInterval: 5,
-    deferredUpdatesInterval: 5000,
+    timeInterval: 10000,
+    // 0, not a few metres: otherwise an agent standing at a door sends nothing and looks offline.
+    distanceInterval: 0,
+    deferredUpdatesInterval: 10000,
     pausesUpdatesAutomatically: false,
     activityType: Location.ActivityType.Fitness,
     showsBackgroundLocationIndicator: true,

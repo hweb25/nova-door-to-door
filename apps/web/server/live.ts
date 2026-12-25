@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { supabase } from "./supabase";
 import { requireManager } from "./companies";
 
-const ONLINE_MS = 2 * 60 * 1000;
+const ONLINE_MS = 5 * 60 * 1000; // a phone standing still reports less often
 
 /**
  * GET /api/live — where every agent is right now, for the live map.
